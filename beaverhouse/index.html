@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ビーバーハウスグループ 社内ポータル（サンプル）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ビーバーハウスグループ 社内ポータル（見せるサンプル）
+   見た目：パソコン＝上の紺の帯と部署のタブ・ホームに「お家の流れ」と「今日の段取り」
+           スマホ＝下の固定ボタン5つ＋「メニュー」で全画面の一覧
+   色：公式サイトの紺と赤（赤は急ぎ・違いの所だけ） */
+:root{
+  --kon:#2C5379; --kon-koi:#244668; --kon-usu:#E6EDF4; --sumi:#1E2A35; --hai:#6B7785;
+  --kei:#D8DEE5; --aka:#C1272D; --aka-usu:#FBEDED; --ji:#F2F4F6; --shiro:#FFFFFF;
+  --hon:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+  --midashi:"Zen Kaku Gothic New","Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--hon);color:var(--sumi);background:var(--ji);font-size:14px;line-height:1.7;letter-spacing:.02em}
+body.noscroll{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+a{color:var(--kon)}
+[hidden]{display:none!important}
+.sp-only{display:none}
+:focus-visible{outline:2px solid var(--kon);outline-offset:2px}
+
+/* 上の紺の帯 */
+.bar{background:var(--kon);color:#fff;display:flex;align-items:center;gap:20px;padding:0 28px;height:56px;position:relative}
+.bar .name{font-family:var(--midashi);font-weight:700;font-size:16px;white-space:nowrap;color:#fff;text-decoration:none}
+.bar form{flex:1;max-width:460px}
+.bar input[type=search]{width:100%;background:rgba(255,255,255,.14);border:1px solid transparent;border-radius:6px;padding:5px 12px;font-size:14px;color:#fff}
+.bar input::placeholder{color:rgba(255,255,255,.82)}
+.bar input[type=search]:focus{outline:none;border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.2)}
+.who-btn{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:6px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.who-btn:hover{background:rgba(255,255,255,.1)}
+.who-btn span{opacity:.85;margin-right:6px}
+.who-list{position:absolute;right:20px;top:52px;z-index:30;background:#fff;color:var(--sumi);border:1px solid var(--kei);border-radius:10px;box-shadow:0 8px 24px rgba(30,42,53,.16);width:420px;padding:6px 0}
+.who-list p{font-size:12px;color:var(--hai);padding:6px 16px 4px}
+.who-list button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;text-align:left;background:none;border:none;padding:8px 16px;font-size:14px}
+.who-list button:hover{background:var(--ji)}
+.who-list button.on{color:var(--kon);font-weight:700}
+.who-list small{font-size:12px;color:var(--hai);font-weight:400;white-space:nowrap}
+
+/* 部署のタブ */
+.tabs{background:var(--shiro);border-bottom:1px solid var(--kei);display:flex;gap:2px;padding:0 20px;overflow-x:auto}
+.tabs a{color:var(--sumi);text-decoration:none;padding:11px 12px 9px;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent}
+.tabs a:hover{color:var(--kon)}
+.tabs a.on{border-bottom-color:var(--kon);color:var(--kon);font-weight:700}
+.tabs a .n{color:var(--aka);font-size:12px;margin-left:3px}
+
+.wrap{max-width:1360px;margin:0 auto;padding:10px 28px 48px}
+.sample{font-size:12px;color:var(--hai)}
+.sample button{background:none;border:none;color:var(--kon);text-decoration:underline;font-size:12px;padding:0;margin-left:10px}
+h1{font-family:var(--midashi);font-size:22px;line-height:1.4;font-weight:700;margin-top:2px;word-break:auto-phrase}
+h1 small{font-family:var(--hon);font-size:14px;font-weight:400;color:var(--hai);margin-left:12px}
+h2{font-family:var(--midashi);font-size:15px;font-weight:700;line-height:1.5}
+h3{font-size:14px;font-weight:700}
+.page-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.page-h .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.lead{color:var(--hai);font-size:14px;margin-top:2px}
+.sec-h{display:flex;align-items:center;gap:6px;margin:20px 0 8px}
+.sec-h .r{margin-left:auto;font-size:12px;color:var(--hai);display:flex;gap:8px;align-items:center}
+.card{background:var(--shiro);border-radius:12px;padding:14px 18px}
+.stack > * + *{margin-top:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.main-side{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.muted{color:var(--hai)}
+.small{font-size:12px}
+.aka-t{color:var(--aka)}
+.num{font-variant-numeric:tabular-nums}
+.big-n{font-family:var(--midashi);font-weight:700;font-size:28px;line-height:1.25;font-variant-numeric:tabular-nums}
+.big-n small{font-size:14px;font-weight:500;margin-left:3px;font-family:var(--hon)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.kpis .k{font-size:14px;color:var(--hai)}
+.kpis .s{font-size:12px;color:var(--hai)}
+dl.info{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+dl.info dd{word-break:keep-all;overflow-wrap:anywhere}
+dl.info dt{font-size:12px;color:var(--hai);padding-top:2px;white-space:nowrap}
+.note{font-size:12px;color:var(--hai);background:var(--ji);border-radius:8px;padding:8px 12px;margin-top:10px}
+
+/* ボタン・札・選ぶ部品 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--kei);background:var(--shiro);color:var(--sumi);border-radius:6px;padding:5px 12px;font-size:14px;line-height:1.5;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--kon);color:var(--kon)}
+.btn.pri{background:var(--kon);border-color:var(--kon);color:#fff}
+.btn.pri:hover{background:var(--kon-koi);color:#fff}
+.btn.sm{padding:2px 10px}
+.btn:disabled{opacity:.45;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{display:inline-block;font-size:12px;line-height:20px;border:1px solid var(--kei);border-radius:4px;padding:0 6px;white-space:nowrap;color:var(--sumi);background:var(--shiro);font-weight:500;vertical-align:middle}
+.tag.kon{border-color:var(--kon);color:var(--kon)}
+.tag.fill{background:var(--kon);border-color:var(--kon);color:#fff}
+.tag.aka{border-color:var(--aka);color:var(--aka);background:var(--aka-usu)}
+.tag.hai{color:var(--hai);background:var(--ji);border-color:var(--ji)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--kei);background:var(--shiro);border-radius:999px;padding:3px 12px;font-size:14px;line-height:1.5;white-space:nowrap}
+.chip:hover{border-color:var(--kon)}
+.chip.on{background:var(--kon);border-color:var(--kon);color:#fff}
+.chip .c{font-size:12px;margin-left:4px;opacity:.85}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}
+input[type=search][data-ui]{min-width:min(250px,100%)}
+.offtbl td:first-child{word-break:keep-all;line-height:1.35}
+.pendgrid{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.pendgrid a{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;height:100%;background:#fff;border-radius:10px;padding:12px 14px;color:inherit;text-decoration:none}
+.pendgrid a:hover span:first-child{color:var(--kon)}
+.pendgrid .c{font-family:var(--midashi);font-weight:700;font-size:20px;color:var(--sumi);font-variant-numeric:tabular-nums}
+.pendgrid .c.z{color:var(--hai)}
+.filters label{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+input[type=text],input[type=search],input[type=date],input[type=time],input[type=number],select,textarea{border:1px solid var(--kei);border-radius:6px;padding:5px 10px;background:#fff;font-size:14px;max-width:100%}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--kon)}
+textarea{width:100%;min-height:72px;resize:vertical;line-height:1.6}
+.fld{display:grid;gap:3px;align-content:start}
+.fld > span{font-size:12px;color:var(--hai)}
+.fld input,.fld select{width:100%}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px}
+.form .wide{grid-column:1/-1}
+.seg{display:flex;gap:2px;border-bottom:1px solid var(--kei);margin-top:10px}
+.seg a{padding:8px 14px 7px;color:var(--sumi);text-decoration:none;border-bottom:3px solid transparent;font-size:14px;white-space:nowrap}
+.seg a.on{border-bottom-color:var(--kon);color:var(--kon);font-weight:700}
+.seg a .n{color:var(--aka);font-size:12px;margin-left:3px}
+.tip{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border:1px solid var(--kei);border-radius:50%;background:var(--shiro);color:var(--hai);font-size:12px;font-weight:700;line-height:1;flex:none;vertical-align:middle}
+.tip:hover,.tip[aria-expanded="true"]{border-color:var(--kon);color:var(--kon)}
+.tip-pop{position:absolute;z-index:70;max-width:320px;background:var(--sumi);color:#fff;font-size:12px;line-height:1.7;padding:8px 12px;border-radius:6px;box-shadow:0 4px 14px rgba(30,42,53,.2)}
+
+/* 表と一覧 */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:12px;color:var(--hai);font-weight:500;text-align:left;padding:6px 10px;border-bottom:1px solid var(--kei);white-space:nowrap}
+.tbl td{padding:9px 10px;border-top:1px solid var(--kei);vertical-align:top}
+.tbl tbody tr:first-child td{border-top:none}
+.tbl td.r,.tbl th.r{text-align:right;font-variant-numeric:tabular-nums}
+.tbl td.c,.tbl th.c{text-align:center}
+.tbl tr.go{cursor:pointer}
+.tbl tr.go:hover td{background:#F7F9FB}
+.tbl .sub{font-size:12px;color:var(--hai)}
+.tbl tfoot td{border-top:2px solid var(--kei);font-weight:700}
+.tbl a.n{text-decoration:none;font-weight:700;display:inline-block;min-width:24px}
+.list{list-style:none}
+.list > li{border-top:1px solid var(--kei);padding:10px 0}
+.list > li:first-child{border-top:none}
+.row{display:flex;gap:10px;align-items:flex-start}
+.row .grow{flex:1;min-width:0}
+.nw{white-space:nowrap}
+.kw{word-break:keep-all;overflow-wrap:anywhere}
+.sec-h h2{white-space:nowrap}
+.li-btn{display:block;width:100%;text-align:left;background:none;border:none;padding:0;color:inherit}
+.li-btn:hover b{color:var(--kon)}
+.empty{color:var(--hai);text-align:center;padding:20px 8px}
+.scroll-x{overflow-x:auto}
+
+/* お家の流れ */
+.flow{background:var(--shiro);border-radius:12px;padding:12px 22px;margin-top:10px}
+.flow-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.flow-head span{font-size:12px;color:var(--hai)}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);position:relative;margin-top:6px}
+.steps::before{content:"";position:absolute;left:7%;right:7%;top:37px;height:2px;background:var(--kei)}
+.steps li{text-align:center}
+.steps a{display:block;color:inherit;text-decoration:none;border-radius:8px;padding:2px 4px 4px}
+.steps a:hover{background:var(--ji)}
+.steps .t{font-size:14px;font-weight:500;line-height:1.4}
+.steps .t b{font-family:var(--midashi);font-size:18px;margin-left:4px;font-variant-numeric:tabular-nums}
+.steps .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--kon);background:#fff;margin:6px auto 4px;position:relative;z-index:1}
+.steps .mine .dot{background:var(--kon)}
+.steps .mine .t{color:var(--kon)}
+.steps .bu{font-size:12px;color:var(--hai);line-height:1.5}
+.flow.five .steps{grid-template-columns:repeat(5,1fr)}
+.flow.five .steps::before{left:10%;right:10%}
+.flow.four .steps{grid-template-columns:repeat(4,1fr)}
+.flow.four .steps::before{left:12%;right:12%}
+.steps a.on{background:var(--kon-usu)}
+
+/* 今日の段取り */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;margin-top:16px}
+.day{background:var(--shiro);border-radius:12px;margin-top:8px;padding:8px 0 14px;position:relative}
+.hour{display:grid;grid-template-columns:72px 1fr;min-height:48px;border-top:1px solid var(--kei)}
+.hour:first-child{border-top:none}
+.hour .h{font-family:var(--midashi);font-weight:500;font-size:15px;color:var(--hai);text-align:right;padding:4px 14px 0 0;font-variant-numeric:tabular-nums}
+.ev{position:relative;z-index:3;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;width:calc(100% - 18px);margin:6px 18px 6px 0;padding:8px 14px;border-radius:8px;background:var(--kon-usu);border:1px solid var(--kon-usu);text-align:left;color:inherit}
+button.ev:hover{border-color:var(--kon)}
+.ev .tm{font-family:var(--midashi);font-weight:700;font-size:15px;color:var(--kon)}
+.ev b{font-weight:700}
+.ev p{font-size:12px;color:var(--hai)}
+.ev .kind{font-size:12px;color:var(--kon);border:1px solid var(--kon);border-radius:4px;padding:0 6px;white-space:nowrap;background:#fff}
+.ev.done{background:#fff;border:1px dashed var(--kei)}
+.ev.done b,.ev.done .tm{color:var(--hai)}
+.now{position:absolute;left:62px;right:12px;height:2px;background:var(--aka);pointer-events:none}
+.now span{position:absolute;z-index:4;left:-58px;top:-11px;background:var(--aka);color:#fff;font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;font-family:var(--midashi);white-space:nowrap}
+.side{display:grid;gap:16px;align-content:start;margin-top:32px}
+.panel{background:var(--shiro);border-radius:12px;padding:14px 18px}
+.later{list-style:none;margin-top:4px}
+.later li{border-top:1px solid var(--kei)}
+.later li:first-child{border-top:none}
+.later a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;color:inherit;text-decoration:none}
+.later a:hover span:first-child{color:var(--kon)}
+.later .c{font-family:var(--midashi);font-weight:700;font-size:20px;color:var(--aka);font-variant-numeric:tabular-nums}
+.later .c.k{color:var(--sumi)}
+.later .c.z{color:var(--hai)}
+.news{list-style:none;margin-top:4px}
+.news li{border-top:1px solid var(--kei)}
+.news li:first-child{border-top:none}
+.news button{display:block;width:100%;text-align:left;background:none;border:none;padding:8px 0;color:inherit}
+.news button:hover .tt{color:var(--kon)}
+.news .tt{display:flex;gap:6px;align-items:baseline}
+.news .unread::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--kon);flex:none;transform:translateY(-1px)}
+.news .read .tt{color:var(--hai)}
+.news span.m{font-size:12px;color:var(--hai)}
+
+/* 工程表 */
+.gantt{position:relative;margin-top:6px}
+.g-row{display:grid;grid-template-columns:210px 1fr;align-items:center;min-height:46px;border-top:1px solid var(--kei)}
+.g-row:first-child{border-top:none}
+.g-name{font-size:14px;padding-right:12px;line-height:1.4}
+.g-name button{background:none;border:none;padding:0;text-align:left;color:inherit;font-weight:700}
+.g-name button:hover{color:var(--kon)}
+.g-track{position:relative;height:24px}
+.g-seg{position:absolute;top:0;height:24px;border-radius:3px;font-size:12px;overflow:hidden;white-space:nowrap;padding:0 4px;line-height:22px;border:1px solid #fff}
+.g-seg.done{background:var(--kon);color:#fff}
+.g-seg.cur{background:var(--kon-usu);color:var(--kon);border-color:var(--kon)}
+.g-seg.todo{background:var(--ji);color:var(--hai)}
+.g-seg.late{background:var(--aka-usu);color:var(--aka);border-color:var(--aka)}
+.g-today{position:absolute;top:0;bottom:0;width:2px;background:var(--aka);z-index:1;pointer-events:none}
+.g-axis{display:grid;grid-template-columns:210px 1fr;font-size:12px;color:var(--hai);margin-top:2px}
+.g-axis .t{position:relative;height:18px}
+.g-axis .t span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--hai);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.procs{list-style:none}
+.procs li{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:baseline;padding:5px 0;border-top:1px dashed var(--kei)}
+.procs li:first-child{border-top:none}
+.procs .mk{width:10px;height:10px;border-radius:50%;border:2px solid var(--kon);display:inline-block}
+.procs .done .mk{background:var(--kon)}
+.procs .late .mk{border-color:var(--aka);background:var(--aka)}
+.procs .todo{color:var(--hai)}
+
+/* 満足度の分布 */
+.bars{display:grid;gap:6px;margin-top:6px}
+.bars .b{display:grid;grid-template-columns:44px 1fr 40px;gap:8px;align-items:center;font-size:14px}
+.bars .track{background:var(--ji);height:14px;border-radius:3px;overflow:hidden}
+.bars .fill{background:var(--kon);height:100%}
+
+/* カレンダー */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--kei);border-top:1px solid var(--kei);background:#fff;border-radius:0}
+.cal .dow{font-size:12px;color:var(--hai);text-align:center;padding:4px;border-right:1px solid var(--kei);border-bottom:1px solid var(--kei);background:var(--ji)}
+.cal .cd{min-height:104px;border:none;border-right:1px solid var(--kei);border-bottom:1px solid var(--kei);padding:4px 6px;text-align:left;background:#fff;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;color:inherit}
+.cal .cd:hover{background:#F7F9FB}
+.cal .cd.out{background:#FAFBFC;color:var(--hai)}
+.cal .cd.sel{box-shadow:inset 0 0 0 2px var(--kon)}
+.cal .cd .dn{align-self:flex-start;font-size:12px;font-variant-numeric:tabular-nums;display:inline-block;min-width:22px;text-align:center;border-radius:11px}
+.cal .cd.today .dn{background:var(--aka);color:#fff;font-weight:700}
+.cal .it{display:block;font-size:12px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.cal .it em{font-style:normal;color:var(--kon);font-weight:700;margin-right:3px}
+.cal .more{font-size:12px;color:var(--hai)}
+.daylist .d{font-weight:700;margin-top:10px;padding-bottom:2px;border-bottom:1px solid var(--kei)}
+.daylist .d.today{color:var(--aka)}
+
+/* 名刺の読み取り */
+.desk{background:#5E6670;border-radius:10px;padding:26px 18px;display:flex;justify-content:center}
+.mcard{background:#FBFBF8;width:100%;max-width:330px;aspect-ratio:91/55;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:16px 18px;transform:rotate(-2deg);display:flex;flex-direction:column;font-size:12px;color:#2A2A2A;position:relative}
+.mcard .co{font-weight:700;font-size:13px;color:#3B4A5A}
+.mcard .ti{margin-top:auto;font-size:11px}
+.mcard .nm{font-size:20px;font-weight:700;letter-spacing:.18em;line-height:1.3}
+.mcard .kn{font-size:10px;letter-spacing:.1em;color:#666}
+.mcard .ct{margin-top:8px;font-size:10px;color:#444;line-height:1.5}
+.mcard .logo{position:absolute;right:16px;top:14px;width:30px;height:30px;border:3px solid #3B4A5A;border-radius:6px}
+.flag{background:var(--aka-usu);border-color:var(--aka)!important}
+.warn{border:1px solid var(--aka);background:var(--aka-usu);color:var(--sumi);border-radius:8px;padding:10px 12px;margin-top:10px}
+.warn b{color:var(--aka)}
+.info-box{border:1px solid var(--kon);background:var(--kon-usu);border-radius:8px;padding:10px 12px;margin-top:10px}
+
+/* 重ねて出す画面 */
+.dlg-back{position:fixed;inset:0;z-index:40;background:rgba(30,42,53,.45);display:none;align-items:flex-start;justify-content:center;padding:5vh 16px;overflow:auto}
+.dlg-back.open{display:flex}
+.dlg{background:#fff;border-radius:12px;width:min(860px,100%);box-shadow:0 12px 40px rgba(30,42,53,.25);margin-bottom:5vh}
+.dlg-h{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--kei);position:sticky;top:0;background:#fff;border-radius:12px 12px 0 0;z-index:2}
+.dlg-h b{font-family:var(--midashi);font-size:18px;flex:1;line-height:1.4;min-width:0}
+.dlg-b{padding:14px 18px 22px}
+.dlg-b h3{margin:16px 0 6px;font-family:var(--midashi);font-size:15px}
+.dlg-b h3:first-child{margin-top:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--sumi);color:#fff;padding:9px 18px;border-radius:8px;font-size:14px;z-index:80;max-width:min(560px,92vw);opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}
+.toast.show{opacity:1}
+.sheet{display:none}
+.dock{display:none}
+
+/* 広い画面 */
+@media (min-width:1800px){
+  .wrap{max-width:1640px}
+  .cols,.main-side{grid-template-columns:minmax(0,1fr) 400px}
+}
+/* 少し狭いパソコン */
+@media (max-width:1100px) and (min-width:761px){
+  .cols{grid-template-columns:minmax(0,1fr) 300px}
+  .main-side{grid-template-columns:1fr}
+  .pendgrid{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  .g-row,.g-axis{grid-template-columns:160px 1fr}
+}
+
+/* スマホ */
+@media (max-width:760px){
+  body{font-size:15px;padding-bottom:76px}
+  .pc-only{display:none!important}
+  .sp-only{display:block}
+  .bar{padding:0 14px;height:52px;gap:10px}
+  .bar form,.who-btn,.who-list{display:none}
+  .tabs{display:none}
+  .wrap{padding:8px 14px 30px}
+  h1{font-size:20px}
+  h1 small{display:block;margin-left:0}
+  .page-h .acts{margin-left:0;width:100%}
+  input[type=text],input[type=search],input[type=date],input[type=time],input[type=number],select,textarea{font-size:16px}
+  /* 下の固定ボタン（親指で押せる位置） */
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--shiro);border-top:1px solid var(--kei);padding:6px 4px 10px}
+  .dock a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--hai);text-decoration:none;font-size:11px;line-height:1.3;position:relative}
+  .dock a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .dock a.on{color:var(--kon);font-weight:700}
+  .dock a .n{position:absolute;top:-2px;left:calc(50% + 6px);background:var(--aka);color:#fff;border-radius:9px;font-size:10px;font-weight:700;padding:0 5px;line-height:16px}
+  /* メニューの一覧（押すと開く） */
+  .sheet{position:fixed;inset:0;z-index:35;background:var(--shiro);overflow:auto;display:none;padding-bottom:30px}
+  .sheet.open{display:block}
+  .sheet .top{display:flex;justify-content:space-between;align-items:center;background:var(--kon);color:#fff;padding:0 14px;height:52px;position:sticky;top:0}
+  .sheet .top b{font-family:var(--midashi);font-size:16px}
+  .sheet .top button{background:none;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:6px;padding:3px 12px;font-size:14px}
+  .sheet form{margin:12px 14px 4px}
+  .sheet form input{width:100%;padding:10px 12px}
+  .sheet .whosel{margin:8px 14px 0;display:grid;gap:3px}
+  .sheet .whosel span{font-size:12px;color:var(--hai)}
+  .sheet .whosel select{width:100%;padding:9px 10px}
+  .sheet h3{font-size:13px;color:var(--hai);font-weight:500;padding:14px 16px 4px}
+  .sheet ul{list-style:none}
+  .sheet li a,.sheet li button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 16px;border:none;border-top:1px solid var(--kei);background:none;color:var(--sumi);text-decoration:none;font-size:16px;text-align:left}
+  .sheet li a.on{color:var(--kon);font-weight:700}
+  .sheet li a em{font-style:normal;font-size:12px;color:var(--kon);border:1px solid var(--kon);border-radius:4px;padding:0 6px;margin-left:8px;font-weight:500}
+  .sheet li a .n{color:#fff;background:var(--aka);border-radius:10px;font-size:12px;font-weight:700;padding:0 8px}
+  /* ホーム */
+  .next{background:var(--kon);color:#fff;border-radius:12px;padding:14px 16px;margin-top:10px}
+  .next .l{font-size:13px;opacity:.9;display:block}
+  .next b{display:block;font-family:var(--midashi);font-size:20px;line-height:1.4;margin:2px 0}
+  .next .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .next .acts button{background:#fff;color:var(--kon);border:none;border-radius:6px;padding:7px 14px;font-size:14px;font-weight:700}
+  .flow{padding:10px 12px}
+  .flow .steps,.flow.five .steps,.flow.four .steps{grid-template-columns:repeat(3,1fr)}
+  .flow .steps::before{left:14%;right:14%}
+  .steps li.sp-hide{display:none}
+  .flow.five .steps li,.flow.four .steps li{display:block}
+  .flow.five .steps,.flow.four .steps{row-gap:8px}
+  .flow.five .steps::before,.flow.four .steps::before{display:none}
+  .cols,.main-side,.grid2{grid-template-columns:minmax(0,1fr);gap:14px}
+  .pendgrid{grid-template-columns:1fr}
+  .pc-only{display:none}
+  .sec-h{flex-wrap:wrap}
+  .calbar .r{margin-left:0;width:100%;flex-wrap:wrap}
+  .mrow{flex-wrap:wrap}
+  .mrow .btns{width:100%}
+  .rp-row{flex-direction:column;gap:2px}
+  .rp-row .meta br{display:none}
+  .rp-row .meta .rp-by::before{content:"・"}
+  .skw{display:block;margin-top:2px}
+  .filters input[type=search]{flex:1 1 100%;min-width:0 !important}
+  .cols{margin-top:12px}
+  .hour{grid-template-columns:52px 1fr;min-height:44px}
+  .hour .h{font-size:14px;padding-right:8px}
+  .ev{grid-template-columns:1fr;gap:2px;margin-right:10px;width:calc(100% - 10px)}
+  .ev b{font-size:16px}
+  .ev .kind{justify-self:start}
+  .now{left:46px}
+  .now span{left:auto;right:0;top:-21px}
+  .side{margin-top:0}
+  .card,.panel{padding:12px 14px}
+  /* 表は縦に並べる */
+  .tbl.stackable thead{display:none}
+  .tbl.stackable tr{display:block;border-top:1px solid var(--kei);padding:8px 0}
+  .tbl.stackable tbody tr:first-child{border-top:none}
+  .tbl.stackable td{display:block;border:none;padding:1px 0}
+  .tbl.stackable td.r{text-align:left}
+  .tbl.stackable td[data-l]::before{content:attr(data-l) "：";font-size:12px;color:var(--hai)}
+  .tbl.stackable td[data-l=""]::before{content:none}
+  .tbl.stackable tfoot tr{border-top:2px solid var(--kei)}
+  .seg{overflow-x:auto;scrollbar-width:none}
+  .seg a{padding:8px 8px 7px;flex:1 0 auto;text-align:center}
+  .dlg-back{padding:0}
+  .dlg{border-radius:0;min-height:100%;margin:0;width:100%}
+  .dlg-h{border-radius:0}
+  .toast{bottom:84px}
+  .desk{padding:18px 10px}
+  .cal-pc{display:none}
+  .g-row,.g-axis{grid-template-columns:1fr}
+  /* 現場とアフターの方は文字を大きめに */
+  body.big{font-size:16px}
+  body.big .btn{padding:8px 14px;font-size:15px}
+  body.big .ev b{font-size:17px}
+  body.big .tbl td,body.big .list > li{font-size:16px}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="name" href="#home"><span class="pc-only">ビーバーハウスグループ </span>社内ポータル</a>
+  <form id="barSearch" role="search"><input type="search" id="barQ" placeholder="名前・物件・会社名でさがす" aria-label="全体の検索"></form>
+  <button class="who-btn" id="whoBtn" aria-expanded="false" aria-haspopup="true"><span>見る人</span><b id="whoName"></b></button>
+  <div class="who-list" id="whoList" hidden></div>
+</header>
+<nav class="tabs" id="tabs" aria-label="画面の切り替え"></nav>
+<main class="wrap" id="main"></main>
+<div class="sheet" id="sheet" role="dialog" aria-label="メニュー" aria-modal="true"></div>
+<nav class="dock" id="dock" aria-label="スマホのメニュー"></nav>
+<div class="dlg-back" id="dlgBack"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="dlg-h"><button class="btn sm" id="dlgPrev" data-act="dlgPrev" hidden>戻る</button><b id="dlgTitle"></b><button class="btn sm" data-act="closeDlg" id="dlgClose">閉じる</button></div>
+  <div class="dlg-b" id="dlgBody"></div>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* =========================================================
+   ビーバーハウスグループ 社内ポータル（見せるサンプル）
+   - 1つのHTMLファイル。データはこのブラウザの中（localStorage）だけに保存
+   - 部署・課・営業所は貴社のもの。人・お客様・業者・物件・数字はすべて架空
+   - 本番は「スプレッドシート（表ごとにシート）＋ Apps Script ＋ HTML」に移す想定。
+     下の S（データ）の項目ごとに、1枚のシートになる形にしてある
+   ========================================================= */
+
+// ===== 小さな道具 =====
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addD = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return isoOf(d); };
+const addY = (s, n) => { const d = parse(s), m = d.getMonth(); d.setFullYear(d.getFullYear() + n); if (d.getMonth() !== m) d.setDate(0); return isoOf(d); };
+const dd = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);   // a から b まで何日
+const WD = '日月火水木金土';
+const md = s => { const d = parse(s); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const mdw = s => { const d = parse(s); return `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`; };
+const jday = s => { const d = parse(s); return `${d.getMonth() + 1}月${d.getDate()}日（${WD[d.getDay()]}）`; };
+const ym = s => s.slice(0, 7);
+const ymJ = s => `${+s.slice(0, 4)}年${+s.slice(5, 7)}月`;
+const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const yen = n => Math.round(n).toLocaleString('ja-JP') + '円';
+const T = isoOf(new Date());           // 今日
+const tkey = t => String(toMin(t || '0:00')).padStart(4, '0');   // 時刻を並べる用（9:00→0540）
+const mdY = s => (s.slice(0, 4) !== T.slice(0, 4) ? s.slice(0, 4) + '/' : '') + md(s);    // 今年でない日は年も
+const mdwY = s => (s.slice(0, 4) !== T.slice(0, 4) ? s.slice(0, 4) + '/' : '') + mdw(s);
+const KEY = 'beaver-portal-sample-v1'; // 保存の名前
+
+// ===== 貴社の部署・課・営業所（ご提供の参加者一覧より） =====
+const ORG = [
+  ['営業部', ['八尾営業所', '平野営業所', '藤井寺営業所', '総合企画室', 'CSチーム']],
+  ['設計部', ['積算課', '設計課']],
+  ['建築部', ['建築課', 'サービス課']],
+  ['不動産部', ['用地課', '開発課', 'リース課']],
+  ['リフォーム事業部', ['藤井寺リフォーム', '大阪市リフォーム']],
+  ['経営管理部', ['総務経理', 'ホームファイナンス課', '広報', 'IT推進室']],
+];
+const STAGES = ['反響', '来場・商談', '申込', '契約', '引き渡し'];
+const KINDS = ['新築販売', '仲介', '買取再販', 'リフォーム'];
+const OFFICES = ['八尾営業所', '平野営業所', '藤井寺営業所', '藤井寺リフォーム', '大阪市リフォーム'];
+const PROC = [['地盤・基礎', 0, 15], ['上棟', 15, 20], ['屋根・外壁', 20, 40], ['設備・電気', 40, 60], ['内装', 60, 85], ['外構', 85, 95], ['検査・引き渡し', 95, 100]];
+const PROC_TRADE = [['v_I', 'v_F'], ['v_D', 'v_G'], ['v_J', 'v_E'], ['v_A1', 'v_B'], ['v_H', 'v_C'], ['v_K'], []];
+const INSP_Y = [1, 2, 5, 10];   // お引渡後の定期点検（公式サイトの記載どおり）
+const CARD_KINDS = ['お客様', '協力業者', '取引先', 'その他'];
+const CHECKS = ['雇用契約書', '社会保険の手続き', 'PCとアカウント', '作業着・制服', '名刺', '初日の案内'];
+const APP_STAGES = ['書類', '面接', '内定', '入社'];
+const CHANNELS = ['SNS', 'ブログ', 'チラシ', 'HP', '社内報'];
+const POST_STAGES = ['下書き', '確認', '公開'];
+const HEALTH_OPTS = ['胃の検査', '腫瘍マーカー', '乳がん・子宮がんの検査', '脳ドック'];
+const MANUALS = [['勤怠マニュアル', '総務経理', -20], ['就業規則', '総務経理', -200], ['経費の精算のしかた', '総務経理', -60], ['社用車の使い方', '総務経理', -120], ['個人情報の扱い', '経営管理部', -90], ['生成AIの利用ガイドライン', 'IT推進室', -30]];
+const REPAIR_ST = ['受付', '担当決定', '訪問日決定', '完了'];
+
+// ===== 見る人（ログインの代わり） =====
+const VIEWERS = {
+  eigyo:  { emp: 'e01', label: '営業部 八尾営業所（営業）', mine: ['eigyo'], flowMine: ['反響', '商談', '契約'], flowSp: ['反響', '商談', '契約'], scope: '八尾営業所' },
+  cs:     { emp: 'e09', label: '営業部 CSチーム', mine: ['cs'], flowMine: [], flowSp: ['引き渡し', '定期点検', 'リフォーム'] },
+  genba:  { emp: 'e15', label: '建築部 建築課（現場監督）', mine: ['genba'], flowMine: ['着工', '引き渡し'], flowSp: ['着工', '引き渡し', '定期点検'], sp: 1 },
+  after:  { emp: 'e18', label: '建築部 サービス課（アフター）', mine: ['after'], flowMine: ['定期点検'], flowSp: ['引き渡し', '定期点検', 'リフォーム'], sp: 1 },
+  reform: { emp: 'e24', label: 'リフォーム事業部 藤井寺リフォーム', mine: ['eigyo'], flowMine: ['リフォーム'], flowSp: ['引き渡し', '定期点検', 'リフォーム'] },
+  soumu:  { emp: 'e27', label: '経営管理部 総務経理（総務・採用）', mine: ['soumu', 'saiyo'], flowMine: [], flowSp: ['反響', '契約', '引き渡し'] },
+  kouhou: { emp: 'e30', label: '経営管理部 広報', mine: ['kouhou'], flowMine: [], flowSp: ['反響', '契約', '引き渡し'] },
+  it:     { emp: 'e31', label: '経営管理部 IT推進室（全体の管理）', mine: ['ai'], flowMine: [], flowSp: ['反響', '契約', '引き渡し'] },
+};
+
+// ===== 画面（タブの並びは見た目の決定どおり） =====
+const PAGES = [
+  { id: 'home', name: 'ホーム', full: 'ホーム', g: '全員', icon: 'home' },
+  { id: 'eigyo', name: '営業', full: '営業', g: '部署', icon: 'eigyo' },
+  { id: 'cs', name: 'CS', full: 'CS', g: '部署', icon: 'cs' },
+  { id: 'after', name: 'アフターサービス', full: 'アフターサービス', g: '部署', icon: 'after' },
+  { id: 'genba', name: '現場', full: '現場', g: '部署', icon: 'genba' },
+  { id: 'saiyo', name: '採用', full: '採用', g: '部署', icon: 'saiyo' },
+  { id: 'kouhou', name: '広報', full: '広報', g: '部署', icon: 'kouhou' },
+  { id: 'soumu', name: '総務', full: '総務', g: '部署', icon: 'soumu' },
+  { id: 'meishi', name: '名刺', full: '名刺・社外の連絡先', g: '全員', icon: 'meishi' },
+  { id: 'meibo', name: '社員名簿', full: '社員名簿', g: '全員', icon: 'meibo' },
+  { id: 'ai', name: 'AI活用', full: 'AI活用', g: '全員', icon: 'ai' },
+  { id: 'cal', name: 'カレンダー', full: '検索・カレンダー', g: '全員', icon: 'cal' },
+];
+const PAGE = id => PAGES.find(p => p.id === id);
+// 各画面の「？」：本番ではどのシートに入り、だれが入力するか
+const HELP = {
+  home: '本番では、各部署のシートから件数と今日の予定を集めて表示します（入力は各部署の画面で行います）。',
+  eigyo: '本番は「お客様」「やり取り」「予定」のシートに入り、担当の営業が入力します。',
+  cs: '本番は「お客様アンケート」シートに Googleフォームの回答が入り、担当と期限は CSチームが入力します。',
+  after: '本番は「お家」「定期点検」「修理」のシートに入り、サービス課がスマホで入力します。',
+  genba: '本番は「現場」「報告」「発注・請求」のシートに入り、現場監督がスマホで入力します（発注は積算課の入力と照らします）。',
+  saiyo: '本番は「応募者」シートに入り、総務経理が入力します。',
+  kouhou: '本番は「発信予定」シートに入り、広報と総合企画室が入力します。',
+  soumu: '本番は「申請」「健康診断」のシートに入り、申請と申込は各自、承認は総務経理が行います。',
+  meishi: '本番は「名刺」シートに入り、受け取った人がスマホで撮って登録します（読み取りは Gemini）。',
+  meibo: '本番は「社員」シートに入り、入社や異動のときに総務経理が入力します。',
+  ai: '本番は「スキル一覧」「相談」のシートに入り、スキルは作った人が登録し、IT推進室が確かめます。',
+  cal: '本番は、各シートをまとめて探し、カレンダーは各シートの日付から作ります。',
+};
+
+// ===== 架空のデータ（最初の状態） =====
+// 社員：id, 名前, ふりがな, 在籍, 部署, 課・営業所, 役職, 内線
+const EMPS = [
+  ['e01', '西川 由佳', 'にしかわ ゆか', 'ハウス', '営業部', '八尾営業所', '主任', '2101'],
+  ['e02', '小池 大輔', 'こいけ だいすけ', 'ハウス', '営業部', '八尾営業所', '所長', '2100'],
+  ['e03', '藤田 翔', 'ふじた しょう', 'ハウス', '営業部', '八尾営業所', '', '2102'],
+  ['e04', '前田 健二', 'まえだ けんじ', 'ハウス', '営業部', '平野営業所', '所長', '2200'],
+  ['e05', '安藤 沙織', 'あんどう さおり', 'ハウス', '営業部', '平野営業所', '', '2201'],
+  ['e06', '石井 隆', 'いしい たかし', 'ハウス', '営業部', '藤井寺営業所', '所長', '2300'],
+  ['e07', '古川 陽菜', 'ふるかわ ひな', 'ハウス', '営業部', '藤井寺営業所', '', '2301'],
+  ['e08', '今井 康平', 'いまい こうへい', 'ハウス', '営業部', '総合企画室', '室長', '2400'],
+  ['e09', '平井 真理', 'ひらい まり', 'ハウス', '営業部', 'CSチーム', '', '2410'],
+  ['e10', '野口 舞', 'のぐち まい', 'ハウス', '営業部', 'CSチーム', '', '2411'],
+  ['e11', '上野 浩', 'うえの ひろし', 'ハウス', '設計部', '積算課', '課長', '3100'],
+  ['e12', '宇野 健', 'うの けん', 'ハウス', '設計部', '積算課', '', '3101'],
+  ['e13', '武田 彩', 'たけだ あや', 'ハウス', '設計部', '設計課', '課長', '3200'],
+  ['e14', '内田 翔太', 'うちだ しょうた', 'ハウス', '設計部', '設計課', '', '3201'],
+  ['e15', '原口 誠', 'はらぐち まこと', 'ハウス', '建築部', '建築課', '主任', '4100'],
+  ['e16', '菅原 剛', 'すがわら つよし', 'ハウス', '建築部', '建築課', '課長', '4101'],
+  ['e17', '久保 拓海', 'くぼ たくみ', 'ハウス', '建築部', '建築課', '', '4102'],
+  ['e18', '村上 健太', 'むらかみ けんた', 'ハウス', '建築部', 'サービス課', '', '4200'],
+  ['e19', '宮本 信也', 'みやもと しんや', 'ハウス', '建築部', 'サービス課', '課長', '4201'],
+  ['e20', '小野 修', 'おの おさむ', 'ハウス', '不動産部', '用地課', '課長', '5100'],
+  ['e21', '杉本 和也', 'すぎもと かずや', 'ハウス', '不動産部', '開発課', '', '5200'],
+  ['e22', '堀 恵子', 'ほり けいこ', 'ハウス', '不動産部', 'リース課', '', '5300'],
+  ['e23', '岩崎 透', 'いわさき とおる', 'ハウス', '不動産部', 'リース課', '課長', '5301'],
+  ['e24', '松井 亮', 'まつい りょう', 'リフォーム', 'リフォーム事業部', '藤井寺リフォーム', '主任', '6100'],
+  ['e25', '千葉 美穂', 'ちば みほ', 'リフォーム', 'リフォーム事業部', '藤井寺リフォーム', '', '6101'],
+  ['e26', '増田 直樹', 'ますだ なおき', 'リフォーム', 'リフォーム事業部', '大阪市リフォーム', '', '6200'],
+  ['e27', '森本 由美子', 'もりもと ゆみこ', 'ホールディングス', '経営管理部', '総務経理', '主任', '1100'],
+  ['e28', '酒井 恭子', 'さかい きょうこ', 'ホールディングス', '経営管理部', '総務経理', '', '1101'],
+  ['e29', '横山 誠一', 'よこやま せいいち', 'ホールディングス', '経営管理部', 'ホームファイナンス課', '', '1200'],
+  ['e30', '北村 さやか', 'きたむら さやか', 'リフォーム', '経営管理部', '広報', '', '1300'],
+  ['e31', '吉田 拓也', 'よしだ たくや', 'ホールディングス', '経営管理部', 'IT推進室', '', '1400'],
+  ['e32', '新井 優', 'あらい ゆう', 'ホールディングス', '経営管理部', 'IT推進室', '', '1401'],
+];
+// お客様：id, 名前, 種類, 営業所, 担当, 段階, 反響の経路, 反響の日(今日から), 返信済み, ローン, 物件・ご要望, 契約の日, 引き渡しの日
+const CUST = [
+  ['c01', '藤本 誠司', '新築販売', '八尾営業所', 'e01', '反響', 'HP', -2, 1, '', '八尾市 A分譲地（区画のお問い合わせ）', null, null],
+  ['c02', '石田 恵美', '新築販売', '八尾営業所', 'e01', '来場・商談', 'ポータルサイト', -18, 1, '', '八尾市 A分譲地 3号地', null, null],
+  ['c03', '杉山 直樹', '新築販売', '八尾営業所', 'e01', '申込', 'チラシ', -40, 1, '審査中', '八尾市 A分譲地 4号地', null, null],
+  ['c04', '吉川 美保', '仲介', '八尾営業所', 'e01', '反響', 'ポータルサイト', -1, 0, '', '八尾市 中古戸建て（駅から徒歩10分）', null, null],
+  ['c05', '三宅 隆之', '新築販売', '八尾営業所', 'e01', '反響', 'HP', 0, 0, '', '八尾市 A分譲地', null, null],
+  ['c06', '片山 修平', '買取再販', '八尾営業所', 'e01', '来場・商談', 'チラシ', -25, 1, '', '八尾市 買取再販 H邸', null, null],
+  ['c07', '浜田 由美', '新築販売', '八尾営業所', 'e01', '来場・商談', 'HP', -30, 1, '', '柏原市 I分譲地 2号地', null, null],
+  ['c08', '竹内 健', '仲介', '八尾営業所', 'e01', '契約', '紹介', -70, 1, '', '八尾市 中古マンション', -12, null],
+  ['c10', '吉村 拓', '新築販売', '八尾営業所', 'e03', '反響', 'HP', -3, 1, '', '八尾市 A分譲地 5号地', null, null],
+  ['c11', '熊谷 大地', '買取再販', '八尾営業所', 'e03', '契約', 'ポータルサイト', -80, 1, '', '八尾市 買取再販 J邸', -20, null],
+  ['c12', '柴田 和夫', '新築販売', '八尾営業所', 'e02', '引き渡し', 'チラシ', -210, 1, '', '八尾市 A分譲地 2号地', -150, -20],
+  ['c13', '河合 智子', '仲介', '八尾営業所', 'e03', '来場・商談', 'ポータルサイト', -12, 1, '', '八尾市 中古戸建て', null, null],
+  ['c14', '野村 翔太', '新築販売', '八尾営業所', 'e02', '反響', 'HP', -1, 0, '', '八尾市 A分譲地', null, null],
+  ['c15', '西村 陽子', '新築販売', '八尾営業所', 'e01', '契約', '来場', -120, 1, '', '八尾市 A分譲地 1号地', -95, null],
+  ['c16', '島田 浩', '仲介', '八尾営業所', 'e01', '反響', 'ポータルサイト', -6, 1, '', '八尾市 土地（約40坪）', null, null],
+  ['c17', '中川 さくら', '新築販売', '平野営業所', 'e05', '反響', 'HP', -2, 1, '', '平野区 G分譲地', null, null],
+  ['c18', '岩田 健一', '新築販売', '平野営業所', 'e04', '来場・商談', 'チラシ', -15, 1, '', '平野区 G分譲地 5号地', null, null],
+  ['c19', '土屋 美和', '仲介', '平野営業所', 'e05', '申込', 'ポータルサイト', -35, 1, '承認済み', '平野区 中古戸建て', null, null],
+  ['c20', '菊地 誠', '買取再販', '平野営業所', 'e04', '契約', '紹介', -60, 1, '', '平野区 買取再販 K邸', -15, null],
+  ['c21', '宮崎 涼', '新築販売', '平野営業所', 'e05', '反響', 'ポータルサイト', 0, 0, '', '東住吉区 E分譲地', null, null],
+  ['c22', '服部 真一', '新築販売', '平野営業所', 'e04', '来場・商談', 'HP', -22, 1, '', '東住吉区 E分譲地 2号地', null, null],
+  ['c23', '須藤 美香', '仲介', '平野営業所', 'e04', '引き渡し', '紹介', -150, 1, '', '平野区 中古戸建て', -90, -45],
+  ['c24', '長谷川 亮', '新築販売', '藤井寺営業所', 'e07', '反響', 'HP', -4, 1, '', '藤井寺市 B分譲地', null, null],
+  ['c25', '荒木 優子', '新築販売', '藤井寺営業所', 'e06', '来場・商談', 'チラシ', -16, 1, '', '藤井寺市 B分譲地 2号地', null, null],
+  ['c26', '望月 剛', '仲介', '藤井寺営業所', 'e06', '契約', 'ポータルサイト', -55, 1, '', '藤井寺市 中古戸建て', -10, null],
+  ['c27', '小松 千尋', '新築販売', '藤井寺営業所', 'e07', '申込', 'HP', -38, 1, '審査中', '藤井寺市 B分譲地 1号地', null, null],
+  ['c28', '桑原 直人', '買取再販', '藤井寺営業所', 'e07', '反響', 'ポータルサイト', -1, 0, '', '羽曳野市 買取再販 L邸', null, null],
+  ['c29', '平田 恵', '新築販売', '藤井寺営業所', 'e06', '来場・商談', '来場', -28, 1, '', '藤井寺市 B分譲地', null, null],
+  ['c30', '森田 加奈', 'リフォーム', '藤井寺リフォーム', 'e24', '反響', 'HP', -3, 1, '', 'キッチンと浴室の入れ替え（藤井寺市）', null, null],
+  ['c31', '高田 和也', 'リフォーム', '藤井寺リフォーム', 'e24', '来場・商談', 'チラシ', -10, 1, '', '外壁と屋根の塗り替え（羽曳野市）', null, null],
+  ['c32', '金子 里美', 'リフォーム', '藤井寺リフォーム', 'e25', '申込', '来場', -20, 1, '', 'トイレと洗面所の入れ替え（藤井寺市）', null, null],
+  ['c33', '遠藤 修', 'リフォーム', '藤井寺リフォーム', 'e24', '契約', '紹介', -45, 1, '', '全面リフォーム（松原市）', -8, null],
+  ['c34', '林 美咲', 'リフォーム', '藤井寺リフォーム', 'e25', '反響', 'サービス課の紹介', -5, 0, '', '外壁の塗り替え（八尾市）', null, null],
+  ['c35', '原田 勝', 'リフォーム', '藤井寺リフォーム', 'e24', '来場・商談', 'サービス課の紹介', -26, 1, '', '屋根の修理と雨どい（藤井寺市）', null, null],
+  ['c36', '斎藤 舞', 'リフォーム', '大阪市リフォーム', 'e26', '反響', 'HP', -2, 1, '', '浴室の入れ替え（東住吉区）', null, null],
+  ['c37', '坂本 純', 'リフォーム', '大阪市リフォーム', 'e26', '契約', '紹介', -40, 1, '', 'マンションの内装（淀川区）', -6, null],
+  ['c38', '今村 礼子', 'リフォーム', '大阪市リフォーム', 'e26', '来場・商談', 'ポータルサイト', -14, 1, '', 'キッチンの入れ替え（淀川区）', null, null],
+];
+// 予定：日(今日から), 時刻, 題, 補足, 種類, 人, 参照（c:お客様 s:現場 v:アンケート p:画面）
+const EVENTS = [
+  [0, '9:00', '朝礼（八尾営業所）', '', '社内', 'e01', ''],
+  [0, '10:00', '来場 藤本様', '八尾営業所。A分譲地のお問い合わせから', '来場', 'e01', 'c:c01'],
+  [0, '13:30', '物件のご案内 石田様', '八尾市 A分譲地 3号地', '案内', 'e01', 'c:c02'],
+  [0, '16:00', '契約の打ち合わせ 杉山様', '重要事項の説明の準備・ローンの結果待ち', '契約', 'e01', 'c:c03'],
+  [0, '18:00', '日報', '', '社内', 'e01', ''],
+  [5, '14:00', '決済の打ち合わせ 竹内様', '八尾市 中古マンション', '商談', 'e01', 'c:c08'],
+  [2, '11:00', '来場 吉村様', 'A分譲地 5号地', '来場', 'e03', 'c:c10'],
+  [9, '10:00', '引き渡しの立ち会い 熊谷様', '買取再販 J邸', '商談', 'e03', 'c:c11'],
+  [1, '15:00', '内見 河合様', '八尾市 中古戸建て', '案内', 'e03', 'c:c13'],
+  [8, '10:00', '引き渡しの立ち会い 西村様', 'A分譲地 1号地', '商談', 'e01', 'c:c15'],
+  [3, '13:00', '来場 中川様', '平野営業所', '来場', 'e05', 'c:c17'],
+  [2, '10:30', '物件のご案内 岩田様', 'G分譲地 5号地', '案内', 'e04', 'c:c18'],
+  [4, '14:00', '契約 土屋様', '平野区 中古戸建て', '契約', 'e05', 'c:c19'],
+  [20, '10:00', '引き渡しの立ち会い 菊地様', '買取再販 K邸', '商談', 'e04', 'c:c20'],
+  [1, '11:00', '来場 長谷川様', '藤井寺営業所', '来場', 'e07', 'c:c24'],
+  [5, '13:00', '資金計画の相談 荒木様', 'B分譲地 2号地', '商談', 'e06', 'c:c25'],
+  [8, '15:00', '決済の打ち合わせ 望月様', '藤井寺市 中古戸建て', '商談', 'e06', 'c:c26'],
+  [6, '10:00', '契約 小松様', 'B分譲地 1号地', '契約', 'e07', 'c:c27'],
+  [0, '10:00', '現地調査 森田様', 'キッチンと浴室（藤井寺市）', '現地調査', 'e24', 'c:c30'],
+  [0, '13:00', '見積の作成', '森田様・高田様', '社内', 'e24', ''],
+  [0, '15:00', 'ショールームのご案内 高田様', '藤井寺のショールーム', '案内', 'e24', 'c:c31'],
+  [0, '17:00', 'お電話 林様', 'サービス課からの紹介（外壁）', '電話', 'e24', 'c:c34'],
+  [3, '10:00', '契約 金子様', 'トイレと洗面所', '契約', 'e25', 'c:c32'],
+  [10, '9:00', '着工のごあいさつ 遠藤様', '全面リフォーム（松原市）', '商談', 'e24', 'c:c33'],
+  [2, '14:00', '現地調査 斎藤様', '浴室（東住吉区）', '現地調査', 'e26', 'c:c36'],
+  [7, '10:00', '着工 坂本様', 'マンションの内装（淀川区）', '商談', 'e26', 'c:c37'],
+  [0, '9:30', 'アンケートの声の確認', '昨日までの回答', '社内', 'e09', 'p:cs'],
+  [0, '11:00', 'お電話 細川様', '点検後の声（日程の連絡が直前）', '電話', 'e09', 'v:v03'],
+  [0, '14:00', 'CSの定例', '営業部の所長と', '社内', 'e09', ''],
+  [0, '16:00', '今月のまとめ', '社内に共有する報告', '社内', 'e09', 'p:cs'],
+  [0, '8:30', '上棟 八尾市 A分譲地 3号地', '大工 3名・クレーン', '現場', 'e15', 's:s1'],
+  [0, '11:00', '配筋検査 藤井寺市 B分譲地 1号地', '第三者検査。写真を10枚', '検査', 'e15', 's:s2'],
+  [0, '14:00', '平野区 C邸（注文住宅）', '内装 クロス貼りの進みの確認', '現場', 'e15', 's:s3'],
+  [0, '16:30', '請求書の確認', '数量の違い（A設備 12→14）ほか', '事務所', 'e15', 'p:genba/seikyu'],
+  [0, '18:00', '今日の報告', '', '報告', 'e15', 'p:genba/houkoku'],
+  [0, '17:30', '今日の報告', '', '報告', 'e18', 'p:after'],
+  [0, '9:00', '申請の確認', '', '社内', 'e27', 'p:soumu'],
+  [0, '13:00', '健康診断の申込のとりまとめ', '', '社内', 'e27', 'p:soumu'],
+  [0, '16:30', '入社の準備 小西さん', '来月入社（営業事務）', '社内', 'e27', 'a:a5'],
+  [0, '11:00', 'チラシの校正', '1月のチラシ（営業部と）', '広報', 'e30', 'p:kouhou'],
+  [0, '16:00', '社内報の取材', '建築部の安全大会', '取材', 'e30', 'p:kouhou'],
+  [0, '9:00', 'AI活用の相談の確認', '', '社内', 'e31', 'p:ai'],
+  [0, '10:00', 'スキル一覧の更新', '', '社内', 'e31', 'p:ai'],
+  [0, '13:00', '建築部と打ち合わせ', '請求書チェックのスキルの直し', '社内', 'e31', ''],
+  [0, '15:00', '社内ポータルの確認', 'サンプルを見ながら', '社内', 'e31', ''],
+  [0, '17:00', 'PCの準備 小西さん', '来月入社（営業事務）', '社内', 'e31', 'a:a5'],
+];
+// 現場：id, 名前, 種類, 現場監督, 着工(今日から), 引き渡し(今日から), お客様, 遅れを作る
+const SITES = [
+  ['s1', '八尾市 A分譲地 3号地', '分譲', 'e15', -30, 150, '', 0],
+  ['s2', '藤井寺市 B分譲地 1号地', '分譲', 'e15', -10, 170, 'c27', 0],
+  ['s3', '平野区 C邸', '注文住宅', 'e15', -150, 50, '', 0],
+  ['s4', '藤井寺市 B分譲地 2号地', '分譲', 'e15', -90, 90, '', 1],
+  ['s5', '八尾市 A分譲地 1号地', '分譲', 'e16', -162, 8, 'c15', 0],
+  ['s6', '松原市 D邸', '注文住宅', 'e16', -60, 120, '', 0],
+  ['s7', '東住吉区 E分譲地 2号地', '分譲', 'e17', -25, 155, '', 0],
+  ['s8', '平野区 G分譲地 5号地', '分譲', 'e17', -158, 22, '', 0],
+];
+// 日々の報告：現場, 日(今日から), 内容, 写真の枚数, 書いた人
+const REPORTS = [
+  ['s1', -25, '地縄張りと掘削。境界の杭を確認', 5, 'e15'], ['s1', -15, '基礎のコンクリートを打設。天気が良く予定どおり', 8, 'e15'],
+  ['s1', -5, '基礎の養生が終わった。次は土台の据え付け', 5, 'e15'], ['s1', -1, '上棟の前日の段取り。クレーンの位置と搬入の時間を確認', 4, 'e15'],
+  ['s2', -8, '掘削が終わり、砕石を敷いた', 4, 'e15'], ['s2', -2, '鉄筋の搬入。配筋は明日から', 3, 'e15'],
+  ['s3', -35, '電気の配線が終わった', 4, 'e15'], ['s3', -27, '石こうボードを貼り始めた', 5, 'e15'], ['s3', -16, '天井のボードが終わった', 6, 'e15'],
+  ['s3', -9, '階段の取り付け', 5, 'e15'], ['s3', -1, '1階のクロス貼りが半分ほど。2階は明日から', 6, 'e15'],
+  ['s4', -60, '上棟。雨の前に屋根の下地まで終えた', 9, 'e15'], ['s4', -45, '屋根の板金が終わった', 5, 'e15'],
+  ['s4', -25, '外壁の下地を始めた', 6, 'e15'], ['s4', -3, '外壁の材料が届かず、2日止まった。届くのは明日の予定', 2, 'e15'],
+  ['s5', -2, '外構の土間が終わった。来週に完了の検査', 5, 'e16'], ['s6', -4, '屋根の板金。明日から外壁', 4, 'e16'],
+];
+// 発注・請求：id, 現場, 業者(名刺), 品目, 単位, 発注の数, 発注の単価, 請求の数, 請求の単価, 状態, 届いた日(今日から)
+const INVOICES = [
+  ['i01', 's1', 'v_D', '構造材（プレカット）', '式', 1, 1850000, 1, 1850000, '確認済み', -6],
+  ['i02', 's1', 'v_G', 'クレーン（上棟）', '日', 1, 65000, 1, 65000, '未確認', -1],
+  ['i03', 's3', 'v_A1', '給水・給湯の配管', 'm', 12, 3800, 14, 3800, '未確認', -1],
+  ['i04', 's3', 'v_H', 'クロス（壁）', '㎡', 320, 1100, 320, 1100, '未確認', 0],
+  ['i05', 's4', 'v_E', '外壁の塗装（下塗り）', '㎡', 180, 1600, 180, 1750, '未確認', -2],
+  ['i06', 's2', 'v_I', '基礎のコンクリート', '㎥', 28, 18500, 28, 18500, '確認済み', -4],
+  ['i07', 's5', 'v_K', '外構（駐車場の土間）', '㎡', 42, 9800, 42, 9800, '確認済み', -8],
+  ['i08', 's6', 'v_J', '屋根の板金', '式', 1, 620000, 1, 620000, '未確認', -1],
+  ['i09', 's7', 'v_I', '地盤の改良', '式', 1, 480000, 1, 480000, '確認済み', -12],
+  ['i10', 's8', 'v_B', '照明の器具', '台', 18, 8500, 16, 8500, '問い合わせ中', -3],
+];
+// 引き渡したお家：id, 名前, 地域, 種類, 引き渡し（何年前, 日のずれ）, お客様
+const HOUSES = [
+  ['h01', '大川様邸', '八尾市', '分譲', 1, 0, ''], ['h02', '村田様邸', '藤井寺市', '注文住宅', 5, 0, ''],
+  ['h03', '岸本様邸', '平野区', '分譲', 10, 0, ''], ['h04', '上田様邸', '松原市', '分譲', 1, 6, ''],
+  ['h05', '小川様邸', '羽曳野市', '分譲', 2, 10, ''], ['h06', '安田様邸', '八尾市', '注文住宅', 5, 15, ''],
+  ['h07', '福田様邸', '藤井寺市', '分譲', 1, -20, ''], ['h08', '工藤様邸', '柏原市', '分譲', 2, 25, ''],
+  ['h09', '菅野様邸', '平野区', '注文住宅', 10, 40, ''], ['h10', '細川様邸', '八尾市', '分譲', 1, -8, ''],
+  ['h11', '原田様邸', '藤井寺市', '分譲', 2, -30, 'c35'], ['h12', '中島様邸', '松原市', '注文住宅', 5, 55, ''],
+  ['h13', '山下様邸', '八尾市', '分譲', 3, 200, ''], ['h14', '大野様邸', '藤井寺市', '分譲', 4, -100, ''],
+  ['h15', '藤原様邸', '平野区', '分譲', 6, 150, ''], ['h16', '今西様邸', '羽曳野市', '注文住宅', 7, -50, ''],
+  ['h17', '杉田様邸', '八尾市', '分譲', 8, 100, ''], ['h18', '林様邸', '八尾市', '分譲', 12, 0, 'c34'],
+  ['h19', '秋山様邸', '藤井寺市', '分譲', 3, -200, ''], ['h20', '佐野様邸', '柏原市', '分譲', 4, 120, ''],
+  ['h21', '矢野様邸', '東住吉区', '注文住宅', 9, -30, ''], ['h22', '柴田様邸', '八尾市', '分譲', 0, -20, 'c12'],
+  ['h23', '大谷様邸', '松原市', '分譲', 6, -160, ''],
+];
+// 修理・不具合：id, お家, 受けた日, 内容, 担当, 訪問日, 時刻, 状態, 写真, リフォームにつながった, メモ
+const REPAIRS = [
+  ['r1', 'h13', -2, '浴室の扉の建て付けが悪い', 'e18', 0, '11:00', '訪問日決定', 0, 0, ''],
+  ['r2', 'h15', -1, '給湯器にエラーの表示', '', null, '', '受付', 0, 0, ''],
+  ['r3', 'h16', -6, 'リビングのクロスのはがれ', 'e19', 3, '14:00', '訪問日決定', 0, 0, ''],
+  ['r4', 'h18', -14, '雨どいの外れ', 'e18', -9, '10:00', '完了', 3, 1, '外壁の色あせもご相談 → リフォーム事業部へ'],
+  ['r5', 'h19', 0, '2階の廊下の床鳴り', '', null, '', '受付', 0, 0, ''],
+  ['r6', 'h20', -15, 'キッチンの水栓の水漏れ', 'e19', -12, '13:00', '完了', 2, 0, ''],
+  ['r7', 'h21', -4, '網戸の破れ', 'e19', null, '', '担当決定', 0, 0, ''],
+];
+// お客様アンケート：id, 日(今日から), 種類, お客様, 満足度(1〜5), 声, 対応が要る, 状態, 担当, 期限(今日から)
+const SURVEY = [
+  ['v01', -1, '点検後', '大川様', 4, '点検の方の説明がていねいでした', 0], ['v02', -2, '引き渡し時', '柴田様', 5, '引き渡しまでの説明がわかりやすく、安心できました', 0],
+  ['v03', -3, '点検後', '細川様', 2, '点検の日程の連絡が直前で、予定が組みにくかった', 1, '未対応', '', null],
+  ['v04', -5, '来場時', '（無記名）', 3, 'モデルハウスの駐車場が分かりにくかった', 1, '未対応', '', null],
+  ['v05', -6, '修理後', '佐野様', 5, '連絡した翌週に来てもらえて助かりました', 0], ['v06', -8, '引き渡し時', '須藤様', 4, '書類の説明が多く、少し大変でした', 0],
+  ['v07', -10, '点検後', '原田様', 4, '屋根のことまで見てもらえてよかった', 0], ['v08', -12, '来場時', '（無記名）', 5, '担当の方が質問に一つずつ答えてくれました', 0],
+  ['v09', -15, '修理後', '今西様', 3, '訪問の時間帯をもう少し選びたかった', 0],
+  ['v10', -18, '引き渡し時', '（無記名）', 2, '外構の仕上がりがイメージと少し違った', 1, '対応中', 'e10', 2],
+  ['v11', -21, '来場時', '（無記名）', 4, '分譲地の資料が見やすかった', 0], ['v12', -25, '点検後', '（無記名）', 5, '点検のあとに家歴書の見方も教えてもらえた', 0],
+  ['v13', -28, '引き渡し時', '（無記名）', 5, '工事中の写真を送ってもらえてうれしかった', 0], ['v14', -33, '修理後', '（無記名）', 4, '対応は早かったが、費用の説明がもう少し欲しかった', 0],
+  ['v15', -38, '来場時', '（無記名）', 3, '土日の来場の予約が取りにくかった', 0],
+  ['v16', -42, '引き渡し時', '（無記名）', 1, '引き渡しの日程が直前に変わった', 1, '対応済み', 'e09', -35],
+  ['v17', -47, '点検後', '（無記名）', 4, '10年点検の内容がよく分かった', 0], ['v18', -52, '来場時', '（無記名）', 5, 'ローンの相談に何度も乗ってもらえた', 0],
+  ['v19', -58, '引き渡し時', '（無記名）', 4, '近所へのあいさつ回りまで手伝ってもらえた', 0], ['v20', -63, '修理後', '（無記名）', 3, '同じ不具合で2回来てもらうことになった', 0],
+  ['v21', -69, '点検後', '（無記名）', 5, '点検の結果をその場で写真で見せてもらえた', 0], ['v22', -75, '来場時', '（無記名）', 4, '子ども連れでも見学しやすかった', 0],
+  ['v23', -81, '引き渡し時', '（無記名）', 5, '担当の方が最後まで変わらず安心でした', 0], ['v24', -88, '点検後', '（無記名）', 3, '点検の案内のはがきに気づかなかった', 0],
+];
+// 応募者：id, 名前, 職種, 応募の経路, 段階, 応募の日, 面接[日, 時刻, 面接官], 入社の日, 入社の準備（済んだもの）
+const APPLICANTS = [
+  ['a1', '矢島 光', '営業（新築）', '求人サイト', '書類', -2, null, null, []],
+  ['a2', '星野 大輝', '現場監督', '紹介', '面接', -9, [0, '10:30', ['e27', 'e16']], null, []],
+  ['a3', '桜井 彩花', '設計', 'HP', '面接', -12, [0, '15:00', ['e27', 'e13']], null, []],
+  ['a4', '大島 健太', 'アフターサービス', 'ハローワーク', '書類', -3, null, null, []],
+  ['a5', '小西 美咲', '営業事務', '求人サイト', '内定', -30, null, 31, ['雇用契約書']],
+  ['a6', '堤 拓真', '現場監督', '求人サイト', '入社', -50, null, -3, ['雇用契約書', '社会保険の手続き', 'PCとアカウント', '作業着・制服', '初日の案内']],
+  ['a7', '川村 陸', '営業（仲介）', 'HP', '面接', -6, [3, '14:00', ['e04', 'e27']], null, []],
+  ['a8', '江口 由香', '経理', '紹介', '書類', -1, null, null, []],
+  ['a9', '片桐 誠', 'リフォーム営業', '求人サイト', '見送り', -20, null, null, []],
+  ['a10', '木下 遥', 'CS', '求人サイト', '面接', -8, [6, '11:00', ['e09', 'e27']], null, []],
+];
+// 発信：id, 題, 種類, 日(今日から), 時刻, 段階, 担当
+const POSTS = [
+  ['po1', 'A分譲地の外観（施工事例）', 'SNS', 0, '9:30', '確認', 'e30'], ['po2', '冬の結露を防ぐ暮らし方', 'ブログ', 0, '14:00', '下書き', 'e30'],
+  ['po3', '1月の分譲地チラシ', 'チラシ', 12, '', '確認', 'e08'], ['po4', '年末年始の営業のお知らせ', 'HP', 2, '10:00', '確認', 'e30'],
+  ['po5', '安全大会の報告', '社内報', 5, '', '下書き', 'e30'], ['po6', 'リフォームの相談会のお知らせ', 'SNS', 4, '12:00', '下書き', 'e30'],
+  ['po7', 'B分譲地 2区画の販売開始', 'HP', 9, '', '下書き', 'e08'], ['po8', '定期点検のご案内（1月）', 'ブログ', 14, '', '下書き', 'e30'],
+  ['po9', 'スタッフ紹介（建築部）', 'SNS', 18, '', '下書き', 'e30'], ['po10', '新しい社内ポータルの紹介', '社内報', 21, '', '下書き', 'e30'],
+  ['po11', '完成見学会（A分譲地）', 'チラシ', -3, '', '公開', 'e08'], ['po12', 'お引渡しの事例（松原市）', 'SNS', -1, '18:00', '公開', 'e30'],
+  ['po13', 'キッチンの選び方', 'ブログ', -6, '', '公開', 'e30'], ['po14', '12月の社内報', '社内報', -4, '', '公開', 'e30'],
+];
+// 申請：id, 種類, 申請した人, 日(今日から), 内容, 状態, メモ
+const REQUESTS = [
+  ['q1', '備品', 'e15', -1, '現場用のタブレットのケース', '申請中', ''], ['q2', '休暇', 'e05', -2, '有給休暇（+10）', '申請中', ''],
+  ['q3', '名刺の発注', 'e17', -1, '名刺 100枚', '申請中', ''], ['q4', '備品', 'e10', -4, 'ヘッドセット', '承認', ''],
+  ['q5', '休暇', 'e19', -6, '有給休暇（-1）', '承認', ''], ['q6', '経費', 'e24', -3, 'ショールームの駐車場代', '差し戻し', '領収書の写真を添えてください'],
+  ['q7', '備品', 'e31', -8, 'ノートPC（来月入社の方用）', '承認', ''], ['q8', '社用車', 'e18', -1, '社用車の予約（+2）', '承認', ''],
+];
+// 健康診断の未申込の人（ほかの人は申込済み）
+const HEALTH_NOT = ['e03', 'e07', 'e12', 'e15', 'e17', 'e21', 'e25', 'e26', 'e32'];
+// スキル：id, 名前, 部署, 何をするか, 作った人, 使い方, 追加した日
+const SKILLS = [
+  ['k1', '反響メールの返信の下書き', '営業部', 'お問い合わせのメールから、返信の下書きを作る', 'e03', 'メールの本文を貼って「返信の下書き」と頼む', -40],
+  ['k2', '物件の紹介文', '営業部', '物件の情報から、チラシやHP用の紹介文を作る', 'e05', '広さ・駅からの道のり・特徴を貼る', -25],
+  ['k3', 'アンケートの声の分類', '営業部', 'お客様の声を、よかった点と直す点に分ける', 'e10', 'アンケートの回答の表を渡す', -18],
+  ['k4', '請求書チェック', '建築部', '請求書と発注書を見比べ、数量と金額の違いを表にする', 'e16', '請求書と発注書のPDFを添付する', -2],
+  ['k5', '月度報告のまとめ', '建築部', '日々の報告から、月度報告の文を作る', 'e17', '1か月分の報告を貼る', -10],
+  ['k6', '点検の報告書の下書き', '建築部', '点検のメモから、お客様向けの報告書の下書きを作る', 'e19', '点検のメモを箇条書きで渡す', -6],
+  ['k7', '見積の項目の確かめ', '設計部', '見積の項目に抜けや重なりがないかを確かめる', 'e12', '見積の表を渡す', -35],
+  ['k8', 'リフォーム見積のたたき台', 'リフォーム事業部', '現地調査のメモから、見積のたたき台を作る', 'e25', '調査のメモと部屋の広さを渡す', -14],
+  ['k9', '勤怠マニュアルの質問の答え', '経営管理部', '勤怠マニュアルをもとに、よくある質問に答える', 'e28', '聞きたいことをそのまま書く', -22],
+  ['k10', '求人票の下書き', '経営管理部', '職種と条件から、求人票の下書きを作る', 'e27', '職種・仕事の中身・条件を渡す', -9],
+  ['k11', 'SNS投稿の下書き', '経営管理部', '写真の説明から、SNSの投稿文を作る', 'e30', '写真の内容と伝えたいことを書く', -4],
+  ['k12', '議事録', '経営管理部', '会議のメモから、決まったことと宿題を分けて書く', 'e32', 'Meet の文字起こしを渡す', -50],
+];
+// 社内の活用事例（架空の例）：id, 部署, 内容, 書いた人, 日
+const CASES = [
+  ['x1', '建築部 建築課', '請求書の照らし合わせを、先にスキルで見てから人が確かめる形にした', 'e16', -3],
+  ['x2', '営業部 八尾営業所', '反響メールの返信を、下書きから直す形にした', 'e03', -9],
+  ['x3', '経営管理部 総務経理', '勤怠の質問への答えを、マニュアルから探す形にした', 'e28', -16],
+  ['x4', '経営管理部 広報', 'SNS投稿の文を、写真の説明から作る形にした', 'e30', -20],
+  ['x5', 'リフォーム事業部', '現地調査のメモから見積のたたき台を作り、確かめてから出す形にした', 'e25', -27],
+];
+// IT推進室への相談：id, 相談した人, 日, 内容, 状態, 回答
+const CONSULTS = [
+  ['u1', 'e15', -1, '請求書チェックのスキルで、手書きの請求書がうまく読めない', '未回答', ''],
+  ['u2', 'e05', -2, '物件の紹介文が、どれも似た文になる', '未回答', ''],
+  ['u3', 'e22', -7, 'リース物件の更新の案内文をスキルにしたい', '回答済み', '作り方の手順書を送りました。来週の打ち合わせで一緒に作ります'],
+  ['u4', 'e28', -12, 'NotebookLM に入れてよい資料', '回答済み', '生成AIの利用ガイドラインの3章をご覧ください'],
+];
+// お知らせ：id, 題, 出した部署, 日, 本文
+const NEWS = [
+  ['n1', '年末年始の休業日のお知らせ', '総務経理', -1, '休業日の一覧を、総務の画面の「社内の決まり・マニュアル」に載せました。お客様へのご案内の文も同じ場所にあります。'],
+  ['n2', 'Gemini スキルの一覧を更新しました', 'IT推進室', -2, '建築部の「請求書チェック」を追加しました。AI活用の画面から使い方を見られます。'],
+  ['n3', '1月のチラシの最終案の確認', '広報', -3, '営業部の所長は、{+3}までに広報へご意見をください。'],
+  ['n4', '安全大会の資料を掲載しました', '建築部', -3, '現場に入る前に、ひととおり目を通してください。'],
+  ['n5', '健康診断の申込の締め切り', '総務経理', -5, '申込は総務の画面から行えます。締め切りは{+10}です。'],
+  ['n6', '社内ポータル（サンプル）について', 'IT推進室', -6, 'このポータルは見本です。名前と数字はすべて架空です。'],
+];
+// 名刺：id, 名前, ふりがな, 会社, 部署・役職, 種類, 業種, 受け取った人, 日, 共有, メモ, メール
+const CARDS = [
+  ['v_A1', '井上 昭', 'いのうえ あきら', 'A設備', '工事部 主任', '協力業者', '給排水・設備', 'e15', -200, '社内で共有', 'C邸・A分譲地の設備', 'inoue@example.com'],
+  ['v_A2', '井上 昭', 'いのうえ あきら', 'A設備', '工事部 主任', '協力業者', '給排水・設備', 'e16', -30, '社内で共有', 'D邸の打ち合わせで', 'inoue@example.com'],
+  ['v_B', '加藤 浩二', 'かとう こうじ', 'B電気', '代表', '協力業者', '電気', 'e16', -400, '社内で共有', '', 'kato@example.com'],
+  ['v_C', '山口 美紀', 'やまぐち みき', 'C建材', '営業部', '協力業者', '建材', 'e11', -300, '社内で共有', '発注の窓口', 'yamaguchi@example.com'],
+  ['v_D', '清水 勝', 'しみず まさる', 'D木工', '棟梁', '協力業者', '大工', 'e15', -500, '社内で共有', '上棟は3名で', 'shimizu@example.com'],
+  ['v_E', '中村 大樹', 'なかむら だいき', 'E塗装', '現場責任者', '協力業者', '塗装・外壁', 'e15', -150, '社内で共有', '', 'nakamura@example.com'],
+  ['v_F', '小林 進', 'こばやし すすむ', 'F左官', '代表', '協力業者', '左官', 'e17', -260, '社内で共有', '', 'kobayashi@example.com'],
+  ['v_G', '渡辺 隼人', 'わたなべ はやと', 'Gクレーン', '配車係', '協力業者', 'クレーン', 'e15', -90, '社内で共有', '前日の15時までに予約', 'watanabe@example.com'],
+  ['v_H', '佐々木 由紀', 'ささき ゆき', 'H内装', '工事課', '協力業者', '内装・クロス', 'e15', -120, '社内で共有', '', 'sasaki@example.com'],
+  ['v_I', '高橋 修一', 'たかはし しゅういち', 'I基礎', '工事部 部長', '協力業者', '基礎・地盤', 'e17', -330, '社内で共有', '', 'takahashi@example.com'],
+  ['v_J', '石川 匠', 'いしかわ たくみ', 'J板金', '代表', '協力業者', '屋根・板金', 'e16', -210, '社内で共有', '', 'ishikawa@example.com'],
+  ['v_K', '池田 和夫', 'いけだ かずお', 'K外構', '営業', '協力業者', '外構', 'e16', -180, '社内で共有', '', 'ikeda@example.com'],
+  ['m1', '竹内 健', 'たけうち けん', 'サンプル電機株式会社', '総務課 課長', 'お客様', '', 'e01', -70, '社内で共有', '仲介（中古マンション）のお客様', 'takeuchi@example.com'],
+  ['m2', '望月 剛', 'もちづき つよし', 'サンプル物流株式会社', '営業部', 'お客様', '', 'e06', -55, '社内で共有', '', 'mochizuki@example.com'],
+  ['m3', '遠藤 修', 'えんどう おさむ', 'サンプル歯科医院', '院長', 'お客様', '', 'e24', -45, '社内で共有', '全面リフォーム', 'endo@example.com'],
+  ['m4', '島田 浩', 'しまだ ひろし', 'サンプル工業株式会社', '製造部', 'お客様', '', 'e01', -6, '自分だけ', '土地のご相談。まだ社内には出さない', 'shimada@example.com'],
+  ['t1', '西田 恵', 'にしだ めぐみ', 'A銀行 八尾支店', 'ローン相談課', '取引先', '', 'e29', -100, '社内で共有', '住宅ローンの事前審査', 'nishida@example.com'],
+  ['t2', '鈴木 隆', 'すずき たかし', 'B損害保険 代理店', '', '取引先', '', 'e29', -160, '社内で共有', '火災保険', 'suzuki@example.com'],
+  ['t3', '堀江 健', 'ほりえ けん', 'C不動産', '仲介部', '取引先', '', 'e06', -40, '社内で共有', '', 'horie@example.com'],
+  ['t4', '森井 綾', 'もりい あや', 'D広告', '営業部', '取引先', '', 'e30', -25, '社内で共有', 'チラシの印刷', 'morii@example.com'],
+  ['t5', '長尾 誠', 'ながお まこと', 'E測量事務所', '', '取引先', '', 'e20', -75, '社内で共有', '用地の測量', 'nagao@example.com'],
+  ['o1', '前川 勇', 'まえかわ いさむ', 'F町 自治会', '会長', 'その他', '', 'e20', -140, '社内で共有', '分譲地の工事のごあいさつ', 'maekawa@example.com'],
+  ['o2', '村井 舞', 'むらい まい', 'G専門学校', '就職課', 'その他', '', 'e27', -35, '社内で共有', '求人票の送り先', 'murai@example.com'],
+  ['o3', '加納 正', 'かのう ただし', 'H工務店組合', '事務局', 'その他', '', 'e16', -220, '社内で共有', '', 'kanou@example.com'],
+];
+// 名刺の読み取りで出す結果（本番は Gemini が読む。サンプルは用意した結果）
+const READS = [
+  { name: '加藤 浩二', kana: 'かとう こうじ', co: 'B電気', title: '代表', mail: 'kato@example.com', kind: '協力業者', trade: '電気', flag: '' },
+  { name: '竹下 直人', kana: 'たけした なおと', co: 'サンプル商事株式会社', title: '総務部 部長', mail: 'takeshita@example.com', kind: 'お客様', trade: '', flag: 'name' },
+  { name: '野田 剛', kana: 'のだ つよし', co: 'L防水', title: '工事課', mail: 'noda@example.com', kind: '協力業者', trade: '防水', flag: '' },
+];
+
+function seed() {
+  const D = n => addD(T, n);
+  const s = { v: 1, base: T, viewer: 'eigyo', readIdx: 0, seq: 100 };
+  s.emps = EMPS.map(r => ({ id: r[0], name: r[1], kana: r[2], co: r[3], bu: r[4], ka: r[5], post: r[6], ext: r[7] }));
+  s.customers = CUST.map(r => {
+    const c = { id: r[0], name: r[1], kind: r[2], office: r[3], staff: r[4], stage: r[5], source: r[6], first: D(r[7]), replied: !!r[8], loan: r[9], prop: r[10], contract: r[11] == null ? '' : D(r[11]), hand: r[12] == null ? '' : D(r[12]) };
+    c.log = makeLog(c); return c;
+  });
+  s.events = EVENTS.map((r, i) => ({ id: 'ev' + (i + 1), date: D(r[0]), time: r[1], title: r[2], sub: r[3], kind: r[4], who: r[5], ref: r[6] }));
+  s.sites = SITES.map(r => {
+    const st = { id: r[0], name: r[1], kind: r[2], kan: r[3], start: D(r[4]), hand: D(r[5]), cust: r[6], done: 0 };
+    st.done = Math.max(0, curProc(st) - (r[7] ? 1 : 0));   // 遅れを作る現場は、1つ前の工程を終わっていない形にする
+    return st;
+  });
+  s.reports = REPORTS.map((r, i) => ({ id: 'rp' + (i + 1), site: r[0], date: D(r[1]), text: r[2], photos: r[3], by: r[4] }));
+  s.invoices = INVOICES.map(r => ({ id: r[0], site: r[1], vendor: r[2], item: r[3], unit: r[4], oq: r[5], op: r[6], iq: r[7], ip: r[8], status: r[9], date: D(r[10]) }));
+  s.houses = HOUSES.map(r => ({ id: r[0], name: r[1], area: r[2], kind: r[3], hand: addD(addY(T, -r[4]), r[5]), cust: r[6], karte: [5 + (+r[0].slice(1) * 3) % 5, 36 + r[4] * 7 + (+r[0].slice(1) * 5) % 13, 10 + (+r[0].slice(1) % 4) * 2] }));
+  s.insp = {
+    'h01-1': { date: T, time: '9:00', staff: 'e18' }, 'h02-5': { date: T, time: '13:30', staff: 'e18' }, 'h03-10': { date: T, time: '15:30', staff: 'e18' },
+    'h04-1': { date: D(6), time: '10:00', staff: 'e19' }, 'h08-2': { date: D(25), time: '13:00', staff: 'e18' },
+    'h10-1': { date: D(-3), time: '10:00', staff: 'e19', done: true, doneDate: D(-3) },
+    'h11-2': { date: D(-28), time: '14:00', staff: 'e18', done: true, doneDate: D(-28), reform: true, note: '屋根の一部にずれ。雨どいの交換もご相談' },
+  };
+  s.repairs = REPAIRS.map(r => ({ id: r[0], house: r[1], recv: D(r[2]), what: r[3], staff: r[4], visit: r[5] == null ? '' : D(r[5]), time: r[6], status: r[7], photos: r[8], reform: !!r[9], note: r[10] }));
+  s.survey = SURVEY.map(r => ({ id: r[0], date: D(r[1]), kind: r[2], who: r[3], score: r[4], voice: r[5], need: !!r[6], status: r[7] || '', staff: r[8] || '', due: r[9] == null ? '' : D(r[9]) }));
+  s.applicants = APPLICANTS.map(r => ({ id: r[0], name: r[1], job: r[2], route: r[3], stage: r[4], applied: D(r[5]), iv: r[6] ? { date: D(r[6][0]), time: r[6][1], by: r[6][2] } : null, join: r[7] == null ? '' : D(r[7]), checks: r[8].slice() }));
+  s.posts = POSTS.map(r => ({ id: r[0], title: r[1], ch: r[2], date: D(r[3]), time: r[4], stage: r[5], owner: r[6] }));
+  s.requests = REQUESTS.map(r => ({ id: r[0], kind: r[1], by: r[2], date: D(r[3]), what: r[4].replace(/（([+-]\d+)）/, (m, n) => `（${mdw(D(+n))}）`), status: r[5], note: r[6] }));
+  s.health = {};
+  s.emps.forEach((e, i) => { s.health[e.id] = HEALTH_NOT.includes(e.id) ? { status: '未申込', date: '', opts: [] } : { status: '申込済み', date: D(8 + (i % 6) * 4), opts: HEALTH_OPTS.filter((o, j) => (i + j) % 3 === 0) }; });
+  s.skills = SKILLS.map(r => ({ id: r[0], name: r[1], bu: r[2], what: r[3], by: r[4], how: r[5], date: D(r[6]) }));
+  s.cases = CASES.map(r => ({ id: r[0], bu: r[1], text: r[2], by: r[3], date: D(r[4]) }));
+  s.consults = CONSULTS.map(r => ({ id: r[0], by: r[1], date: D(r[2]), text: r[3], status: r[4], answer: r[5] }));
+  s.news = NEWS.map(r => ({ id: r[0], title: r[1], from: r[2], date: D(r[3]), body: r[4].replace(/\{([+-]\d+)\}/g, (m, n) => mdw(D(+n))) }));
+  s.read = { eigyo: ['n6', 'n5'], cs: ['n6'], genba: ['n6'], after: ['n6', 'n4'], reform: ['n6'], soumu: ['n6', 'n5', 'n1'], kouhou: ['n6', 'n3'], it: ['n6', 'n2'] };
+  s.cards = CARDS.map(r => ({ id: r[0], name: r[1], kana: r[2], co: r[3], title: r[4], kind: r[5], trade: r[6], by: r[7], date: D(r[8]), share: r[9], memo: r[10], mail: r[11] }));
+  return s;
+}
+// お客様の「やり取り」の最初の記録（段階から作る）
+function makeLog(c) {
+  const L = [], si = STAGES.indexOf(c.stage), reform = c.kind === 'リフォーム';
+  L.push({ d: c.first, by: '', text: c.source === '来場' ? `来場（予約なし）：${c.prop}` : `${c.source}から反響：${c.prop}` });
+  if (c.replied) L.push({ d: c.first, by: c.staff, text: reform ? '電話でご要望をうかがい、現地調査の日程を相談' : 'メールで返信し、資料を送付' });
+  if (si >= 1) L.push({ d: addD(c.first, 5), by: c.staff, text: reform ? '現地調査。写真と寸法を記録' : c.kind === '仲介' ? '物件の内見' : 'モデルハウスと分譲地のご案内' });
+  if (si >= 2) L.push({ d: addD(c.first, 14), by: c.staff, text: reform ? '見積を出し、申込をいただいた' : '申込。ローンの事前審査を申し込み' });
+  if (si >= 3) L.push({ d: c.contract, by: c.staff, text: '契約' });
+  if (si >= 4) L.push({ d: c.hand, by: c.staff, text: '引き渡し' });
+  return L.filter(x => x.d <= T).reverse();   // 新しい順
+}
+
+// ===== 保存（このブラウザの中だけ） =====
+let S;
+function load() {
+  try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
+  if (!S || S.v !== 1) S = seed();
+  else if (S.base !== T) { shiftDates(S, dd(S.base, T)); S.base = T; }   // 開いた日が変わったら、日付を同じだけ進める
+  save();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 保存できない環境でも画面は動かす */ } }
+function shiftDates(o, n) {
+  for (const k in o) {
+    const v = o[k];
+    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) o[k] = addD(v, n);
+    else if (v && typeof v === 'object') shiftDates(v, n);
+  }
+}
+const nid = p => p + (++S.seq);
+
+// ===== データの見方（件数の決まり） =====
+const emp = id => S.emps.find(e => e.id === id) || { id: '', name: '（未定）', bu: '', ka: '', kana: '' };
+const ename = id => id ? emp(id).name : '未定';
+const V = () => VIEWERS[S.viewer];
+const ME = () => V().emp;
+const cust = id => S.customers.find(c => c.id === id);
+const site = id => S.sites.find(s => s.id === id);
+const house = id => S.houses.find(h => h.id === id);
+const card = id => S.cards.find(m => m.id === id);
+const byDT = (a, b) => (a.date + tkey(a.time)).localeCompare(b.date + tkey(b.time));
+const isActive = c => c.stage !== '引き渡し';
+const unreplied = c => c.stage === '反響' && !c.replied;
+const nextEv = c => S.events.filter(e => e.ref === 'c:' + c.id && e.date >= T).sort((a, b) => byDT(a, b))[0];
+const noNext = c => isActive(c) && !unreplied(c) && !nextEv(c);   // 返信がまだのお客様は「返信」の方で数える
+// 工程：今日がどの工程か／遅れている工程
+const siteLen = s => dd(s.start, s.hand);
+function procRange(s, i) { const L = siteLen(s); return [addD(s.start, Math.floor(L * PROC[i][1] / 100)), addD(s.start, Math.floor(L * PROC[i][2] / 100))]; }
+function curProc(s) { if (T < s.start) return -1; for (let i = 0; i < PROC.length; i++) { const [a, b] = procRange(s, i); if (T >= a && T < b) return i; } return PROC.length; }
+function procState(s, i) {
+  const [a, b] = procRange(s, i);
+  if (i < s.done) return 'done';
+  if (b <= T) return 'late';             // 予定の終わりを過ぎたのに終わっていない
+  if (a <= T) return 'cur';
+  return 'todo';
+}
+const lateProcs = s => PROC.map((p, i) => i).filter(i => procState(s, i) === 'late');
+const lateDays = (s, i) => dd(procRange(s, i)[1], T);
+// 請求書の違い
+const invDiff = i => {
+  const d = [];
+  if (i.oq !== i.iq) d.push(`数量 ${i.oq}→${i.iq}`);
+  if (i.op !== i.ip) d.push(`単価 ${i.op.toLocaleString()}→${i.ip.toLocaleString()}`);
+  return d;
+};
+// 定期点検（お引渡後1・2・5・10年）。今日の前後の分だけ一覧にする
+function inspAll() {
+  const out = [], from = addD(T, -120), to = addD(T, 90);
+  S.houses.forEach(h => INSP_Y.forEach(n => {
+    const due = addY(h.hand, n), key = h.id + '-' + n, st = S.insp[key] || {};
+    if ((due < from || due > to) && !st.date) return;
+    out.push({ key, h, n, due, date: st.date || '', time: st.time || '', staff: st.staff || '', done: !!st.done, doneDate: st.doneDate || '', reform: !!st.reform, note: st.note || '' });
+  }));
+  return out.sort((a, b) => a.due.localeCompare(b.due));
+}
+const inspOf = key => inspAll().find(i => i.key === key);
+const inspOpen = () => inspAll().filter(i => !i.done && !i.date && i.due <= addD(T, 30));   // 日程が決まっていない（30日以内・過ぎたもの）
+// 名刺：自分だけの名刺は受け取った人にだけ見える／同じ人の重なり
+const visibleCards = () => S.cards.filter(m => m.share !== '自分だけ' || m.by === ME());
+const normName = s => s.replace(/\s/g, '');
+function dupGroups() {
+  const g = {};
+  visibleCards().forEach(m => { const k = normName(m.name) + '|' + m.co; (g[k] = g[k] || []).push(m); });
+  return Object.values(g).filter(a => a.length > 1);
+}
+// 部署ごとの未対応の数（タブの赤い数字）
+const PEND = {
+  eigyo: () => S.customers.filter(c => unreplied(c) || noNext(c)).length,
+  cs: () => S.survey.filter(v => v.need && v.status !== '対応済み').length,
+  after: () => S.repairs.filter(r => r.status !== '完了').length + inspOpen().length,
+  genba: () => S.invoices.filter(i => invDiff(i).length && i.status === '未確認').length + S.sites.reduce((n, s) => n + lateProcs(s).length, 0),
+  saiyo: () => S.applicants.filter(a => a.stage === '書類').length,
+  kouhou: () => S.posts.filter(p => p.stage === '確認').length,
+  soumu: () => S.requests.filter(r => r.status === '申請中').length,
+  meishi: () => dupGroups().length,
+  ai: () => S.consults.filter(c => c.status === '未回答').length,
+};
+const PEND_LABEL = { eigyo: '返信がまだ・次の予定が無いお客様', cs: '対応が終わっていない声', after: '修理の受付と日程が未定の点検', genba: '請求書の違いと遅れている工程', saiyo: '書類選考を待つ応募者', kouhou: '確認待ちの発信', soumu: '処理を待つ申請', meishi: '同じ人の名刺の重なり', ai: '回答を待つ相談' };
+const pend = id => PEND[id] ? PEND[id]() : 0;
+
+// ===== 画面の状態（保存しない） =====
+const UI = {
+  eigyo: { office: '', kind: '', stage: '', mine: false, special: '', q: '' },
+  cs: { f: '' }, after: { t: 'tenken', q: '' }, genba: { t: 'today', mine: true, site: '', month: 'this', onlyOpen: false },
+  saiyo: { stage: '' }, kouhou: { ch: '' }, meishi: { kind: '', q: '' }, meibo: { q: '', co: '', bu: '' },
+  cal: { q: '', m: ym(T), d: T, off: { '社内': true } },
+  read: null,   // 名刺の読み取り中の結果
+};
+function resetUIForViewer() {
+  const v = V();
+  UI.eigyo = { office: v.scope || '', kind: S.viewer === 'reform' ? 'リフォーム' : '', stage: '', mine: false, special: '', q: '' };
+  UI.genba.mine = S.viewer === 'genba';
+}
+
+// ===== 画面の枠（タブ・下の固定ボタン・メニュー・見る人） =====
+const ICON = {
+  home: '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
+  eigyo: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',
+  cs: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M15 10h.01"/></svg>',
+  after: '<svg viewBox="0 0 24 24"><path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-3-3z"/></svg>',
+  genba: '<svg viewBox="0 0 24 24"><path d="M4 17h16"/><path d="M6 17a6 6 0 0 1 12 0"/><path d="M12 8V5"/><path d="M3 20h18"/></svg>',
+  saiyo: '<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3"/><path d="M4 19a6 6 0 0 1 12 0"/><path d="M19 8v6M16 11h6"/></svg>',
+  kouhou: '<svg viewBox="0 0 24 24"><path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg>',
+  soumu: '<svg viewBox="0 0 24 24"><path d="M4 6h6l2 2h8v11H4z"/></svg>',
+  meishi: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="12" r="2"/><path d="M14 11h4M14 14h3"/></svg>',
+  meibo: '<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16 6a3 3 0 0 1 0 6M18 19a5 5 0 0 0-2-4"/></svg>',
+  ai: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>',
+  cal: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>',
+  menu: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+};
+let cur = { page: 'home', sub: '' };
+function drawFrame() {
+  const me = emp(ME());
+  $('#whoName').textContent = `${me.bu} ${me.ka} ${me.name}`;
+  $('#whoList').innerHTML = '<p>見る人を選ぶと、ホームの中身が変わります（ログインの代わり）</p>' + Object.entries(VIEWERS).map(([k, v]) => {
+    const e = emp(v.emp);
+    return `<button data-act="setViewer" data-v="${k}" class="${k === S.viewer ? 'on' : ''}"><span>${esc(v.label)}　${esc(e.name)}</span>${v.sp ? '<small>スマホの画面が主</small>' : ''}</button>`;
+  }).join('');
+  $('#tabs').innerHTML = PAGES.map(p => { const n = p.id === 'home' ? 0 : pend(p.id); return `<a href="#${p.id}" class="${cur.page === p.id ? 'on' : ''}"${cur.page === p.id ? ' aria-current="page"' : ''}>${p.name}${n ? `<span class="n">${n}</span>` : ''}</a>`; }).join('');
+  // 下の固定ボタン：ホーム／自分の部署／名刺／社員名簿／メニュー
+  const mine = PAGE(V().mine[0]);
+  const dock = [['home', 'ホーム', 'home'], [mine.id, mine.name === 'アフターサービス' ? 'アフター' : mine.name, mine.icon], ['meishi', '名刺', 'meishi'], ['meibo', '社員名簿', 'meibo']];
+  $('#dock').innerHTML = dock.map(([id, nm, ic], i) => { const n = i === 1 ? pend(id) : 0; return `<a href="#${id}" class="${cur.page === id ? 'on' : ''}">${ICON[ic]}${n ? `<span class="n">${n}</span>` : ''}<span>${nm}</span></a>`; }).join('')
+    + `<a href="#" data-act="openMenu" aria-haspopup="dialog">${ICON.menu}<span>メニュー</span></a>`;
+  // メニューの一覧（スマホ）
+  const grp = g => PAGES.filter(p => p.g === g).map(p => { const n = p.id === 'home' ? 0 : pend(p.id); const isMine = V().mine.includes(p.id); return `<li><a href="#${p.id}" class="${cur.page === p.id ? 'on' : ''}"><span>${p.full}${isMine ? '<em>自分の部署</em>' : ''}</span>${n ? `<span class="n">${n}</span>` : ''}</a></li>`; }).join('');
+  $('#sheet').innerHTML = `<div class="top"><b>メニュー</b><button data-act="closeMenu" id="sheetClose">閉じる</button></div>
+    <form data-search="1"><input type="search" placeholder="名前・物件・会社名でさがす" aria-label="全体の検索"></form>
+    <label class="whosel"><span>見る人（ログインの代わり）</span><select data-act-change="viewerSel">${Object.entries(VIEWERS).map(([k, v]) => `<option value="${k}" ${k === S.viewer ? 'selected' : ''}>${esc(v.label)}　${esc(emp(v.emp).name)}</option>`).join('')}</select></label>
+    <h3>全員</h3><ul>${grp('全員')}</ul><h3>部署</h3><ul>${grp('部署')}</ul>
+    <h3>このサンプル</h3><ul><li><button data-act="about">このサンプルについて・初期状態に戻す</button></li></ul>`;
+  document.body.classList.toggle('big', !!V().sp);
+}
+
+// ===== 画面の切り替え（#画面/絞り込み） =====
+let lastHash = null;
+function route() {
+  const h = decodeURIComponent(location.hash.replace(/^#/, '')) || 'home';
+  const [page, sub = ''] = h.split('/');
+  const changed = page !== cur.page;
+  cur = { page: PAGE(page) ? page : 'home', sub };
+  applySub();
+  lastHash = location.hash;
+  closeMenu(true);
+  render();
+  if (changed) window.scrollTo(0, 0);
+}
+// URL の絞り込み（ホームの数字や「あとで対応」から来たとき）
+function applySub() {
+  const s = cur.sub, u = UI.eigyo;
+  if (cur.page === 'eigyo' && s) {
+    const sc = s.split('~')[1] || '';
+    const k = s.split('~')[0];
+    Object.assign(u, { stage: '', special: '', mine: false, kind: '', office: sc });
+    if (/^st\d$/.test(k)) u.stage = STAGES[+k[2]];
+    if (k === 'reform') { u.kind = 'リフォーム'; u.office = sc; }
+    if (['henshin', 'nonext', 'loan', 'shokai'].includes(k)) { u.special = k; u.mine = k !== 'shokai'; }
+    if (k === 'pend') u.special = 'pend';
+  }
+  if (cur.page === 'genba' && s) { UI.genba.t = s; }
+  if (cur.page === 'after' && s) { UI.after.t = s; }
+  if (cur.page === 'cs' && s) { UI.cs.f = s === 'need' ? 'need' : ''; }
+}
+function render() {
+  const a = document.activeElement, key = a && a.dataset ? a.dataset.ui : null, pos = key && a.selectionStart != null ? a.selectionStart : null;
+  drawFrame();
+  const fn = { home: pageHome, eigyo: pageEigyo, cs: pageCS, after: pageAfter, genba: pageGenba, saiyo: pageSaiyo, kouhou: pageKouhou, soumu: pageSoumu, meishi: pageMeishi, meibo: pageMeibo, ai: pageAI, cal: pageCal }[cur.page];
+  $('#main').innerHTML = `<p class="sample">サンプル：名前と数字はすべて架空です<button data-act="about">このサンプルについて</button></p>` + fn();
+  if (cur.page === 'home') placeNow();
+  if (key) { const el = document.querySelector(`[data-ui="${key}"]`); if (el) { el.focus(); if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); } }
+}
+const pageHead = (id, title, acts = '') => `<div class="page-h"><h1>${title || PAGE(id).full}</h1><button class="tip" data-tip="${esc(HELP[id])}" aria-label="本番での入り方">？</button>${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
+
+// ===== 1 ホーム =====
+function nowMin() { const d = new Date(); return Math.min(Math.max(d.getHours() * 60 + d.getMinutes(), 8 * 60), 19 * 60); }
+function dayItems(eid, day) {
+  const out = [];
+  S.events.filter(e => e.who === eid && e.date === day).forEach(e => out.push({ time: e.time, title: e.title, sub: e.sub, kind: e.kind, ref: e.ref }));
+  inspAll().filter(i => i.staff === eid && i.date === day).forEach(i => out.push({ time: i.time || '9:00', title: `${i.n}年点検 ${i.h.name}`, sub: i.done ? '完了' : `${i.h.area}・家歴書あり`, kind: '点検', ref: 'i:' + i.key, done: i.done }));
+  S.repairs.filter(r => r.staff === eid && r.visit === day).forEach(r => out.push({ time: r.time || '10:00', title: `修理の訪問 ${house(r.house).name}`, sub: r.what, kind: '修理', ref: 'r:' + r.id, done: r.status === '完了' }));
+  S.applicants.filter(a => a.iv && a.iv.date === day && a.iv.by.includes(eid)).forEach(a => out.push({ time: a.iv.time, title: `面接 ${a.name}さん`, sub: `${a.job}・${a.route}`, kind: '面接', ref: 'a:' + a.id }));
+  S.posts.filter(p => p.owner === eid && p.date === day && p.time).forEach(p => out.push({ time: p.time, title: `${p.ch} ${p.title}`, sub: p.stage === '公開' ? '公開済み' : `いまは「${p.stage}」`, kind: '発信', ref: 'po:' + p.id }));
+  return out.sort((a, b) => toMin(a.time) - toMin(b.time));
+}
+function flowCounts(office) {
+  const C = S.customers.filter(c => c.kind !== 'リフォーム' && (!office || c.office === office));
+  return {
+    '反響': C.filter(c => c.stage === '反響').length,
+    '商談': C.filter(c => c.stage === '来場・商談' || c.stage === '申込').length,
+    '契約': C.filter(c => c.stage === '契約').length,
+    '着工': S.sites.filter(s => s.start <= T && s.hand > T).length,
+    '引き渡し': S.sites.filter(s => ym(s.hand) === ym(T)).length + S.houses.filter(h => ym(h.hand) === ym(T)).length,
+    '定期点検': inspAll().filter(i => ym(i.due) === ym(T)).length,
+    'リフォーム': S.customers.filter(c => c.kind === 'リフォーム' && c.stage !== '引き渡し').length,
+  };
+}
+function laterItems() {
+  const me = ME(), v = S.viewer;
+  const mineC = S.customers.filter(c => c.staff === me);
+  const mySites = S.sites.filter(s => s.kan === me).map(s => s.id);
+  const todaySites = S.events.filter(e => e.who === me && e.date === T && e.ref.startsWith('s:')).map(e => e.ref.slice(2));
+  const L = {
+    eigyo: () => [['反響の返信（今日中）', mineC.filter(unreplied).length, 1, '#eigyo/henshin'], ['次の予定が無いお客様', mineC.filter(noNext).length, 0, '#eigyo/nonext'], ['ローン審査の結果待ち', mineC.filter(c => c.loan === '審査中').length, 0, '#eigyo/loan']],
+    reform: () => [['反響の返信（今日中）', mineC.filter(unreplied).length, 1, '#eigyo/henshin'], ['次の予定が無いお客様', mineC.filter(noNext).length, 0, '#eigyo/nonext'], ['サービス課からの紹介', S.customers.filter(c => c.source === 'サービス課の紹介' && isActive(c)).length, 0, '#eigyo/shokai']],
+    cs: () => [['担当が決まっていない声', S.survey.filter(x => x.need && x.status === '未対応').length, 1, '#cs/need'], ['期限が3日以内の声', S.survey.filter(x => x.status === '対応中' && x.due && x.due <= addD(T, 3)).length, 0, '#cs/need'], ['今月のアンケートの回答', S.survey.filter(x => ym(x.date) === ym(T)).length, 0, '#cs']],
+    genba: () => [['請求書の違い', S.invoices.filter(i => mySites.includes(i.site) && invDiff(i).length && i.status === '未確認').length, 1, '#genba/seikyu'], ['遅れている工程', S.sites.filter(s => mySites.includes(s.id)).reduce((n, s) => n + lateProcs(s).length, 0), 1, '#genba/kotei'], ['今日の報告（未提出）', todaySites.filter(id => !S.reports.some(r => r.site === id && r.date === T)).length, 0, '#genba/houkoku']],
+    after: () => [['日程が決まっていない点検', inspOpen().length, inspOpen().some(i => i.due < T) ? 1 : 0, '#after/tenken'], ['修理の受付（終わっていない）', S.repairs.filter(r => r.status !== '完了').length, 0, '#after/shuri'], ['担当が決まっていない修理', S.repairs.filter(r => r.status === '受付').length, 1, '#after/shuri']],
+    soumu: () => [['処理を待つ申請', pend('soumu'), 1, '#soumu'], ['今週の面接', S.applicants.filter(a => a.iv && a.iv.date >= T && a.iv.date <= addD(T, 6)).length, 0, '#saiyo'], ['書類選考を待つ応募者', pend('saiyo'), 0, '#saiyo'], ['健康診断の未申込', Object.values(S.health).filter(h => h.status === '未申込').length, 0, '#soumu']],
+    kouhou: () => [['確認待ちの発信', pend('kouhou'), 1, '#kouhou'], ['7日以内に公開する発信', S.posts.filter(p => p.stage !== '公開' && p.date >= T && p.date <= addD(T, 6)).length, 0, '#kouhou'], ['下書きの発信', S.posts.filter(p => p.stage === '下書き').length, 0, '#kouhou']],
+    it: () => [['回答を待つ相談', pend('ai'), 1, '#ai'], ['名刺の重なり', pend('meishi'), 0, '#meishi'], ['今月追加されたスキル', S.skills.filter(k => ym(k.date) === ym(T)).length, 0, '#ai']],
+  };
+  return L[v]();
+}
+function pageHome() {
+  const v = V(), me = emp(v.emp), nm = nowMin();
+  const items = dayItems(v.emp, T);
+  const fc = flowCounts(v.scope), sc = v.scope ? '~' + v.scope : '';
+  const FL = [['反響', '営業部', '#eigyo/st0' + sc], ['商談', '営業部', '#eigyo/st1' + sc], ['契約', '営業部', '#eigyo/st3' + sc], ['着工', '建築課', '#genba/kotei'], ['引き渡し', '建築課', '#genba/kotei'], ['定期点検', 'サービス課', '#after/tenken'], ['リフォーム', 'リフォーム事業部', '#eigyo/reform']];
+  const steps = FL.map(([t, bu, href]) => `<li class="${v.flowMine.includes(t) ? 'mine' : ''} ${v.flowSp.includes(t) ? '' : 'sp-hide'}"><a href="${href}"><div class="t">${t}<b>${fc[t]}</b></div><div class="dot"></div><div class="bu">${bu}</div></a></li>`).join('');
+  const flow = `<section class="flow" aria-label="お家の流れ"><div class="flow-head"><h2>お家の流れ</h2><span>${v.scope ? `反響〜契約は${v.scope}、着工から先はグループ全体の件数` : 'グループ全体の件数'}（引き渡し・点検は今月）<span class="pc-only">。押すとその一覧へ</span></span></div><ol class="steps">${steps}</ol></section>`;
+  let hours = '';
+  for (let h = 8; h <= 18; h++) {
+    const evs = items.filter(e => Math.floor(toMin(e.time) / 60) === h).map(e => {
+      const done = e.done || toMin(e.time) + 60 <= nm ? ' done' : '';
+      const inner = `<span class="tm">${e.time}</span><div><b>${esc(e.title)}</b>${e.sub ? `<p>${esc(e.sub)}</p>` : ''}</div><span class="kind">${e.kind}</span>`;
+      return e.ref ? `<button class="ev${done}" data-act="ref" data-ref="${e.ref}">${inner}</button>` : `<div class="ev${done}">${inner}</div>`;
+    }).join('');
+    hours += `<div class="hour" data-h="${h}"><span class="h">${h}:00</span><div>${evs}</div></div>`;
+  }
+  // スマホ：現場とアフターの方は「次の予定」を大きく
+  let next = '';
+  if (v.sp) {
+    const n = items.find(e => !e.done && toMin(e.time) >= nm - 30) || items[items.length - 1];
+    if (n) {
+      const btn = S.viewer === 'genba'
+        ? `<button data-act="report" data-site="${n.ref.startsWith('s:') ? n.ref.slice(2) : ''}">報告</button><button data-act="report" data-site="${n.ref.startsWith('s:') ? n.ref.slice(2) : ''}" data-photo="1">写真</button><button data-act="map">地図</button>`
+        : `<button data-act="ref" data-ref="${n.ref}">内容</button>${/^[ir]:/.test(n.ref) ? `<button data-act="ref" data-ref="${n.ref}" data-mode="done">完了</button>` : ''}<button data-act="map">地図</button>`;
+      next = `<div class="next sp-only"><span class="l">次の予定 ${n.time}</span><b>${esc(n.title)}</b><span class="l">${esc(n.sub || '')}</span><div class="acts">${btn}</div></div>`;
+    }
+  }
+  const unread = S.news.filter(n => !(S.read[S.viewer] || []).includes(n.id)).length;
+  const news = S.news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n => { const r = (S.read[S.viewer] || []).includes(n.id); return `<li><button data-act="news" data-id="${n.id}" class="${r ? 'read' : ''}"><span class="tt ${r ? '' : 'unread'}">${esc(n.title)}</span><span class="m">${esc(n.from)}　${md(n.date)}${r ? '　既読' : ''}</span></button></li>`; }).join('');
+  const dep = ['eigyo', 'cs', 'after', 'genba', 'saiyo', 'kouhou', 'soumu', 'meishi', 'ai'].map(id => { const n = pend(id); return `<li><a href="#${id}"><span>${PAGE(id).full}<br><span class="small muted">${PEND_LABEL[id]}</span></span><span class="c ${n ? 'k' : 'z'}">${n}</span></a></li>`; }).join('');
+  const aiNew = [...S.skills.map(k => ({ d: k.date, t: `スキル「${k.name}」`, s: `${k.bu}・${ename(k.by)}` })), ...S.cases.map(x => ({ d: x.date, t: x.text, s: `${x.bu}・活用事例（架空の例）` }))].sort((a, b) => b.d.localeCompare(a.d)).slice(0, 3)
+    .map(x => `<li><a href="#ai"><span>${esc(x.t)}<br><span class="small muted">${esc(x.s)}　${md(x.d)}</span></span></a></li>`).join('');
+  return `
+  <div class="page-h"><h1>${jday(T)}<small>${esc(me.bu)} ${esc(me.ka)} ${esc(me.name)}</small></h1><button class="tip" data-tip="${esc(HELP.home)}" aria-label="本番での入り方">？</button></div>
+  ${next}${flow}
+  <div class="cols">
+    <section><h2>今日の段取り</h2><div class="day" id="day">${hours}<div class="now" id="now"><span>いま ${Math.floor(nm / 60)}:${pad(nm % 60)}</span></div></div>
+      <h2 style="margin-top:22px">部署ごとの未対応の数</h2><ul class="pendgrid">${dep}</ul></section>
+    <aside class="side">
+      <div class="panel"><h2>あとで対応</h2><ul class="later">${laterItems().map(l => `<li><a href="${l[3]}"><span>${l[0]}</span><span class="c ${l[1] && l[2] ? '' : l[1] ? 'k' : 'z'}">${l[1]}</span></a></li>`).join('')}</ul></div>
+      <div class="panel"><h2>お知らせ <span class="small muted">未読 ${unread}</span></h2><ul class="news">${news}</ul></div>
+            <div class="panel"><h2>社内のAI活用の新着</h2><ul class="later">${aiNew}</ul></div>
+    </aside>
+  </div>`;
+}
+function placeNow() {
+  const nm = nowMin(), row = document.querySelector(`.hour[data-h="${Math.min(Math.floor(nm / 60), 18)}"]`), el = $('#now');
+  if (!row || !el) return;
+  el.style.top = (row.offsetTop + row.offsetHeight * (nm >= 19 * 60 ? 1 : (nm % 60) / 60)) + 'px';
+  // 札と重なる時刻の文字は隠す（札に今の時刻が出ているため）
+  const tag = el.querySelector('span').getBoundingClientRect();
+  document.querySelectorAll('.hour .h').forEach(h => {
+    h.style.visibility = '';
+    const rg = document.createRange(); rg.selectNodeContents(h); const r = rg.getBoundingClientRect();
+    if (r.bottom > tag.top && r.top < tag.bottom && r.right > tag.left && r.left < tag.right) h.style.visibility = 'hidden';
+  });
+}
+
+// ===== 4 営業 =====
+function pageEigyo() {
+  const u = UI.eigyo, me = ME();
+  let base = S.customers.slice();
+  if (u.office) base = base.filter(c => c.office === u.office);
+  if (u.kind) base = base.filter(c => c.kind === u.kind);
+  if (u.mine) base = base.filter(c => c.staff === me);
+  if (u.q) base = base.filter(c => (c.name + c.prop + ename(c.staff)).includes(u.q.trim()));
+  let list = base;
+  if (u.stage) list = list.filter(c => c.stage === u.stage);
+  if (u.special === 'henshin') list = list.filter(unreplied);
+  if (u.special === 'nonext') list = list.filter(noNext);
+  if (u.special === 'loan') list = list.filter(c => c.loan === '審査中');
+  if (u.special === 'shokai') list = list.filter(c => c.source === 'サービス課の紹介' && isActive(c));
+  if (u.special === 'pend') list = list.filter(c => unreplied(c) || noNext(c));
+  list = list.slice().sort((a, b) => (unreplied(b) - unreplied(a)) || (noNext(b) - noNext(a)) || (STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage)) || b.first.localeCompare(a.first));
+  const stepCount = st => base.filter(c => c.stage === st).length;
+  const flow = `<section class="flow five" aria-label="段階ごとの件数"><div class="flow-head"><h2>反響から引き渡しまで</h2><span>下の絞り込みの中の件数。押すとその段階だけ</span></div><ol class="steps">${STAGES.map((st, i) => `<li><a href="#" data-act="eStage" data-st="${st}" class="${u.stage === st ? 'on' : ''}"><div class="t">${st}<b>${stepCount(st)}</b></div><div class="dot"></div><div class="bu">${['反響の返信', '来場・現地調査', 'ローンの審査', '着工の準備', 'アフターへ'][i]}</div></a></li>`).join('')}</ol></section>`;
+  const SP = { henshin: '返信がまだのお客様', nonext: '次の予定が無いお客様', loan: 'ローン審査の結果待ち', shokai: 'サービス課からの紹介', pend: '返信がまだ・次の予定が無いお客様' };
+  const filters = `<div class="filters">
+    <label>営業所 <select data-ui="eigyo.office"><option value="">すべて</option>${OFFICES.map(o => `<option ${u.office === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label>
+    <div class="chips" role="group" aria-label="種類">${['', ...KINDS].map(k => `<button class="chip ${u.kind === k ? 'on' : ''}" data-act="eKind" data-k="${k}">${k || 'すべての種類'}</button>`).join('')}</div>
+    <label><input type="checkbox" data-ui="eigyo.mine" ${u.mine ? 'checked' : ''}> 自分の担当だけ</label>
+    <input type="search" data-ui="eigyo.q" value="${esc(u.q)}" placeholder="お客様・物件・担当でさがす" aria-label="お客様をさがす">
+  </div>
+  ${u.special || u.stage ? `<div class="chips" style="margin-top:8px"><span class="small muted">絞り込み中：</span>${u.special ? `<span class="tag kon">${SP[u.special]}</span>` : ''}${u.stage ? `<span class="tag kon">${u.stage}</span>` : ''}<button class="btn sm" data-act="eClear">絞り込みの解除</button></div>` : ''}`;
+  const rows = list.map(c => {
+    const n = nextEv(c);
+    const nx = unreplied(c) ? '<span class="tag aka">返信がまだ</span>' : noNext(c) ? '<span class="tag aka">次の予定なし</span>' : n ? `${mdw(n.date)} ${n.time}<div class="sub kw">${esc(n.title.replace(/ .+様$/, ''))}</div>` : '<span class="muted">—</span>';
+    return `<tr class="go" data-act="ref" data-ref="c:${c.id}" tabindex="0"><td data-l="お客様"><b>${esc(c.name)} 様</b><div class="sub">${esc(c.prop)}</div></td><td data-l="種類"><span class="tag">${c.kind}</span>${c.source === 'サービス課の紹介' ? ' <span class="tag kon">サービス課の紹介</span>' : ''}</td><td data-l="段階"><span class="tag ${c.stage === '引き渡し' ? 'hai' : 'kon'}">${c.stage}</span>${c.loan ? `<div class="sub nw">ローン ${c.loan}</div>` : ''}</td><td data-l="営業所・担当">${c.office}<div class="sub">${ename(c.staff)}</div></td><td data-l="次の予定">${nx}</td></tr>`;
+  }).join('');
+  const off = OFFICES.map(o => { const C = S.customers.filter(c => c.office === o); return `<tr><td>${o.replace('営業所', '').replace('リフォーム', '<wbr>リフォーム')}</td>${STAGES.map(st => { const n = C.filter(c => c.stage === st).length; return `<td class="r">${n ? `<a class="n" href="#eigyo/st${STAGES.indexOf(st)}~${o}">${n}</a>` : '<span class="muted">0</span>'}</td>`; }).join('')}<td class="r"><b>${C.length}</b></td></tr>`; }).join('');
+  const tot = `<tr><td>計</td>${STAGES.map(st => `<td class="r">${S.customers.filter(c => c.stage === st).length}</td>`).join('')}<td class="r">${S.customers.length}</td></tr>`;
+  return `${pageHead('eigyo', '', '<button class="btn pri" data-act="newCust">お客様の追加</button>')}
+  <p class="lead">反響から引き渡しまでのお客様を、営業部・リフォーム事業部で1つの一覧にしています。</p>
+  ${flow}${filters}
+  <div class="main-side" style="margin-top:14px">
+    <section class="card"><div class="sec-h" style="margin-top:0"><h2>お客様の一覧</h2><span class="r">${list.length}件</span></div>
+      ${list.length ? `<div class="scroll-x"><table class="tbl stackable"><thead><tr><th>お客様・物件</th><th>種類</th><th>段階</th><th>営業所・担当</th><th>次の予定</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="empty">当てはまるお客様はいません</p>'}</section>
+    <aside class="stack">
+      <section class="card"><h2>営業所ごとの件数</h2><div class="scroll-x"><table class="tbl small offtbl" style="margin-top:6px"><thead><tr><th></th>${STAGES.map(s => `<th class="r">${s.replace('来場・商談', '商談').replace('引き渡し', '引渡')}</th>`).join('')}<th class="r">計</th></tr></thead><tbody>${off}</tbody><tfoot>${tot}</tfoot></table></div></section>
+      <section class="card"><h2>このあとの予定</h2><ul class="list">${S.events.filter(e => e.ref.startsWith('c:') && e.date >= T && (!u.office || cust(e.ref.slice(2)).office === u.office)).sort(byDT).slice(0, 6).map(e => `<li><button class="li-btn" data-act="ref" data-ref="${e.ref}"><b>${mdw(e.date)} ${e.time}</b>　<span class="kw">${esc(e.title)}</span><div class="small muted">${ename(e.who)}</div></button></li>`).join('') || '<li class="muted">予定はありません</li>'}</ul></section>
+    </aside>
+  </div>`;
+}
+function dlgCustomer(id) {
+  const c = cust(id); if (!c) return '<p class="empty">見つかりません</p>';
+  const evs = S.events.filter(e => e.ref === 'c:' + id && e.date >= T).sort(byDT);
+  const st = S.sites.find(s => s.cust === id), hs = S.houses.find(h => h.cust === id);
+  const cards = visibleCards().filter(m => normName(m.name) === normName(c.name));
+  const si = STAGES.indexOf(c.stage);
+  return `<div class="tags"><span class="tag">${c.kind}</span><span class="tag kon">${c.stage}</span>${unreplied(c) ? '<span class="tag aka">返信がまだ</span>' : ''}${noNext(c) ? '<span class="tag aka">次の予定なし</span>' : ''}${c.source === 'サービス課の紹介' ? '<span class="tag kon">サービス課の紹介</span>' : ''}</div>
+  <div class="grid2" style="margin-top:12px">
+    <div>
+      <dl class="info"><dt>物件・ご要望</dt><dd>${esc(c.prop)}</dd><dt>営業所・担当</dt><dd>${c.office}　${ename(c.staff)}</dd><dt>反響</dt><dd>${mdw(c.first)}　${c.source}</dd>${c.loan ? `<dt>ローン</dt><dd>${c.loan}</dd>` : ''}${c.contract ? `<dt>契約</dt><dd>${mdw(c.contract)}</dd>` : ''}${c.hand ? `<dt>引き渡し</dt><dd>${mdw(c.hand)}</dd>` : ''}</dl>
+      <div class="btns" style="margin-top:12px">${unreplied(c) ? `<button class="btn pri" data-act="cReplied" data-id="${id}">返信済み</button>` : ''}${si < 4 ? `<button class="btn" data-act="cStage" data-id="${id}">次の段階：${STAGES[si + 1]}</button>` : ''}<button class="btn" data-act="mail" data-id="${id}">メールの下書き</button><button class="btn" data-act="call">電話</button></div>
+      <h3>次の予定</h3>
+      ${evs.length ? `<ul class="list">${evs.map(e => `<li><b>${mdw(e.date)} ${e.time}</b>　${esc(e.title)}<div class="small muted">${esc(e.sub)}</div></li>`).join('')}</ul>` : '<p class="aka-t">次の予定が入っていません</p>'}
+      <div class="form" style="margin-top:8px"><label class="fld"><span>日</span><input type="date" id="fDate" value="${addD(T, 1)}"></label><label class="fld"><span>時刻</span><input type="time" id="fTime" value="10:00"></label><label class="fld wide"><span>内容</span><input type="text" id="fWhat" placeholder="例：来場・現地調査・お電話"></label></div>
+      <div class="btns" style="margin-top:8px"><button class="btn pri" data-act="cAddEv" data-id="${id}">予定の登録</button></div>
+    </div>
+    <div>
+      <h3>やり取り</h3>
+      <div class="fld"><textarea id="fLog" placeholder="電話・メール・来場の内容を短く"></textarea></div>
+      <div class="btns" style="margin-top:6px"><button class="btn" data-act="cAddLog" data-id="${id}">やり取りの追加</button></div>
+      <ul class="list" style="margin-top:8px">${c.log.map(l => `<li><span class="small muted">${mdw(l.d)}${l.by ? '　' + ename(l.by) : ''}</span><br><span class="kw">${esc(l.text)}</span></li>`).join('')}</ul>
+    </div>
+  </div>
+  <h3>名刺</h3>${cards.length ? cards.map(m => `<button class="btn sm" data-act="ref" data-ref="m:${m.id}">${esc(m.name)}（${esc(m.co)}）</button>`).join(' ') : '<p class="muted">登録された名刺はありません</p>'}
+  <h3>物件</h3>${st ? `<p><button class="btn sm" data-act="ref" data-ref="s:${st.id}">${esc(st.name)}</button>　工事中・いまは「${PROC[Math.min(curProc(st), 6)][0]}」・引き渡し ${mdw(st.hand)}</p>` : `<p>${esc(c.prop)}</p>`}
+  <h3>引き渡し後のアフター</h3>${hs ? `<p><button class="btn sm" data-act="ref" data-ref="h:${hs.id}">${esc(hs.name)}</button>　<span class="kw">次の定期点検 ${nextInspText(hs)}</span></p>` : '<p class="muted">引き渡したお家の記録はまだありません</p>'}`;
+}
+function nextInspText(h) { const n = INSP_Y.map(y => ({ y, d: addY(h.hand, y) })).find(x => x.d >= addD(T, -120) && !(S.insp[h.id + '-' + x.y] || {}).done); return n ? `${n.y}年点検（${ymJ(n.d)}）` : 'なし（10年点検まで終わり）'; }
+function dlgMail(id) {
+  const c = cust(id), e = emp(c.staff);
+  const subj = { '反響': 'お問い合わせありがとうございます', '来場・商談': '先日はありがとうございました', '申込': 'お申込みの今後の流れについて', '契約': '今後のお打ち合わせについて', '引き渡し': 'お住まいのご様子のうかがい' }[c.stage];
+  const line = {
+    '反響': `${c.prop}についてお問い合わせいただき、ありがとうございます。資料をお送りいたします。実際の様子を見ていただけるよう、ご案内の日程を相談させてください。`,
+    '来場・商談': `先日は${c.prop}をご覧いただき、ありがとうございました。気になる点があれば、どんなことでもお知らせください。`,
+    '申込': 'このたびはお申込みをいただき、ありがとうございます。ローンの審査の結果が出しだい、ご連絡いたします。',
+    '契約': 'ご契約ありがとうございます。今後の流れと、お打ち合わせの日程について相談させてください。',
+    '引き渡し': 'お住まいになってしばらく経ちますが、気になる点はございませんか。点検の時期が近づきましたら、あらためてご案内いたします。',
+  }[c.stage];
+  const body = `${c.name} 様\n\nいつもお世話になっております。ビーバーハウスグループの${e.name.split(' ')[0]}です。\n${line}\nご都合のよい日時を、いくつかお知らせいただけますでしょうか。\n\nどうぞよろしくお願いいたします。`;
+  return `<div class="fld"><span>件名</span><input type="text" id="mSubj" value="${esc(subj)}"></div>
+  <div class="fld" style="margin-top:8px"><span>本文</span><textarea id="mBody" style="min-height:220px">${esc(body)}</textarea></div>
+  <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="copyMail">文のコピー</button><button class="btn" disabled title="サンプルでは送れません">送信</button></div>
+  <p class="note">本番では Gemini が、やり取りの記録から下書きを作ります。サンプルは決まった文を出し、送信はできません。</p>`;
+}
+function dlgNewCust() {
+  return `<div class="form"><label class="fld"><span>お名前</span><input type="text" id="nName" placeholder="例：山本 太郎"></label>
+  <label class="fld"><span>種類</span><select id="nKind">${KINDS.map(k => `<option ${S.viewer === 'reform' && k === 'リフォーム' ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+  <label class="fld"><span>営業所</span><select id="nOffice">${OFFICES.map(o => `<option ${V().scope === o || (S.viewer === 'reform' && o === '藤井寺リフォーム') ? 'selected' : ''}>${o}</option>`).join('')}</select></label>
+  <label class="fld"><span>担当</span><select id="nStaff">${S.emps.filter(e => e.bu === '営業部' && /営業所/.test(e.ka) || e.bu === 'リフォーム事業部').map(e => `<option value="${e.id}" ${e.id === ME() ? 'selected' : ''}>${e.name}（${e.ka}）</option>`).join('')}</select></label>
+  <label class="fld"><span>反響の経路</span><select id="nSrc">${['HP', 'ポータルサイト', 'チラシ', '来場', '紹介'].map(x => `<option>${x}</option>`).join('')}</select></label>
+  <label class="fld wide"><span>物件・ご要望</span><input type="text" id="nProp" placeholder="例：八尾市 A分譲地"></label></div>
+  <div class="btns" style="margin-top:12px"><button class="btn pri" data-act="addCust">登録</button></div>`;
+}
+
+// ===== 5 CS =====
+function pageCS() {
+  const u = UI.cs, all = S.survey, from = addD(T, -90);
+  const in90 = all.filter(x => x.date >= from);
+  const avg = in90.length ? in90.reduce((a, x) => a + x.score, 0) / in90.length : 0;
+  const month = all.filter(x => ym(x.date) === ym(T));
+  const dist = [5, 4, 3, 2, 1].map(s => [s, in90.filter(x => x.score === s).length]);
+  const maxN = Math.max(1, ...dist.map(d => d[1]));
+  const byKind = ['来場時', '引き渡し時', '点検後', '修理後'].map(k => { const X = in90.filter(x => x.kind === k); return [k, X.length, X.length ? (X.reduce((a, x) => a + x.score, 0) / X.length).toFixed(1) : '—']; });
+  let list = all.slice().sort((a, b) => b.date.localeCompare(a.date));
+  if (u.f === 'need') list = list.filter(x => x.need && x.status !== '対応済み');
+  if (u.f === 'low') list = list.filter(x => x.score <= 2);
+  const good = in90.filter(x => x.score === 5).slice(0, 2), bad = in90.filter(x => x.need).slice(0, 2);
+  const rows = list.map(x => `<tr><td data-l="日">${md(x.date)}<div class="sub">${x.kind}</div></td><td data-l="満足度" class="c"><b class="${x.score <= 2 ? 'aka-t' : ''}">${x.score}</b></td><td data-l="声">${esc(x.voice)}<div class="sub">${esc(x.who)}</div></td><td data-l="対応">${x.need ? `<span class="tag ${x.status === '未対応' ? 'aka' : x.status === '対応中' ? 'kon' : 'hai'}">${x.status}</span>${x.staff ? `<div class="sub">${ename(x.staff)}${x.due ? '・期限 ' + md(x.due) : ''}</div>` : ''}` : '<span class="muted small">不要</span>'}</td><td data-l="">${x.need && x.status !== '対応済み' ? `<div class="btns"><button class="btn sm" data-act="ref" data-ref="v:${x.id}">担当と期限</button>${x.status === '対応中' ? `<button class="btn sm" data-act="vDone" data-id="${x.id}">対応済み</button>` : ''}</div>` : ''}</td></tr>`).join('');
+  return `${pageHead('cs')}
+  <p class="lead">お客様アンケートの結果を社内で共有し、対応が要る声に担当と期限を付けます。</p>
+  <div class="kpis">
+    <div class="card"><div class="k">回答（直近90日）</div><div class="big-n">${in90.length}<small>件</small></div><div class="s">今月 ${month.length}件</div></div>
+    <div class="card"><div class="k">満足度の平均（5段階）</div><div class="big-n">${avg.toFixed(1)}</div><div class="s">直近90日</div></div>
+    <div class="card"><div class="k">対応が終わっていない声</div><div class="big-n ${pend('cs') ? 'aka-t' : ''}">${pend('cs')}<small>件</small></div><div class="s">担当が決まっていない ${all.filter(x => x.need && x.status === '未対応').length}件</div></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <section class="card"><h2>満足度の分かれ方（直近90日）</h2><div class="bars">${dist.map(([s, n]) => `<div class="b"><span>${s}</span><div class="track"><div class="fill" style="width:${n / maxN * 100}%"></div></div><span class="r num">${n}件</span></div>`).join('')}</div>
+      <table class="tbl small" style="margin-top:10px"><thead><tr><th>聞いた場面</th><th class="r">件数</th><th class="r">平均</th></tr></thead><tbody>${byKind.map(k => `<tr><td>${k[0]}</td><td class="r">${k[1]}</td><td class="r">${k[2]}</td></tr>`).join('')}</tbody></table></section>
+    <section class="card"><h2>社内に共有するまとめ（直近90日）</h2>
+      <p style="margin-top:6px">回答 ${in90.length}件・満足度の平均 ${avg.toFixed(1)}。</p>
+      <h3 style="margin-top:10px">よかった声</h3><ul class="list">${good.map(x => `<li><span>${esc(x.voice)}<span class="small muted nw">（${x.kind}）</span></span></li>`).join('')}</ul>
+      <h3 style="margin-top:10px">直したい声</h3><ul class="list">${bad.map(x => `<li><span>${esc(x.voice)}<span class="small muted nw">（${x.kind}・${x.status}）</span></span></li>`).join('')}</ul>
+      <p class="note">本番では、このまとめを Googleチャットのスペースに貼れる形にします。</p></section>
+  </div>
+  <section class="card" style="margin-top:12px"><div class="sec-h" style="margin-top:0"><h2>お客様の声</h2><div class="r chips">${[['', 'すべて'], ['need', '対応が要る声'], ['low', '満足度2以下']].map(([k, l]) => `<button class="chip ${u.f === k ? 'on' : ''}" data-act="csF" data-f="${k}">${l}</button>`).join('')}</div></div>
+    <div class="scroll-x"><table class="tbl stackable"><thead><tr><th>日・場面</th><th class="c">満足度</th><th>声</th><th>対応</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="empty">当てはまる声はありません</td></tr>'}</tbody></table></div></section>`;
+}
+function dlgVoice(id) {
+  const x = S.survey.find(v => v.id === id);
+  return `<p><b>${esc(x.voice)}</b></p><p class="small muted">${mdw(x.date)}・${x.kind}・${esc(x.who)}・満足度 ${x.score}</p>
+  ${x.need ? `<div class="form" style="margin-top:12px"><label class="fld"><span>担当</span><select id="vStaff">${S.emps.map(e => `<option value="${e.id}" ${(x.staff || 'e09') === e.id ? 'selected' : ''}>${e.name}（${e.ka}）</option>`).join('')}</select></label><label class="fld"><span>期限</span><input type="date" id="vDue" value="${x.due || addD(T, 3)}"></label></div>
+  <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="vAssign" data-id="${id}">登録</button>${x.status !== '対応済み' ? `<button class="btn" data-act="vDone" data-id="${id}">対応済み</button>` : ''}</div>
+  <p class="small muted" style="margin-top:8px">いまの状態：${x.status}${x.staff ? '・' + ename(x.staff) : ''}${x.due ? '・期限 ' + mdw(x.due) : ''}</p>` : '<p class="muted" style="margin-top:8px">この声は、対応が要らないものとして受け付けています。</p>'}`;
+}
+
+// ===== 6 アフターサービス =====
+function pageAfter() {
+  const u = UI.after;
+  const seg = [['tenken', '定期点検', inspOpen().length], ['shuri', '修理・不具合', S.repairs.filter(r => r.status !== '完了').length], ['ie', '引き渡したお家', 0]].map(([k, l, n]) => `<a href="#after/${k}" class="${u.t === k ? 'on' : ''}">${l}${n ? `<span class="n">${n}</span>` : ''}</a>`).join('');
+  let body = '';
+  if (u.t === 'tenken') {
+    const L = inspAll().filter(i => !i.done && i.due <= addD(T, 60) || i.done && i.doneDate >= addD(T, -30));
+    body = `<p class="lead" style="margin-top:10px">お引渡後1年・2年・5年・10年の定期点検を、時期の順に並べています。30日以内に時期が来るのに日程が決まっていない点検には、赤い印が付きます。</p>
+    <section class="card" style="margin-top:10px"><div class="scroll-x"><table class="tbl stackable"><thead><tr><th>お家</th><th>点検</th><th>点検の時期</th><th>日程・担当</th><th>状態</th><th></th></tr></thead><tbody>${L.map(i => {
+      const over = !i.done && !i.date && i.due < T;
+      return `<tr><td data-l="お家"><button class="li-btn" data-act="ref" data-ref="h:${i.h.id}"><b>${esc(i.h.name)}</b></button><div class="sub">${i.h.area}・${i.h.kind}</div></td><td data-l="点検">${i.n}年点検</td><td data-l="時期">${mdw(i.due)}${over ? `<div><span class="tag aka">${dd(i.due, T)}日過ぎ</span></div>` : ''}</td><td data-l="日程・担当">${i.date ? `${mdw(i.date)} ${i.time}<div class="sub">${ename(i.staff)}</div>` : `<span class="tag ${i.due <= addD(T, 30) ? 'aka' : 'hai'}">日程が未定</span>`}</td><td data-l="状態">${i.done ? `<span class="tag hai">完了 ${md(i.doneDate)}</span>${i.reform ? ' <span class="tag kon">リフォームのご提案</span>' : ''}` : '<span class="tag kon">これから</span>'}</td><td data-l="">${i.done ? '' : `<div class="btns"><button class="btn sm" data-act="ref" data-ref="i:${i.key}">日程</button><button class="btn sm" data-act="ref" data-ref="i:${i.key}" data-mode="done">完了</button></div>`}</td></tr>`;
+    }).join('')}</tbody></table></div></section>`;
+  } else if (u.t === 'shuri') {
+    const L = S.repairs.slice().sort((a, b) => (a.status === '完了') - (b.status === '完了') || b.recv.localeCompare(a.recv));
+    body = `<div class="sec-h"><p class="lead" style="margin:0">受付→担当→訪問日→完了の順に進めます。</p><span class="r"><button class="btn pri" data-act="newRepair">修理の受付</button></span></div>
+    <section class="card"><div class="scroll-x"><table class="tbl stackable"><thead><tr><th>受けた日</th><th>お家・内容</th><th>担当・訪問日</th><th>状態</th><th></th></tr></thead><tbody>${L.map(r => `<tr><td data-l="受けた日">${mdw(r.recv)}</td><td data-l="お家・内容"><b>${esc(house(r.house).name)}</b><div class="sub">${esc(r.what)}</div></td><td data-l="担当・訪問日">${r.staff ? ename(r.staff) : '<span class="tag aka">担当が未定</span>'}${r.visit ? `<div class="sub">訪問 ${mdw(r.visit)} ${r.time}</div>` : ''}</td><td data-l="状態"><span class="tag ${r.status === '完了' ? 'hai' : r.status === '受付' ? 'aka' : 'kon'}">${r.status}</span>${r.photos ? `<div class="sub">写真 ${r.photos}枚</div>` : ''}${r.reform ? '<div><span class="tag kon">リフォームのご提案</span></div>' : ''}</td><td data-l=""><button class="btn sm" data-act="ref" data-ref="r:${r.id}">${r.status === '完了' ? '内容' : '更新'}</button></td></tr>`).join('')}</tbody></table></div></section>`;
+  } else {
+    const q = u.q.trim();
+    const L = S.houses.filter(h => !q || (h.name + h.area).includes(q)).sort((a, b) => b.hand.localeCompare(a.hand));
+    body = `<div class="filters"><input type="search" data-ui="after.q" value="${esc(u.q)}" placeholder="お名前・地域でさがす" aria-label="お家をさがす"><span class="small muted">${L.length}件</span></div>
+    <section class="card" style="margin-top:10px"><div class="scroll-x"><table class="tbl stackable"><thead><tr><th>お家</th><th>引き渡し</th><th>次の定期点検</th><th>家歴書</th></tr></thead><tbody>${L.map(h => `<tr class="go" data-act="ref" data-ref="h:${h.id}" tabindex="0"><td data-l="お家"><b>${esc(h.name)}</b><div class="sub">${h.area}・${h.kind}</div></td><td data-l="引き渡し">${ymJ(h.hand)}</td><td data-l="次の点検">${nextInspText(h)}</td><td data-l="家歴書" class="small">検査 ${h.karte[0]}件・写真 ${h.karte[1]}枚・図面 ${h.karte[2]}枚</td></tr>`).join('')}</tbody></table></div></section>`;
+  }
+  return `${pageHead('after')}<div class="seg" role="tablist">${seg}</div>${body}`;
+}
+function dlgHouse(id) {
+  const h = house(id), c = h.cust ? cust(h.cust) : null;
+  const rows = INSP_Y.map(n => {
+    const due = addY(h.hand, n), st = S.insp[id + '-' + n] || {};
+    const s = st.done ? `完了 ${md(st.doneDate)}` : due < addD(T, -120) ? '済み（記録）' : st.date ? `${mdw(st.date)} ${st.time}（${ename(st.staff)}）` : due > addD(T, 90) ? 'これから' : '日程が未定';
+    return `<tr><td class="nw">${n}年点検</td><td class="nw">${ymJ(due)}</td><td>${s}</td></tr>`;
+  }).join('');
+  const reps = S.repairs.filter(r => r.house === id);
+  return `<dl class="info"><dt>地域・種類</dt><dd>${h.area}・${h.kind}</dd><dt>引き渡し</dt><dd>${mdw(h.hand)}（${parse(h.hand).getFullYear()}年）</dd>${c ? `<dt>お客様</dt><dd><button class="btn sm" data-act="ref" data-ref="c:${c.id}">${esc(c.name)} 様（${c.kind}・${c.stage}）</button></dd>` : ''}</dl>
+  <h3>定期点検（お引渡後1・2・5・10年）</h3><table class="tbl"><thead><tr><th>点検</th><th>時期</th><th>状態</th></tr></thead><tbody>${rows}</tbody></table>
+  <h3>家歴書</h3><p>施工検査の記録 ${h.karte[0]}件・工事写真 ${h.karte[1]}枚・図面 ${h.karte[2]}枚</p><div class="btns" style="margin-top:6px"><button class="btn" data-act="toast" data-msg="本番では、ドライブの家歴書のフォルダを開きます">家歴書のフォルダ</button></div>
+  <h3>修理・不具合</h3>${reps.length ? `<ul class="list">${reps.map(r => `<li><button class="li-btn" data-act="ref" data-ref="r:${r.id}"><b>${esc(r.what)}</b>　<span class="small muted">${mdw(r.recv)}・${r.status}</span></button></li>`).join('')}</ul>` : '<p class="muted">記録はありません</p>'}`;
+}
+function dlgInsp(key, mode) {
+  const i = inspOf(key); if (!i) return '<p class="empty">見つかりません</p>';
+  const svc = S.emps.filter(e => e.ka === 'サービス課');
+  if (i.done) return `<p><b>${esc(i.h.name)}</b>　${i.n}年点検</p><p>完了 ${mdw(i.doneDate)}（${ename(i.staff)}）</p>${i.note ? `<p class="small muted">${esc(i.note)}</p>` : ''}${i.reform ? '<p><span class="tag kon">リフォームのご提案につながった</span></p>' : ''}`;
+  return `<p><b>${esc(i.h.name)}</b>　${i.n}年点検（時期 ${mdw(i.due)}）　<button class="btn sm" data-act="ref" data-ref="h:${i.h.id}">お家の記録</button></p>
+  ${mode === 'done' ? `<h3>完了の記録</h3><div class="form"><label class="fld wide"><span>点検のメモ</span><textarea id="iNote" placeholder="気づいたこと・お客様のご相談"></textarea></label></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="iReform"> リフォームのご提案につながった（リフォーム事業部の営業に知らせる）</label>
+  <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="iDone" data-key="${key}">完了</button></div>`
+  : `<h3>日程</h3><div class="form"><label class="fld"><span>日</span><input type="date" id="iDate" value="${i.date || (i.due < T ? addD(T, 1) : i.due)}"></label><label class="fld"><span>時刻</span><input type="time" id="iTime" value="${i.time || '10:00'}"></label><label class="fld"><span>担当</span><select id="iStaff">${svc.map(e => `<option value="${e.id}" ${(i.staff || ME()) === e.id ? 'selected' : ''}>${e.name}</option>`).join('')}</select></label></div>
+  <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="iSet" data-key="${key}">登録</button><button class="btn" data-act="ref" data-ref="i:${key}" data-mode="done">完了の記録へ</button></div>`}`;
+}
+function dlgRepair(id, mode) {
+  const r = S.repairs.find(x => x.id === id), h = house(r.house), si = REPAIR_ST.indexOf(r.status);
+  const svc = S.emps.filter(e => e.ka === 'サービス課');
+  return `<p><b>${esc(h.name)}</b>（${h.area}）　<button class="btn sm" data-act="ref" data-ref="h:${h.id}">お家の記録</button></p><p>${esc(r.what)}</p>
+  <ol class="chips" style="list-style:none;margin-top:8px">${REPAIR_ST.map((s, i) => `<li class="tag ${i <= si ? 'fill' : ''}">${s}</li>`).join('<li class="muted">→</li>')}</ol>
+  ${r.status === '完了' ? `<p style="margin-top:10px">完了：訪問 ${r.visit ? mdw(r.visit) : '—'}・${ename(r.staff)}・写真 ${r.photos}枚</p>${r.note ? `<p class="small muted">${esc(r.note)}</p>` : ''}${r.reform ? '<p><span class="tag kon">リフォームのご提案につながった</span></p>' : ''}` : `
+  <div class="form" style="margin-top:12px"><label class="fld"><span>担当</span><select id="rStaff"><option value="">未定</option>${svc.map(e => `<option value="${e.id}" ${(r.staff || (mode === 'done' ? ME() : '')) === e.id ? 'selected' : ''}>${e.name}</option>`).join('')}</select></label>
+  <label class="fld"><span>訪問日</span><input type="date" id="rVisit" value="${r.visit}"></label><label class="fld"><span>時刻</span><input type="time" id="rTime" value="${r.time || '10:00'}"></label></div>
+  <div class="btns" style="margin-top:8px"><button class="btn pri" data-act="rSet" data-id="${id}">登録</button></div>
+  <h3>完了の記録</h3><div class="form"><label class="fld wide"><span>メモ</span><textarea id="rNote" placeholder="直した内容・気づいたこと"></textarea></label></div>
+  <div class="btns" style="margin-top:6px"><button class="btn" data-act="rPhoto" data-id="${id}">写真の追加</button><span class="small muted" id="rPh">写真 ${r.photos}枚</span></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rReform"> リフォームのご提案につながった（リフォーム事業部の営業に知らせる）</label>
+  <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="rDone" data-id="${id}">完了</button></div>
+  <p class="note">サンプルの「写真の追加」は枚数だけ増えます。本番はスマホで撮った写真がドライブに入ります。</p>`}`;
+}
+function dlgNewRepair() {
+  return `<div class="form"><label class="fld"><span>お家</span><select id="nrHouse">${S.houses.slice().sort((a, b) => a.name.localeCompare(b.name, 'ja')).map(h => `<option value="${h.id}">${h.name}（${h.area}）</option>`).join('')}</select></label>
+  <label class="fld wide"><span>内容</span><input type="text" id="nrWhat" placeholder="例：玄関の鍵がかかりにくい"></label></div>
+  <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="addRepair">受付</button></div>`;
+}
+
+// ===== 7 現場 =====
+function pageGenba() {
+  const u = UI.genba, me = ME();
+  const sites = S.sites.filter(s => !u.mine || s.kan === me);
+  const ids = sites.map(s => s.id);
+  const invN = S.invoices.filter(i => ids.includes(i.site) && invDiff(i).length && i.status === '未確認').length;
+  const lateN = sites.reduce((n, s) => n + lateProcs(s).length, 0);
+  const seg = [['today', '今日の現場', 0], ['kotei', '工程表', lateN], ['houkoku', '報告', 0], ['seikyu', '請求書', invN], ['gyosha', '協力業者', 0]].map(([k, l, n]) => `<a href="#genba/${k}" class="${u.t === k ? 'on' : ''}">${l}${n ? `<span class="n">${n}</span>` : ''}</a>`).join('');
+  const mineSw = `<label class="small"><input type="checkbox" data-ui="genba.mine" ${u.mine ? 'checked' : ''}> 自分の現場だけ（${ename(me)}）</label>`;
+  let body = '';
+  if (u.t === 'today') {
+    const todayIds = S.events.filter(e => e.date === T && e.ref.startsWith('s:') && (!u.mine || e.who === me)).map(e => e.ref.slice(2));
+    const order = sites.slice().sort((a, b) => (todayIds.includes(b.id) - todayIds.includes(a.id)));
+    body = `<div class="filters">${mineSw}</div><div class="grid2" style="margin-top:10px">${order.map(s => {
+      const ci = curProc(s), p = PROC[Math.min(Math.max(ci, 0), 6)], late = lateProcs(s);
+      const ev = S.events.find(e => e.ref === 's:' + s.id && e.date === T);
+      const trades = (PROC_TRADE[Math.min(Math.max(ci, 0), 6)] || []).map(card).filter(Boolean);
+      return `<section class="card"><div class="row"><div class="grow"><h2>${esc(s.name)}</h2><div class="small muted">${s.kind}・${ename(s.kan)}・引き渡し ${mdw(s.hand)}</div></div>${ev ? `<span class="tag fill">今日 ${ev.time}</span>` : ''}</div>
+        <p style="margin-top:8px">いまの工程：<b>${p[0]}</b>${late.length ? ` <span class="tag aka">${PROC[late[0]][0]} が${lateDays(s, late[0])}日遅れ</span>` : ''}</p>
+        ${ev ? `<p class="small">${esc(ev.title)}・${esc(ev.sub)}</p>` : ''}
+        <p class="small muted" style="margin-top:6px">入る業者</p>${trades.length ? `<ul class="list">${trades.map(m => `<li class="row"><span class="grow">${esc(m.co)}（${m.trade}）　<span class="nw">${esc(m.name)}</span></span><button class="btn sm" data-act="call">電話</button></li>`).join('')}</ul>` : '<p class="small muted">社内の検査のみ</p>'}
+        <div class="btns" style="margin-top:8px"><button class="btn pri" data-act="report" data-site="${s.id}">報告</button><button class="btn" data-act="ref" data-ref="s:${s.id}">工程</button><button class="btn" data-act="map">地図</button></div></section>`;
+    }).join('')}</div>`;
+  } else if (u.t === 'kotei') {
+    const from = sites.reduce((m, s) => s.start < m ? s.start : m, T), to = sites.reduce((m, s) => s.hand > m ? s.hand : m, T);
+    const span = Math.max(1, dd(from, to));
+    const x = d => (dd(from, d) / span * 100).toFixed(2) + '%';
+    const months = [];   // 目盛り：着工の次の月から、引き渡しの月まで（各月の1日）
+    for (let y = +from.slice(0, 4), m = +from.slice(5, 7) + 1; ; m++) { if (m > 12) { m = 1; y++; } const d = `${y}-${pad(m)}-01`; if (d > to) break; months.push(d); }
+    const rows = sites.map(s => `<div class="g-row"><div class="g-name"><button data-act="ref" data-ref="s:${s.id}">${esc(s.name)}</button><div class="small muted">${ename(s.kan)}</div></div><div class="g-track">${PROC.map((p, i) => { const [a, b] = procRange(s, i), st = procState(s, i); return `<div class="g-seg ${st}" style="left:${x(a)};width:calc(${x(b)} - ${x(a)})" title="${p[0]} ${md(a)}〜${md(addD(b, -1))}">${p[0]}</div>`; }).join('')}</div></div>`).join('');
+    const pcG = `<div class="gantt pc-only">${rows}<div class="g-today" style="left:calc(210px + (100% - 210px) * ${dd(from, T) / span})"></div></div>
+      <div class="g-axis pc-only"><span></span><div class="t">${months.map(m => `<span style="left:${x(m)}">${+m.slice(5, 7)}月</span>`).join('')}</div></div>
+      <div class="legend"><span><i style="background:var(--kon)"></i>終わった</span><span><i style="background:var(--kon-usu);border:1px solid var(--kon)"></i>いまの工程</span><span><i style="background:var(--aka-usu);border:1px solid var(--aka)"></i>遅れ</span><span><i style="background:var(--ji)"></i>これから</span><span><i style="background:var(--aka)"></i>今日</span></div>`;
+    const spG = `<div class="sp-only">${sites.map(s => `<section class="card" style="margin-top:10px"><h2>${esc(s.name)}</h2><div class="small muted">${ename(s.kan)}・引き渡し ${mdw(s.hand)}</div>${procList(s)}</section>`).join('')}</div>`;
+    body = `<div class="filters">${mineSw}</div><section class="card pc-only" style="margin-top:10px">${pcG}</section>${spG}`;
+  } else if (u.t === 'houkoku') {
+    const L = S.reports.filter(r => ids.includes(r.site) && (!u.site || r.site === u.site)).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+    body = `<div class="filters">${mineSw}<label>現場 <select data-ui="genba.site"><option value="">すべて</option>${sites.map(s => `<option value="${s.id}" ${u.site === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label></div>
+    <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="report" data-site="${u.site}">今日の報告</button><button class="btn" data-act="monthly">月度報告</button></div>
+    <section class="card" style="margin-top:10px"><ul class="list">${L.map(r => `<li><div class="row rp-row"><div class="grow"><b>${mdw(r.date)}</b>　<span class="nw">${esc(site(r.site).name)}</span><div>${esc(r.text)}</div></div><span class="small muted meta" style="white-space:nowrap">写真 ${r.photos}枚<br><span class="rp-by">${ename(r.by)}</span></span></div></li>`).join('') || '<li class="empty">報告はまだありません</li>'}</ul></section>`;
+  } else if (u.t === 'seikyu') {
+    const L = S.invoices.filter(i => ids.includes(i.site) && (!u.onlyOpen || i.status !== '確認済み')).sort((a, b) => (a.status === '確認済み') - (b.status === '確認済み') || b.date.localeCompare(a.date));
+    const sumO = L.reduce((a, i) => a + i.oq * i.op, 0), sumI = L.reduce((a, i) => a + i.iq * i.ip, 0);
+    body = `<div class="filters">${mineSw}<label class="small"><input type="checkbox" data-ui="genba.onlyOpen" ${u.onlyOpen ? 'checked' : ''}> 確認がまだのものだけ</label></div>
+    <p class="lead" style="margin-top:8px">届いた請求書を発注書と照らし、数量と単価の違いに印を付けています（金額は税抜）。</p>
+    <section class="card" style="margin-top:10px"><div class="scroll-x"><table class="tbl stackable"><thead><tr><th>届いた日</th><th>現場・業者・品目</th><th class="r">発注</th><th class="r">請求</th><th>違い</th><th>状態</th><th></th></tr></thead><tbody>${L.map(i => {
+      const df = invDiff(i), d = i.iq * i.ip - i.oq * i.op, v = card(i.vendor);
+      return `<tr><td data-l="届いた日">${md(i.date)}</td><td data-l="現場・品目"><b>${esc(i.item)}</b><div class="sub"><span class="nw">${esc(site(i.site).name)}</span>・<span class="nw">${esc(v ? v.co : '')}</span></div></td><td data-l="発注" class="r">${i.oq.toLocaleString()}${i.unit} × ${i.op.toLocaleString()}<div class="sub">${yen(i.oq * i.op)}</div></td><td data-l="請求" class="r">${i.iq.toLocaleString()}${i.unit} × ${i.ip.toLocaleString()}<div class="sub">${yen(i.iq * i.ip)}</div></td><td data-l="違い">${df.length ? df.map(t => `<span class="tag aka">${t}</span>`).join(' ') + `<div class="sub">差 ${d > 0 ? '+' : ''}${yen(d)}</div>` : '<span class="muted small">なし</span>'}</td><td data-l="状態"><span class="tag ${i.status === '未確認' ? (df.length ? 'aka' : 'kon') : 'hai'}">${i.status}</span></td><td data-l="">${i.status !== '確認済み' ? `<div class="btns"><button class="btn sm" data-act="invOk" data-id="${i.id}">確認済み</button>${df.length && i.status === '未確認' ? `<button class="btn sm" data-act="invAsk" data-id="${i.id}">問い合わせ</button>` : ''}</div>` : ''}</td></tr>`;
+    }).join('')}</tbody><tfoot><tr><td></td><td>合計（${L.length}件）</td><td class="r" data-l="発注の合計">${yen(sumO)}</td><td class="r" data-l="請求の合計">${yen(sumI)}</td><td data-l="差">${sumI - sumO > 0 ? '+' : ''}${yen(sumI - sumO)}</td><td></td><td></td></tr></tfoot></table></div>
+    <p class="note">本番では、請求書チェックのスキル（Gemini）が読み取った結果をこの表に入れ、人が確かめてから「確認済み」にします。</p></section>`;
+  } else {
+    const L = visibleCards().filter(m => m.kind === '協力業者');
+    const seen = new Set(); const uniq = L.filter(m => { const k = normName(m.name) + m.co; if (seen.has(k)) return false; seen.add(k); return true; });
+    body = `<p class="lead" style="margin-top:10px">名刺に「協力業者」として登録した方の連絡先です。</p><section class="card" style="margin-top:10px"><div class="scroll-x"><table class="tbl stackable"><thead><tr><th>業種</th><th>会社・お名前</th><th>今の工程で入る現場</th><th></th></tr></thead><tbody>${uniq.sort((a, b) => a.trade.localeCompare(b.trade, 'ja')).map(m => {
+      const where = S.sites.filter(s => (PROC_TRADE[Math.min(Math.max(curProc(s), 0), 6)] || []).some(id => { const c = card(id); return c && c.co === m.co; })).map(s => s.name);
+      return `<tr><td data-l="業種">${m.trade}</td><td data-l="会社・お名前"><b>${esc(m.co)}</b>　${esc(m.name)}<div class="sub">${esc(m.title)}${m.memo ? '・' + esc(m.memo) : ''}</div></td><td data-l="入る現場" class="small">${where.map(esc).join('<br>') || '<span class="muted">—</span>'}</td><td data-l=""><div class="btns"><button class="btn sm" data-act="call">電話</button><button class="btn sm" data-act="ref" data-ref="m:${m.id}">名刺</button></div></td></tr>`;
+    }).join('')}</tbody></table></div></section>`;
+  }
+  return `${pageHead('genba')}<div class="seg" role="tablist">${seg}</div>${body}`;
+}
+function procList(s) {
+  return `<ul class="procs" style="margin-top:6px">${PROC.map((p, i) => { const [a, b] = procRange(s, i), st = procState(s, i); return `<li class="${st}"><span class="mk"></span><span>${p[0]}${st === 'late' ? ` <span class="tag aka">${lateDays(s, i)}日遅れ</span>` : st === 'cur' ? ' <span class="tag kon">いま</span>' : ''}</span><span class="small muted">${md(a)}〜${md(addD(b, -1))}</span></li>`; }).join('')}</ul>`;
+}
+function dlgSite(id) {
+  const s = site(id), c = s.cust ? cust(s.cust) : null;
+  const reps = S.reports.filter(r => r.site === id).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+  const late = lateProcs(s);
+  return `<dl class="info"><dt>種類</dt><dd>${s.kind}</dd><dt>現場監督</dt><dd>${ename(s.kan)}</dd><dt>着工・引き渡し</dt><dd>${mdw(s.start)} 〜 ${mdw(s.hand)}</dd>${c ? `<dt>お客様</dt><dd><button class="btn sm" data-act="ref" data-ref="c:${c.id}">${esc(c.name)} 様</button></dd>` : ''}</dl>
+  <h3>工程</h3>${procList(s)}
+  <div class="btns" style="margin-top:8px">${s.done < PROC.length ? `<button class="btn" data-act="procDone" data-id="${id}">「${PROC[s.done][0]}」を完了</button>` : ''}<button class="btn pri" data-act="report" data-site="${id}">報告</button></div>
+  ${late.length ? `<p class="aka-t small" style="margin-top:6px">予定の終わりを過ぎても完了の印が無い工程に「遅れ」を付けています。</p>` : ''}
+  <h3>最近の報告</h3><ul class="list">${reps.map(r => `<li><b>${mdw(r.date)}</b>　${esc(r.text)}　<span class="small muted nw">写真 ${r.photos}枚</span></li>`).join('') || '<li class="muted">報告はありません</li>'}</ul>`;
+}
+function dlgReport(siteId, photo) {
+  const mine = S.sites.filter(s => s.kan === ME());
+  const L = mine.length ? mine : S.sites;
+  UI.photoN = photo ? 1 : 0;
+  return `<div class="form"><label class="fld"><span>現場</span><select id="rpSite">${L.map(s => `<option value="${s.id}" ${s.id === siteId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+  <label class="fld wide"><span>今日の作業・気づいたこと</span><textarea id="rpText" placeholder="例：外壁の下地が終わった。明日から塗装"></textarea></label></div>
+  <div class="btns" style="margin-top:8px"><button class="btn" data-act="rpPhoto">写真の追加</button><span class="small muted" id="rpPh">写真 ${UI.photoN}枚</span></div>
+  <div class="btns" style="margin-top:12px"><button class="btn pri" data-act="addReport">登録</button></div>
+  <p class="note">サンプルの「写真の追加」は枚数だけ増えます。本番はスマホで撮った写真がドライブに入ります。</p>`;
+}
+function dlgMonthly() {
+  const u = UI.genba, mine = S.sites.filter(s => !u.mine || s.kan === ME());
+  const sid = UI.mSite || (mine[0] && mine[0].id), mo = UI.mMonth || ym(T);
+  const prev = ym(addD(T.slice(0, 8) + '01', -1));
+  const s = site(sid), R = S.reports.filter(r => r.site === sid && ym(r.date) === mo).sort((a, b) => a.date.localeCompare(b.date));
+  const photos = R.reduce((a, r) => a + r.photos, 0);
+  const procs = PROC.map((p, i) => [p[0], procRange(s, i), procState(s, i)]).filter(([, [a, b]]) => ym(a) <= mo && ym(addD(b, -1)) >= mo);
+  return `<div class="form"><label class="fld"><span>現場</span><select id="mSite" data-act-change="mSite">${mine.map(x => `<option value="${x.id}" ${x.id === sid ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+  <label class="fld"><span>月</span><select id="mMonth" data-act-change="mMonth"><option value="${ym(T)}" ${mo === ym(T) ? 'selected' : ''}>${ymJ(T)}（今月）</option><option value="${prev}" ${mo === prev ? 'selected' : ''}>${ymJ(prev)}（先月）</option></select></label></div>
+  <div class="card" style="border:1px solid var(--kei);margin-top:12px">
+    <h2>月度報告　${esc(s.name)}　${ymJ(mo + '-01')}</h2>
+    <p class="small muted">現場監督 ${ename(s.kan)}・日々の報告 ${R.length}件・写真 ${photos}枚</p>
+    <h3>この月の工程</h3><ul class="list">${procs.map(([n, [a, b], st]) => `<li>${n}（予定 ${md(a)}〜${md(addD(b, -1))}）：${{ done: '完了', cur: '進行中', late: '遅れ', todo: 'これから' }[st]}</li>`).join('') || '<li class="muted">工程はありません</li>'}</ul>
+    <h3>日々の報告</h3><ul class="list">${R.map(r => `<li>${md(r.date)}　${esc(r.text)}</li>`).join('') || '<li class="muted">この月の報告はありません</li>'}</ul>
+  </div>
+  <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="toast" data-msg="本番では、この内容でスライドの月度報告を作ります（サンプルでは作りません）">スライドにする</button></div>
+  <p class="note">本番では Gemini が、日々の報告から月度報告の文に整えます。サンプルは報告を並べるところまでです。</p>`;
+}
+
+// ===== 8 採用 =====
+function pageSaiyo() {
+  const u = UI.saiyo, A = S.applicants;
+  const cnt = st => A.filter(a => a.stage === st).length;
+  let L = A.filter(a => !u.stage || a.stage === u.stage).sort((a, b) => (APP_STAGES.indexOf(a.stage) + 1 || 9) - (APP_STAGES.indexOf(b.stage) + 1 || 9) || b.applied.localeCompare(a.applied));
+  const flow = `<section class="flow four"><div class="flow-head"><h2>応募から入社まで</h2><span>押すとその段階だけ</span></div><ol class="steps">${APP_STAGES.map(st => `<li><a href="#" data-act="saiyoSt" data-st="${st}" class="${u.stage === st ? 'on' : ''}"><div class="t">${st}<b>${cnt(st)}</b></div><div class="dot"></div><div class="bu">${{ '書類': '書類選考', '面接': '面接の日程', '内定': '入社の準備', '入社': '入社した方' }[st]}</div></a></li>`).join('')}</ol></section>`;
+  const ivs = A.filter(a => a.iv && a.iv.date >= T && a.stage === '面接').sort((a, b) => (a.iv.date + tkey(a.iv.time)).localeCompare(b.iv.date + tkey(b.iv.time)));
+  const prep = A.filter(a => a.stage === '内定' || a.stage === '入社' && a.join >= addD(T, -14));
+  return `${pageHead('saiyo')}<p class="lead">応募から入社までを、職種と経路ごとに管理します。</p>${flow}
+  ${u.stage ? `<div class="chips" style="margin-top:8px"><span class="tag kon">${u.stage}</span><button class="btn sm" data-act="saiyoSt" data-st="${u.stage}">絞り込みの解除</button></div>` : ''}
+  <div class="main-side" style="margin-top:12px">
+    <section class="card"><div class="sec-h" style="margin-top:0"><h2>応募者</h2><span class="r">${L.length}人</span></div><div class="scroll-x"><table class="tbl stackable"><thead><tr><th>お名前</th><th>職種・経路</th><th>段階</th><th>次の予定</th><th></th></tr></thead><tbody>${L.map(a => `<tr><td data-l="お名前"><b>${esc(a.name)}</b><div class="sub">応募 ${md(a.applied)}</div></td><td data-l="職種・経路">${a.job}<div class="sub">${a.route}</div></td><td data-l="段階"><span class="tag ${a.stage === '見送り' ? 'hai' : 'kon'}">${a.stage}</span></td><td data-l="次の予定">${a.iv && a.stage === '面接' ? `面接 ${mdw(a.iv.date)} ${a.iv.time}<div class="sub">${a.iv.by.map(ename).join('・')}</div>` : a.join ? `入社 ${mdw(a.join)}` : a.stage === '書類' ? '<span class="tag aka">書類選考を待つ</span>' : '<span class="muted">—</span>'}</td><td data-l=""><button class="btn sm" data-act="ref" data-ref="a:${a.id}">${a.stage === '見送り' ? '内容' : '更新'}</button></td></tr>`).join('')}</tbody></table></div></section>
+    <aside class="stack">
+      <section class="card"><h2>面接の予定</h2><ul class="list">${ivs.map(a => `<li><button class="li-btn" data-act="ref" data-ref="a:${a.id}"><b>${mdw(a.iv.date)} ${a.iv.time}</b>　${esc(a.name)}さん<div class="small muted">${a.job}・面接官 ${a.iv.by.map(ename).join('・')}</div></button></li>`).join('') || '<li class="muted">予定はありません</li>'}</ul></section>
+      <section class="card"><h2>入社の準備</h2>${prep.map(a => `<div style="margin-top:8px"><b>${esc(a.name)}さん</b>　<span class="small muted">${a.job}・入社 ${mdw(a.join)}・準備は${CHECKS.length}つのうち${a.checks.length}つ済み</span><ul style="list-style:none;margin-top:4px">${CHECKS.map(k => `<li><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-act-change="chk" data-id="${a.id}" data-k="${k}" ${a.checks.includes(k) ? 'checked' : ''}> ${k}</label></li>`).join('')}</ul></div>`).join('') || '<p class="muted">準備中の方はいません</p>'}</section>
+    </aside>
+  </div>`;
+}
+function dlgApplicant(id) {
+  const a = S.applicants.find(x => x.id === id), si = APP_STAGES.indexOf(a.stage);
+  const iv = a.iv || { date: addD(T, 3), time: '10:00', by: ['e27'] };
+  return `<dl class="info"><dt>職種</dt><dd>${a.job}</dd><dt>応募の経路</dt><dd>${a.route}</dd><dt>応募の日</dt><dd>${mdw(a.applied)}</dd><dt>段階</dt><dd>${a.stage}</dd>${a.join ? `<dt>入社</dt><dd>${mdw(a.join)}</dd>` : ''}</dl>
+  ${a.stage === '見送り' ? '' : `${si <= 1 ? `<h3>面接の予定</h3><div class="form"><label class="fld"><span>日</span><input type="date" id="aDate" value="${iv.date}"></label><label class="fld"><span>時刻</span><input type="time" id="aTime" value="${iv.time}"></label><label class="fld"><span>面接官（1人目）</span><select id="aBy1">${S.emps.map(e => `<option value="${e.id}" ${iv.by[0] === e.id ? 'selected' : ''}>${e.name}（${e.ka}）</option>`).join('')}</select></label><label class="fld"><span>面接官（2人目）</span><select id="aBy2"><option value="">なし</option>${S.emps.map(e => `<option value="${e.id}" ${iv.by[1] === e.id ? 'selected' : ''}>${e.name}（${e.ka}）</option>`).join('')}</select></label></div>
+  <div class="btns" style="margin-top:8px"><button class="btn pri" data-act="aIv" data-id="${id}">面接の予定の登録</button></div>` : ''}
+  <h3>段階</h3><div class="btns">${si >= 0 && si < 3 ? `<button class="btn pri" data-act="aNext" data-id="${id}">次の段階：${APP_STAGES[si + 1]}</button>` : ''}${si < 3 ? `<button class="btn" data-act="aStop" data-id="${id}">見送り</button>` : ''}</div>`}`;
+}
+
+// ===== 9 広報 =====
+function pageKouhou() {
+  const u = UI.kouhou;
+  const ws = addD(T, -((parse(T).getDay() + 6) % 7));   // 今週の月曜
+  const weeks = [0, 1, 2, 3].map(i => addD(ws, i * 7));
+  const P = S.posts.filter(p => !u.ch || p.ch === u.ch);
+  const grid = `<table class="tbl" style="table-layout:fixed;min-width:880px"><thead><tr><th style="width:90px"></th>${weeks.map((w, i) => `<th>${i === 0 ? '今週' : md(w) + 'の週'}<div class="sub">${md(w)}〜${md(addD(w, 6))}</div></th>`).join('')}</tr></thead><tbody>${CHANNELS.filter(c => !u.ch || c === u.ch).map(c => `<tr><td><b>${c}</b></td>${weeks.map(w => `<td>${S.posts.filter(p => p.ch === c && p.date >= w && p.date <= addD(w, 6)).sort((a, b) => a.date.localeCompare(b.date)).map(p => `<button class="li-btn small" data-act="ref" data-ref="po:${p.id}" style="margin-bottom:4px"><span class="tag ${p.stage === '公開' ? 'hai' : p.stage === '確認' ? 'kon' : ''}">${p.stage}</span> ${md(p.date)} <span class="kw">${esc(p.title)}</span></button>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const L = P.slice().sort((a, b) => a.date.localeCompare(b.date));
+  return `${pageHead('kouhou', '', '<button class="btn pri" data-act="newPost">発信の追加</button>')}
+  <p class="lead">SNS・ブログ・チラシ・HP・社内報の予定を1つの表にし、下書き→確認→公開の段階で進めます。</p>
+  <div class="filters"><div class="chips">${['', ...CHANNELS].map(c => `<button class="chip ${u.ch === c ? 'on' : ''}" data-act="khCh" data-c="${c}">${c || 'すべて'}<span class="c">${c ? S.posts.filter(p => p.ch === c).length : S.posts.length}</span></button>`).join('')}</div></div>
+  <section class="card" style="margin-top:12px"><h2>発信の予定表（4週間）</h2><div class="scroll-x" style="margin-top:6px">${grid}</div></section>
+  <section class="card" style="margin-top:12px"><div class="sec-h" style="margin-top:0"><h2>発信の一覧</h2><span class="r">確認待ち ${S.posts.filter(p => p.stage === '確認').length}件</span></div><div class="scroll-x"><table class="tbl stackable"><thead><tr><th>公開の日</th><th>種類</th><th>題</th><th>担当</th><th>段階</th><th></th></tr></thead><tbody>${L.map(p => `<tr><td data-l="公開の日">${mdw(p.date)}${p.time ? ' ' + p.time : ''}</td><td data-l="種類">${p.ch}</td><td data-l="題"><b>${esc(p.title)}</b></td><td data-l="担当">${ename(p.owner)}</td><td data-l="段階"><span class="tag ${p.stage === '公開' ? 'hai' : p.stage === '確認' ? 'kon' : ''}">${p.stage}</span></td><td data-l="">${p.stage !== '公開' ? `<button class="btn sm" data-act="poNext" data-id="${p.id}">${p.stage === '下書き' ? '確認へ' : '公開済み'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+function dlgPost(id) {
+  const p = S.posts.find(x => x.id === id);
+  return `<dl class="info"><dt>種類</dt><dd>${p.ch}</dd><dt>公開の日</dt><dd>${mdw(p.date)}${p.time ? ' ' + p.time : ''}</dd><dt>担当</dt><dd>${ename(p.owner)}</dd><dt>段階</dt><dd>${POST_STAGES.map(s => `<span class="tag ${s === p.stage ? 'fill' : ''}">${s}</span>`).join(' → ')}</dd></dl>
+  <div class="btns" style="margin-top:12px">${p.stage !== '公開' ? `<button class="btn pri" data-act="poNext" data-id="${id}">${p.stage === '下書き' ? '確認へ' : '公開済み'}</button>` : ''}</div>`;
+}
+function dlgNewPost() {
+  return `<div class="form"><label class="fld wide"><span>題</span><input type="text" id="pTitle" placeholder="例：B分譲地の完成見学会"></label>
+  <label class="fld"><span>種類</span><select id="pCh">${CHANNELS.map(c => `<option>${c}</option>`).join('')}</select></label>
+  <label class="fld"><span>公開の日</span><input type="date" id="pDate" value="${addD(T, 7)}"></label>
+  <label class="fld"><span>担当</span><select id="pOwner">${S.emps.filter(e => e.ka === '広報' || e.ka === '総合企画室').map(e => `<option value="${e.id}">${e.name}（${e.ka}）</option>`).join('')}</select></label></div>
+  <div class="btns" style="margin-top:12px"><button class="btn pri" data-act="addPost">登録</button></div>`;
+}
+
+// ===== 10 総務 =====
+function pageSoumu() {
+  const me = ME(), h = S.health[me];
+  const R = S.requests.slice().sort((a, b) => (a.status !== '申請中') - (b.status !== '申請中') || b.date.localeCompare(a.date));
+  const notYet = S.emps.filter(e => S.health[e.id].status === '未申込');
+  const done = S.emps.length - notYet.length;
+  return `${pageHead('soumu', '', '<button class="btn pri" data-act="newReq">申請</button>')}
+  <p class="lead">備品・休暇などの申請、健康診断の申込、社内の決まりとマニュアルをまとめています。</p>
+  <section class="card" style="margin-top:12px"><div class="sec-h" style="margin-top:0"><h2>申請</h2><span class="r">処理を待つもの ${pend('soumu')}件</span></div><div class="scroll-x"><table class="tbl stackable"><thead><tr><th>日</th><th>種類</th><th>内容</th><th>申請した人</th><th>状態</th><th></th></tr></thead><tbody>${R.map(r => `<tr><td data-l="日">${md(r.date)}</td><td data-l="種類">${r.kind}</td><td data-l="内容">${esc(r.what)}${r.note ? `<div class="sub">${esc(r.note)}</div>` : ''}</td><td data-l="申請した人">${ename(r.by)}<div class="sub">${emp(r.by).ka}</div></td><td data-l="状態"><span class="tag ${r.status === '申請中' ? 'kon' : r.status === '差し戻し' ? 'aka' : 'hai'}">${r.status}</span></td><td data-l="">${r.status === '申請中' ? `<div class="btns"><button class="btn sm" data-act="reqOk" data-id="${r.id}">承認</button><button class="btn sm" data-act="reqNg" data-id="${r.id}">差し戻し</button></div>` : ''}</td></tr>`).join('')}</tbody></table></div></section>
+  <div class="grid2" style="margin-top:12px">
+    <section class="card"><h2>健康診断</h2>
+      <p style="margin-top:6px">あなた（${ename(me)}）：${h.status === '申込済み' ? `<b>申込済み</b>　${mdw(h.date)}${h.opts.length ? `<br><span class="small muted">オプション：${h.opts.join('・')}</span>` : ''}` : '<span class="tag aka">未申込</span>'}</p>
+      <div class="btns" style="margin-top:8px"><button class="btn ${h.status === '未申込' ? 'pri' : ''}" data-act="health">${h.status === '未申込' ? '申込' : '申込の変更'}</button></div>
+      <h3 style="margin-top:14px">全体（総務経理が見る所）</h3><p>申込済み ${done}人／${S.emps.length}人</p>
+      <p class="small muted">未申込：${notYet.map(e => e.name).join('、') || 'なし'}</p></section>
+    <section class="card"><h2>社内の決まり・マニュアル</h2><ul class="list">${MANUALS.map((m, i) => `<li class="row"><span class="grow"><b>${m[0]}</b><br><span class="small muted">${m[1]}・更新 ${md(addD(T, m[2]))}</span></span><button class="btn sm" data-act="toast" data-msg="本番では、ドライブにある「${m[0]}」を開きます">開く</button></li>`).join('')}</ul></section>
+  </div>`;
+}
+function dlgNewReq() {
+  return `<div class="form"><label class="fld"><span>種類</span><select id="qKind">${['備品', '休暇', '経費', '社用車', '名刺の発注', 'その他'].map(k => `<option>${k}</option>`).join('')}</select></label>
+  <label class="fld wide"><span>内容</span><input type="text" id="qWhat" placeholder="例：有給休暇（12/20）"></label></div>
+  <div class="btns" style="margin-top:12px"><button class="btn pri" data-act="addReq">申請</button></div>`;
+}
+function dlgHealth() {
+  const h = S.health[ME()];
+  return `<div class="form"><label class="fld"><span>受ける日</span><input type="date" id="hDate" value="${h.date || addD(T, 14)}"></label></div>
+  <h3>オプション</h3>${HEALTH_OPTS.map(o => `<label style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" class="hOpt" value="${o}" ${h.opts.includes(o) ? 'checked' : ''}> ${o}</label>`).join('')}
+  <div class="btns" style="margin-top:12px"><button class="btn pri" data-act="hSave">申込</button></div>
+  <p class="note">本番では、申込の内容が健診の申込書の一覧（スプレッドシート）にまとめて入ります。</p>`;
+}
+
+// ===== 2 社員名簿 =====
+function pageMeibo() {
+  const u = UI.meibo, q = u.q.trim();
+  const E = S.emps.filter(e => (!u.co || e.co === u.co) && (!u.bu || e.bu === u.bu) && (!q || (e.name + e.kana + e.bu + e.ka + e.post).replace(/\s/g, '').includes(q.replace(/\s/g, ''))));
+  const groups = ORG.map(([bu, kas]) => [bu, kas.map(ka => [ka, E.filter(e => e.bu === bu && e.ka === ka)]).filter(x => x[1].length)]).filter(g => g[1].length);
+  return `${pageHead('meibo')}<p class="lead">グループの社員の連絡先です。お客様・業者の連絡先は「名刺」の画面に分けています。</p>
+  <div class="filters"><input type="search" data-ui="meibo.q" value="${esc(u.q)}" placeholder="名前・ふりがな・部署・課でさがす" aria-label="社員をさがす" style="min-width:260px">
+    <div class="chips">${['', 'ハウス', 'リフォーム', 'ホールディングス'].map(c => `<button class="chip ${u.co === c ? 'on' : ''}" data-act="mbCo" data-c="${c}">${c || 'すべての会社'}</button>`).join('')}</div>
+    <label>部署 <select data-ui="meibo.bu"><option value="">すべて</option>${ORG.map(([b]) => `<option ${u.bu === b ? 'selected' : ''}>${b}</option>`).join('')}</select></label><span class="small muted">${E.length}人</span></div>
+  ${groups.map(([bu, kas]) => `<section class="card" style="margin-top:12px"><h2>${bu}</h2>${kas.map(([ka, es]) => `<h3 style="margin-top:10px" class="muted">${ka}</h3><ul class="list">${es.map(e => `<li class="row mrow"><div class="grow"><b>${esc(e.name)}</b>　<span class="small muted nw">${e.kana}</span><div class="small muted">${e.post ? e.post + '・' : ''}在籍 ${e.co}・内線 ${e.ext}</div></div><div class="btns"><button class="btn sm" data-act="call">電話</button><button class="btn sm" data-act="toast" data-msg="本番では、Gmail で ${esc(e.name)} さんあてのメールを開きます">メール</button><button class="btn sm" data-act="toast" data-msg="本番では、Googleチャットで ${esc(e.name)} さんとの会話を開きます">チャット</button></div></li>`).join('')}</ul>`).join('')}</section>`).join('') || '<p class="empty">当てはまる社員はいません</p>'}`;
+}
+function dlgEmp(id) {
+  const e = emp(id);
+  return `<dl class="info"><dt>部署・課</dt><dd>${e.bu} ${e.ka}</dd>${e.post ? `<dt>役職</dt><dd>${e.post}</dd>` : ''}<dt>在籍</dt><dd>${e.co}</dd><dt>内線</dt><dd>${e.ext}</dd></dl>
+  <div class="btns" style="margin-top:12px"><button class="btn" data-act="call">電話</button><button class="btn" data-act="toast" data-msg="本番では、Gmail でメールを開きます">メール</button><button class="btn" data-act="toast" data-msg="本番では、Googleチャットを開きます">チャット</button></div>`;
+}
+
+// ===== 3 名刺・社外の連絡先 =====
+function pageMeishi() {
+  const u = UI.meishi, q = u.q.trim(), V0 = visibleCards();
+  const L = V0.filter(m => (!u.kind || m.kind === u.kind) && (!q || (m.name + m.kana + m.co + m.trade + m.memo).replace(/\s/g, '').includes(q.replace(/\s/g, '')))).sort((a, b) => b.date.localeCompare(a.date));
+  const dups = dupGroups();
+  const dupIds = new Set(dups.flat().map(m => m.id));
+  return `${pageHead('meishi', '', '<button class="btn pri" data-act="readCard">名刺の読み取り</button>')}
+  <p class="lead">受け取った名刺を写真から登録し、社内で共有します。自分だけの名刺は、受け取った人にだけ見えます。</p>
+  ${dups.length ? `<div class="warn"><b>同じ人の名刺が重なっています</b>${dups.map(g => `<div class="row" style="margin-top:6px"><span class="grow">${esc(g[0].name)}（${esc(g[0].co)}）：${g.map(m => `<span class="nw">${ename(m.by)} ${mdY(m.date)}</span>`).join('・')}</span><button class="btn sm" data-act="merge" data-ids="${g.map(m => m.id).join(',')}">統合</button></div>`).join('')}</div>` : ''}
+  <div class="filters"><div class="chips">${['', ...CARD_KINDS].map(k => `<button class="chip ${u.kind === k ? 'on' : ''}" data-act="msKind" data-k="${k}">${k || 'すべて'}<span class="c">${k ? V0.filter(m => m.kind === k).length : V0.length}</span></button>`).join('')}</div>
+    <input type="search" data-ui="meishi.q" value="${esc(u.q)}" placeholder="名前・会社・業種でさがす" aria-label="名刺をさがす"></div>
+  <section class="card" style="margin-top:12px"><div class="scroll-x"><table class="tbl stackable"><thead><tr><th>お名前・会社</th><th>種類</th><th>受け取った人・日</th><th>メモ</th><th>共有</th></tr></thead><tbody>${L.map(m => `<tr class="go" data-act="ref" data-ref="m:${m.id}" tabindex="0"><td data-l="お名前・会社"><b>${esc(m.name)}</b>　<span class="small muted">${m.kana}</span><div class="sub">${esc(m.co)}${m.title ? '・' + esc(m.title) : ''}</div></td><td data-l="種類"><span class="tag">${m.kind}</span>${m.trade ? `<div class="sub">${m.trade}</div>` : ''}${dupIds.has(m.id) ? ' <span class="tag aka">重なり</span>' : ''}</td><td data-l="受け取った人">${ename(m.by)}<div class="sub">${mdwY(m.date)}</div></td><td data-l="メモ" class="small">${esc(m.memo) || '<span class="muted">—</span>'}</td><td data-l="共有">${m.share === '自分だけ' ? '<span class="tag kon">自分だけ</span>' : '<span class="small muted">社内で共有</span>'}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">当てはまる名刺はありません</td></tr>'}</tbody></table></div></section>`;
+}
+function dlgCard(id) {
+  const m = card(id);
+  return `<div class="grid2"><div class="desk" style="padding:20px 14px">${cardFace(m)}</div>
+  <div><dl class="info"><dt>種類</dt><dd>${m.kind}${m.trade ? '（' + m.trade + '）' : ''}</dd><dt>受け取った人</dt><dd>${ename(m.by)}・${mdwY(m.date)}</dd><dt>共有</dt><dd>${m.share}</dd><dt>メール</dt><dd>${esc(m.mail)}</dd><dt>メモ</dt><dd>${esc(m.memo) || '—'}</dd></dl>
+  <div class="btns" style="margin-top:12px"><button class="btn" data-act="call">電話</button><button class="btn" data-act="toast" data-msg="本番では、Gmail でメールを開きます">メール</button></div></div></div>`;
+}
+const cardFace = m => `<div class="mcard"><span class="logo"></span><span class="co">${esc(m.co)}</span><span class="ti">${esc(m.title || '')}</span><span class="nm">${esc(m.name)}</span><span class="kn">${esc(m.kana)}</span><span class="ct">TEL ●●●-●●●●-●●●●<br>${esc(m.mail)}</span></div>`;
+function dlgRead() {
+  const r = UI.read;
+  const dup = visibleCards().filter(m => normName(m.name) === normName(r.name) && m.co === r.co);
+  return `<p class="lead" style="margin-top:0">左の写真と右の読み取り結果を見比べ、違う所を直してから登録します。</p>
+  <div class="grid2" style="margin-top:10px"><div><div class="desk">${cardFace(r)}</div><p class="small muted" style="margin-top:6px">名刺の写真（サンプルでは用意した名刺）</p></div>
+  <div><div class="form">
+    <label class="fld"><span>お名前${r.flag === 'name' ? '　<b class="aka-t">読み取りに自信がない文字（竹下／竹本）</b>' : ''}</span><input type="text" id="rdName" value="${esc(r.name)}" class="${r.flag === 'name' ? 'flag' : ''}"></label>
+    <label class="fld"><span>ふりがな</span><input type="text" id="rdKana" value="${esc(r.kana)}"></label>
+    <label class="fld"><span>会社</span><input type="text" id="rdCo" value="${esc(r.co)}"></label>
+    <label class="fld"><span>部署・役職</span><input type="text" id="rdTitle" value="${esc(r.title)}"></label>
+    <label class="fld"><span>メール</span><input type="text" id="rdMail" value="${esc(r.mail)}"></label>
+    <label class="fld"><span>種類</span><select id="rdKind">${CARD_KINDS.map(k => `<option ${k === r.kind ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+    <label class="fld"><span>業種（協力業者のとき）</span><input type="text" id="rdTrade" value="${esc(r.trade)}"></label>
+    <label class="fld"><span>共有</span><select id="rdShare"><option>社内で共有</option><option>自分だけ</option></select></label>
+    <label class="fld wide"><span>メモ（どこで受け取ったか）</span><input type="text" id="rdMemo" placeholder="例：B分譲地の現場で"></label>
+  </div>
+  ${dup.length ? `<div class="warn"><b>同じ人の名刺があります</b><br>${dup.map(m => `${esc(m.name)}（${esc(m.co)}）　${ename(m.by)}が<span class="nw">${mdY(m.date)}に登録</span>`).join('<br>')}<div class="btns" style="margin-top:8px"><button class="btn sm pri" data-act="readMerge">前の名刺と統合</button><button class="btn sm" data-act="readSave">別に登録</button></div></div>` : `<div class="btns" style="margin-top:12px"><button class="btn pri" data-act="readSave">登録</button></div>`}
+  </div></div>
+  <p class="note">本番ではスマホで名刺を撮ると Gemini が読み取ります。サンプルは用意した読み取り結果を順に出します（${(S.readIdx % READS.length) + 1}/${READS.length}枚目）。</p>`;
+}
+
+// ===== 11 AI活用 =====
+function pageAI() {
+  const groups = ORG.map(([bu]) => [bu, S.skills.filter(k => k.bu === bu)]).filter(g => g[1].length);
+  const C = S.consults.slice().sort((a, b) => (a.status !== '未回答') - (b.status !== '未回答') || b.date.localeCompare(a.date));
+  return `${pageHead('ai')}<p class="lead">部署ごとの Gemini スキルの一覧と、社内の使い方の例をまとめ、IT推進室に相談できます。</p>
+  <div class="main-side" style="margin-top:12px">
+    <section class="card"><div class="sec-h" style="margin-top:0"><h2>部署ごとのスキル</h2><span class="r">${S.skills.length}件</span></div>
+      ${groups.map(([bu, ks]) => `<h3 class="muted" style="margin-top:12px">${bu}</h3><ul class="list">${ks.map(k => `<li><details><summary style="cursor:pointer"><b>${esc(k.name)}</b>　<span class="small muted skw">${esc(k.what)}</span></summary><div class="small" style="margin-top:6px;padding-left:14px">使い方：${esc(k.how)}<br><span class="muted">作った人 ${ename(k.by)}（${emp(k.by).ka}）・${md(k.date)}に追加</span></div></details></li>`).join('')}</ul>`).join('')}</section>
+    <aside class="stack">
+      <section class="card"><h2>社内の活用事例 <span class="tag hai">架空の例</span></h2><ul class="list">${S.cases.slice().sort((a, b) => b.date.localeCompare(a.date)).map(x => `<li>${esc(x.text)}<div class="small muted">${x.bu}・${ename(x.by)}・${md(x.date)}</div></li>`).join('')}</ul></section>
+      <section class="card"><h2>IT推進室への相談</h2>
+        <div class="fld" style="margin-top:6px"><textarea id="aiQ" placeholder="例：このスキルの使い方がわからない"></textarea></div>
+        <div class="btns" style="margin-top:6px"><button class="btn pri" data-act="addConsult">相談</button></div>
+        <ul class="list" style="margin-top:8px">${C.map(c => `<li><span class="tag ${c.status === '未回答' ? 'aka' : 'hai'}">${c.status}</span> ${esc(c.text)}<div class="small muted">${ename(c.by)}（${emp(c.by).ka}）・${md(c.date)}</div>${c.answer ? `<div class="small" style="margin-top:4px">回答：${esc(c.answer)}</div>` : `<button class="btn sm" style="margin-top:4px" data-act="ref" data-ref="u:${c.id}">回答</button>`}</li>`).join('')}</ul></section>
+    </aside>
+  </div>`;
+}
+function dlgConsult(id) {
+  const c = S.consults.find(x => x.id === id);
+  return `<p>${esc(c.text)}</p><p class="small muted">${ename(c.by)}（${emp(c.by).ka}）・${mdw(c.date)}</p>
+  <div class="fld" style="margin-top:10px"><span>回答（IT推進室）</span><textarea id="uAns"></textarea></div>
+  <div class="btns" style="margin-top:8px"><button class="btn pri" data-act="answer" data-id="${id}">回答</button></div>`;
+}
+
+// ===== 12 検索・カレンダー =====
+const CAL_KINDS = ['契約', '着工', '引き渡し', '点検', '面接', '発信', 'お客様の予定'];
+function calItems(from, to) {
+  const out = [], inR = d => d && d >= from && d <= to;
+  S.customers.forEach(c => { if (inR(c.contract)) out.push({ d: c.contract, k: '契約', t: `契約 ${c.name}様`, ref: 'c:' + c.id }); });
+  S.events.forEach(e => { if (!inR(e.date) || !e.ref.startsWith('c:')) return; out.push({ d: e.date, time: e.time, k: e.kind === '契約' ? '契約' : 'お客様の予定', t: e.title, ref: e.ref }); });
+  S.sites.forEach(s => { if (inR(s.start)) out.push({ d: s.start, k: '着工', t: `着工 ${s.name}`, ref: 's:' + s.id }); if (inR(s.hand)) out.push({ d: s.hand, k: '引き渡し', t: `引き渡し ${s.name}`, ref: 's:' + s.id }); });
+  S.houses.forEach(h => { if (inR(h.hand)) out.push({ d: h.hand, k: '引き渡し', t: `引き渡し ${h.name}`, ref: 'h:' + h.id }); });
+  inspAll().forEach(i => { if (inR(i.date)) out.push({ d: i.date, time: i.time, k: '点検', t: `${i.n}年点検 ${i.h.name}`, ref: 'i:' + i.key }); });
+  S.applicants.forEach(a => { if (a.iv && a.stage === '面接' && inR(a.iv.date)) out.push({ d: a.iv.date, time: a.iv.time, k: '面接', t: `面接 ${a.name}さん`, ref: 'a:' + a.id }); });
+  S.posts.forEach(p => { if (inR(p.date)) out.push({ d: p.date, time: p.time, k: '発信', t: `${p.ch} ${p.title}`, ref: 'po:' + p.id }); });
+  return out.filter(x => !UI.cal.off[x.k]).sort((a, b) => (a.d + tkey(a.time)).localeCompare(b.d + tkey(b.time)));
+}
+function search(q) {
+  q = q.trim().replace(/\s/g, ''); if (!q) return [];
+  const has = s => String(s).replace(/\s/g, '').toLowerCase().includes(q.toLowerCase());
+  const R = [];
+  S.customers.forEach(c => { if (has(c.name + c.prop + c.office)) R.push({ g: 'お客様', t: c.name + ' 様', s: `${c.kind}・${c.stage}・${c.prop}`, ref: 'c:' + c.id }); });
+  S.sites.forEach(s => { if (has(s.name + s.kind)) R.push({ g: '物件', t: s.name, s: `工事中・${ename(s.kan)}`, ref: 's:' + s.id }); });
+  S.houses.forEach(h => { if (has(h.name + h.area)) R.push({ g: '物件', t: `${h.name}（${h.area}）`, s: `引き渡し ${ymJ(h.hand)}`, ref: 'h:' + h.id }); });
+  visibleCards().forEach(m => { if (has(m.name + m.kana + m.co + m.trade)) R.push({ g: '名刺', t: `${m.name}（${m.co}）`, s: `${m.kind}・${ename(m.by)}が受け取り`, ref: 'm:' + m.id }); });
+  S.emps.forEach(e => { if (has(e.name + e.kana + e.bu + e.ka)) R.push({ g: '社員', t: e.name, s: `${e.bu} ${e.ka}`, ref: 'e:' + e.id }); });
+  MANUALS.forEach((m, i) => { if (has(m[0] + m[1])) R.push({ g: '書類', t: m[0], s: `社内の決まり・${m[1]}`, ref: 'doc:' + i }); });
+  S.invoices.forEach(i => { const v = card(i.vendor); if (has(i.item + (v ? v.co : '') + site(i.site).name)) R.push({ g: '書類', t: `請求書 ${i.item}`, s: `${site(i.site).name}・${v ? v.co : ''}・${i.status}`, ref: 'inv:' + i.id }); });
+  return R;
+}
+function pageCal() {
+  const u = UI.cal, R = search(u.q);
+  const G = ['お客様', '物件', '名刺', '社員', '書類'];
+  const res = u.q.trim() ? `<section class="card" style="margin-top:12px"><div class="sec-h" style="margin-top:0"><h2>「${esc(u.q.trim())}」の検索結果</h2><span class="r">${R.length}件</span></div>${R.length ? G.filter(g => R.some(r => r.g === g)).map(g => `<h3 class="muted" style="margin-top:8px">${g}（${R.filter(r => r.g === g).length}）</h3><ul class="list">${R.filter(r => r.g === g).map(r => `<li><button class="li-btn" data-act="ref" data-ref="${r.ref}"><b>${esc(r.t)}</b><div class="small muted">${esc(r.s)}</div></button></li>`).join('')}</ul>`).join('') : '<p class="empty">見つかりませんでした。名前の一部や、地域名でも探せます</p>'}</section>` : '';
+  // 月の表（月曜はじまり）
+  const first = u.m + '-01', startOff = (parse(first).getDay() + 6) % 7, gs = addD(first, -startOff);
+  const lastDay = +u.m.slice(5) === 12 ? `${+u.m.slice(0, 4)}-12-31` : addD(`${u.m.slice(0, 4)}-${pad(+u.m.slice(5) + 1)}-01`, -1);
+  const cells = Math.ceil((startOff + +lastDay.slice(8)) / 7) * 7;
+  const items = calItems(gs, addD(gs, cells - 1));
+  let grid = ['月', '火', '水', '木', '金', '土', '日'].map(w => `<div class="dow">${w}</div>`).join('');
+  for (let i = 0; i < cells; i++) {
+    const d = addD(gs, i), its = items.filter(x => x.d === d);
+    grid += `<button class="cd ${ym(d) !== u.m ? 'out' : ''} ${d === T ? 'today' : ''} ${d === u.d ? 'sel' : ''}" data-act="calDay" data-d="${d}" aria-label="${jday(d)} ${its.length}件"><span class="dn">${+d.slice(8)}</span>${its.slice(0, 3).map(x => `<span class="it"><em>${x.k.replace('お客様の予定', 'お客様')}</em>${esc(x.t.replace(/^(契約|着工|引き渡し|面接) /, ''))}</span>`).join('')}${its.length > 3 ? `<span class="more">ほか${its.length - 3}件</span>` : ''}</button>`;
+  }
+  const dayL = items.filter(x => x.d === u.d);
+  const spFrom = u.d, spTo = addD(u.d, 13), spItems = calItems(spFrom, spTo);
+  let sp = '';
+  for (let i = 0; i < 14; i++) { const d = addD(spFrom, i), its = spItems.filter(x => x.d === d); if (!its.length) continue; sp += `<div class="d ${d === T ? 'today' : ''}">${jday(d)}${d === T ? '　今日' : ''}</div><ul class="list">${its.map(itemLi).join('')}</ul>`; }
+  return `${pageHead('cal')}<p class="lead">お客様・物件・名刺・社員・書類を1つの欄で探し、予定を月の表で見ます。</p>
+  <div class="filters"><input type="search" data-ui="cal.q" value="${esc(u.q)}" placeholder="名前・物件・会社名・書類でさがす" aria-label="全体の検索" style="min-width:min(380px,100%)"></div>
+  ${res}
+  <section class="card" style="margin-top:12px">
+    <div class="sec-h calbar" style="margin-top:0"><h2>カレンダー</h2><div class="r"><button class="btn sm" data-act="calMove" data-n="-1">前の月</button><b style="font-size:15px;color:var(--sumi);white-space:nowrap">${ymJ(first)}</b><button class="btn sm" data-act="calMove" data-n="1">次の月</button><button class="btn sm" data-act="calToday">今日</button></div></div>
+    <div class="chips">${CAL_KINDS.map(k => `<button class="chip ${UI.cal.off[k] ? '' : 'on'}" data-act="calKind" data-k="${k}" aria-pressed="${!UI.cal.off[k]}">${k}</button>`).join('')}</div>
+    <div class="main-side cal-pc" style="margin-top:10px"><div class="cal">${grid}</div>
+      <div><h2>${jday(u.d)}</h2><ul class="list">${dayL.map(itemLi).join('') || '<li class="muted">予定はありません</li>'}</ul></div></div>
+    <div class="sp-only daylist"><div class="btns" style="margin-top:8px"><button class="btn sm" data-act="calShift" data-n="-14">前の2週間</button><button class="btn sm" data-act="calShift" data-n="14">次の2週間</button></div>${sp || '<p class="empty">この2週間の予定はありません</p>'}</div>
+  </section>`;
+}
+const itemLi = x => `<li><button class="li-btn" data-act="ref" data-ref="${x.ref}"><span class="tag kon">${x.k}</span> ${x.time ? x.time + ' ' : ''}<b class="kw">${esc(x.t)}</b></button></li>`;
+
+// ===== このサンプルについて =====
+function dlgAbout() {
+  return `<h3>このサンプルについて</h3><p>ビーバーハウスグループで1つにまとめて使う社内ポータルの見本です。部署・課・営業所は貴社のものを使い、人・お客様・業者・物件・数字はすべて架空です。</p>
+  <h3>見る人の切り替え</h3><p>上の「見る人」（スマホはメニューの中）で8人を切り替えると、ホームの中身が変わります。ログインの代わりです。</p>
+  <h3>サンプルでできないこと</h3><ul style="padding-left:1.2em"><li>本物のメールの送信（下書きの文を出すところまで）</li><li>AIの読み取り（名刺・請求書・月度報告は、用意した結果を出します）</li><li>ほかの人とのデータの共有（入力した内容は、このブラウザの中だけに残ります）</li></ul>
+  <h3>本番の作り（案）</h3><p>社内電話共有アプリと同じ作り（スプレッドシート＋Apps Script）を考えています。画面ごとの「？」に、どのシートに入り、だれが入力するかを書いています。</p>
+  <h3>本番の前に確かめたいこと</h3><ul style="padding-left:1.2em"><li>サイボウズとのすみ分け（お使いの製品と、予定・掲示板・申請のどれを使っているか）</li><li>お客様・工程の管理に、いま使っている道具</li><li>名刺の扱いの決まり（だれが見てよいか）</li></ul>
+  <h3>最初の状態に戻す</h3><p>入力した内容を消して、サンプルの最初の状態に戻します。</p><div class="btns" style="margin-top:8px"><button class="btn" data-act="reset">サンプルの初期状態に戻す</button></div>`;
+}
+function dlgNews(id) {
+  const n = S.news.find(x => x.id === id);
+  return `<p class="small muted">${esc(n.from)}・${mdw(n.date)}</p><p style="margin-top:8px">${esc(n.body)}</p>`;
+}
+
+// ===== 重ねて出す画面（「戻る」で閉じる） =====
+let dlgStack = [], ignorePop = false;
+function openDlg(title, fn) {
+  if (!dlgStack.length) history.pushState({ dlg: 1 }, '');
+  dlgStack.push({ title, fn });
+  drawDlg(true);
+}
+function drawDlg(focus) {
+  const top = dlgStack[dlgStack.length - 1];
+  if (!top) { $('#dlgBack').classList.remove('open'); document.body.classList.remove('noscroll'); return; }
+  const body = $('#dlgBody'), y = $('#dlgBack').scrollTop;
+  $('#dlgTitle').textContent = typeof top.title === 'function' ? top.title() : top.title;
+  body.innerHTML = top.fn();
+  $('#dlgPrev').hidden = dlgStack.length < 2;
+  $('#dlgBack').classList.add('open'); document.body.classList.add('noscroll');
+  if (focus) { $('#dlgBack').scrollTop = 0; $('#dlgClose').focus(); } else $('#dlgBack').scrollTop = y;
+}
+function closeDlg() {
+  if (!dlgStack.length) return;
+  dlgStack = []; drawDlg();
+  if (history.state && history.state.dlg) { ignorePop = true; history.back(); }
+}
+function refresh() { save(); render(); if (dlgStack.length) drawDlg(); }
+function openRef(ref, mode) {
+  const [k, id] = [ref.slice(0, ref.indexOf(':')), ref.slice(ref.indexOf(':') + 1)];
+  if (k === 'p') { closeDlg(); setTimeout(() => { location.hash = '#' + id; }, 0); return; }
+  if (k === 'doc') { toast(`本番では、ドライブにある「${MANUALS[+id][0]}」を開きます`); return; }
+  if (k === 'inv') { closeDlg(); setTimeout(() => { UI.genba.mine = false; location.hash = '#genba/seikyu'; }, 0); return; }
+  const M = {
+    c: () => [() => `${cust(id).name} 様`, () => dlgCustomer(id)],
+    s: () => [site(id).name, () => dlgSite(id)],
+    h: () => [house(id).name, () => dlgHouse(id)],
+    i: () => { const i = inspOf(id); return [`${i.n}年点検 ${i.h.name}`, () => dlgInsp(id, mode)]; },
+    r: () => [`修理・不具合 ${house(S.repairs.find(x => x.id === id).house).name}`, () => dlgRepair(id, mode)],
+    a: () => [`${S.applicants.find(x => x.id === id).name}さん`, () => dlgApplicant(id)],
+    po: () => [S.posts.find(x => x.id === id).title, () => dlgPost(id)],
+    v: () => ['お客様の声', () => dlgVoice(id)],
+    m: () => [`名刺 ${card(id).name}`, () => dlgCard(id)],
+    e: () => [emp(id).name, () => dlgEmp(id)],
+    u: () => ['相談への回答', () => dlgConsult(id)],
+  };
+  if (!M[k]) return;
+  const [t, f] = M[k]();
+  openDlg(t, f);
+}
+
+// ===== 小さな知らせ・「？」 =====
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+function closeTip() { const p = $('#tipPop'); if (p) p.remove(); document.querySelectorAll('.tip[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+function showTip(b) {
+  const open = b.getAttribute('aria-expanded') === 'true'; closeTip(); if (open) return;
+  const p = document.createElement('div'); p.className = 'tip-pop'; p.id = 'tipPop'; p.setAttribute('role', 'tooltip'); p.textContent = b.dataset.tip;
+  document.body.appendChild(p); b.setAttribute('aria-expanded', 'true');
+  const r = b.getBoundingClientRect(), w = p.offsetWidth;
+  p.style.left = Math.max(8, Math.min(window.scrollX + r.left - 10, window.scrollX + document.documentElement.clientWidth - w - 8)) + 'px';
+  p.style.top = (window.scrollY + r.bottom + 6) + 'px';
+}
+function openMenu() { $('#sheet').classList.add('open'); document.body.classList.add('noscroll'); const c = $('#sheetClose'); if (c) c.focus(); }
+function closeMenu(silent) { const s = $('#sheet'); if (!s.classList.contains('open')) return; s.classList.remove('open'); if (!dlgStack.length) document.body.classList.remove('noscroll'); }
+function setViewer(k) {
+  S.viewer = k; resetUIForViewer(); save();
+  $('#whoList').hidden = true; $('#whoBtn').setAttribute('aria-expanded', 'false');
+  closeMenu();
+  if (location.hash && location.hash !== '#home') location.hash = '#home'; else route();
+  toast(`見る人を「${V().label} ${emp(V().emp).name}」にしました`);
+}
+const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+
+// ===== 押したときの動き =====
+const ACT = {
+  ref: el => openRef(el.dataset.ref, el.dataset.mode),
+  closeDlg: () => closeDlg(),
+  dlgPrev: () => { dlgStack.pop(); drawDlg(true); },
+  about: () => { closeMenu(); openDlg('このサンプルについて', dlgAbout); },
+  reset: () => { if (!confirm('入力した内容を消して、サンプルの最初の状態に戻します。よろしいですか？')) return; const vw = S.viewer; localStorage.removeItem(KEY); S = seed(); S.viewer = vw; resetUIForViewer(); save(); closeDlg(); render(); toast('サンプルの初期状態に戻しました'); },
+  openMenu: () => openMenu(),
+  closeMenu: () => closeMenu(),
+  setViewer: el => setViewer(el.dataset.v),
+  toast: el => toast(el.dataset.msg),
+  call: () => toast('本番では、ここから電話をかけます（サンプルでは番号を出していません）'),
+  map: () => toast('本番では、Google マップで住所を開きます'),
+  news: el => { const r = S.read[S.viewer] = S.read[S.viewer] || []; if (!r.includes(el.dataset.id)) r.push(el.dataset.id); save(); render(); openDlg(S.news.find(n => n.id === el.dataset.id).title, () => dlgNews(el.dataset.id)); },
+  // 営業
+  eStage: el => { UI.eigyo.stage = UI.eigyo.stage === el.dataset.st ? '' : el.dataset.st; UI.eigyo.special = ''; render(); },
+  eKind: el => { UI.eigyo.kind = el.dataset.k; render(); },
+  eClear: () => { Object.assign(UI.eigyo, { stage: '', special: '', mine: false }); if (location.hash !== '#eigyo') history.replaceState(null, '', '#eigyo'); lastHash = location.hash; cur.sub = ''; render(); },
+  cReplied: el => { const c = cust(el.dataset.id); c.replied = true; c.log.unshift({ d: T, by: ME(), text: 'メールで返信し、資料を送付' }); refresh(); toast('返信済みにしました'); },
+  cStage: el => { const c = cust(el.dataset.id), i = STAGES.indexOf(c.stage); c.stage = STAGES[i + 1]; if (c.stage === '契約') c.contract = T; if (c.stage === '引き渡し') c.hand = T; if (c.stage === '反響') c.replied = true; c.log.unshift({ d: T, by: ME(), text: `段階を「${c.stage}」に進めた` }); if (!c.replied) c.replied = true; refresh(); toast(`「${c.stage}」に進めました`); },
+  cAddEv: el => { const d = val('fDate'), t = val('fTime'), w = val('fWhat'); if (!d || !t || !w) { toast('日・時刻・内容を入れてください'); return; } const c = cust(el.dataset.id); S.events.push({ id: nid('ev'), date: d, time: t.replace(/^0/, ''), title: `${w} ${c.name.split(' ')[0]}様`, sub: c.prop, kind: /契約/.test(w) ? '契約' : /来場/.test(w) ? '来場' : '商談', who: c.staff, ref: 'c:' + c.id }); refresh(); toast('予定を登録しました'); },
+  cAddLog: el => { const t = val('fLog'); if (!t) { toast('やり取りの内容を入れてください'); return; } cust(el.dataset.id).log.unshift({ d: T, by: ME(), text: t }); refresh(); toast('やり取りを追加しました'); },
+  mail: el => openDlg(`メールの下書き ${cust(el.dataset.id).name} 様`, () => dlgMail(el.dataset.id)),
+  copyMail: () => { const t = `件名：${val('mSubj')}\n\n${$('#mBody').value}`; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('文をコピーしました'), () => toast('コピーできませんでした。文を選んでコピーしてください')); },
+  newCust: () => openDlg('お客様の追加', dlgNewCust),
+  addCust: () => { const n = val('nName'); if (!n) { toast('お名前を入れてください'); return; } const c = { id: nid('c'), name: n, kind: val('nKind'), office: val('nOffice'), staff: val('nStaff'), stage: '反響', source: val('nSrc'), first: T, replied: false, loan: '', prop: val('nProp') || '（未入力）', contract: '', hand: '' }; c.log = makeLog(c); S.customers.push(c); closeDlg(); refresh(); toast('お客様を追加しました（「返信がまだ」に入ります）'); },
+  // CS
+  csF: el => { UI.cs.f = el.dataset.f; render(); },
+  vAssign: el => { const x = S.survey.find(v => v.id === el.dataset.id); x.staff = val('vStaff'); x.due = val('vDue'); if (x.status === '未対応') x.status = '対応中'; refresh(); toast('担当と期限を登録しました'); },
+  vDone: el => { const x = S.survey.find(v => v.id === el.dataset.id); x.status = '対応済み'; if (!x.staff) x.staff = ME(); refresh(); toast('対応済みにしました'); },
+  // アフターサービス
+  iSet: el => { const k = el.dataset.key; S.insp[k] = Object.assign(S.insp[k] || {}, { date: val('iDate'), time: val('iTime').replace(/^0/, ''), staff: val('iStaff') }); refresh(); toast('点検の日程を登録しました'); },
+  iDone: el => { const k = el.dataset.key, i = inspOf(k), rf = $('#iReform').checked; S.insp[k] = Object.assign(S.insp[k] || {}, { date: (S.insp[k] || {}).date || T, time: (S.insp[k] || {}).time || '10:00', staff: (S.insp[k] || {}).staff || ME(), done: true, doneDate: T, reform: rf, note: val('iNote') }); if (rf) reformLead(i.h, val('iNote') || `${i.n}年点検でのご相談`); refresh(); toast(rf ? '完了にし、リフォーム事業部の営業に「サービス課の紹介」で知らせました' : '点検を完了にしました'); },
+  newRepair: () => openDlg('修理の受付', dlgNewRepair),
+  addRepair: () => { const w = val('nrWhat'); if (!w) { toast('内容を入れてください'); return; } S.repairs.push({ id: nid('r'), house: val('nrHouse'), recv: T, what: w, staff: '', visit: '', time: '', status: '受付', photos: 0, reform: false, note: '' }); closeDlg(); refresh(); toast('修理を受け付けました'); },
+  rSet: el => { const r = S.repairs.find(x => x.id === el.dataset.id); r.staff = val('rStaff'); r.visit = val('rVisit'); r.time = val('rTime').replace(/^0/, ''); r.status = r.visit && r.staff ? '訪問日決定' : r.staff ? '担当決定' : '受付'; refresh(); toast('登録しました'); },
+  rPhoto: el => { const r = S.repairs.find(x => x.id === el.dataset.id); r.photos++; save(); $('#rPh').textContent = `写真 ${r.photos}枚`; },
+  rDone: el => { const r = S.repairs.find(x => x.id === el.dataset.id), rf = $('#rReform').checked; r.staff = val('rStaff') || r.staff || ME(); r.visit = r.visit || T; r.status = '完了'; r.reform = rf; r.note = val('rNote'); if (rf) reformLead(house(r.house), r.note || r.what); refresh(); toast(rf ? '完了にし、リフォーム事業部の営業に「サービス課の紹介」で知らせました' : '完了にしました'); },
+  // 現場
+  report: el => { const s = el.dataset.site; openDlg('今日の報告', () => dlgReport(s, el.dataset.photo)); },
+  rpPhoto: () => { UI.photoN = (UI.photoN || 0) + 1; $('#rpPh').textContent = `写真 ${UI.photoN}枚`; },
+  addReport: () => { const t = val('rpText'); if (!t) { toast('作業の内容を入れてください'); return; } S.reports.push({ id: nid('rp'), site: val('rpSite'), date: T, text: t, photos: UI.photoN || 0, by: ME() }); closeDlg(); refresh(); toast('報告を登録しました'); },
+  monthly: () => { UI.mSite = ''; UI.mMonth = ''; openDlg('月度報告', dlgMonthly); },
+  procDone: el => { const s = site(el.dataset.id); s.done = Math.min(PROC.length, s.done + 1); refresh(); toast('工程を完了にしました'); },
+  invOk: el => { S.invoices.find(i => i.id === el.dataset.id).status = '確認済み'; refresh(); toast('確認済みにしました'); },
+  invAsk: el => { S.invoices.find(i => i.id === el.dataset.id).status = '問い合わせ中'; refresh(); toast('問い合わせ中にしました（本番は業者へのメールの下書きを作ります）'); },
+  // 採用
+  saiyoSt: el => { UI.saiyo.stage = UI.saiyo.stage === el.dataset.st ? '' : el.dataset.st; render(); },
+  aIv: el => { const a = S.applicants.find(x => x.id === el.dataset.id); a.iv = { date: val('aDate'), time: val('aTime').replace(/^0/, ''), by: [val('aBy1'), val('aBy2')].filter(Boolean) }; if (a.stage === '書類') a.stage = '面接'; refresh(); toast('面接の予定を登録しました'); },
+  aNext: el => { const a = S.applicants.find(x => x.id === el.dataset.id); a.stage = APP_STAGES[APP_STAGES.indexOf(a.stage) + 1]; if (a.stage === '内定' && !a.join) a.join = addD(T, 30); refresh(); toast(`「${a.stage}」に進めました`); },
+  aStop: el => { S.applicants.find(x => x.id === el.dataset.id).stage = '見送り'; refresh(); toast('見送りにしました'); },
+  // 広報
+  khCh: el => { UI.kouhou.ch = el.dataset.c; render(); },
+  poNext: el => { const p = S.posts.find(x => x.id === el.dataset.id); p.stage = POST_STAGES[POST_STAGES.indexOf(p.stage) + 1]; refresh(); toast(p.stage === '公開' ? '公開済みにしました' : '確認へ回しました'); },
+  newPost: () => openDlg('発信の追加', dlgNewPost),
+  addPost: () => { const t = val('pTitle'); if (!t) { toast('題を入れてください'); return; } S.posts.push({ id: nid('po'), title: t, ch: val('pCh'), date: val('pDate'), time: '', stage: '下書き', owner: val('pOwner') }); closeDlg(); refresh(); toast('発信を追加しました'); },
+  // 総務
+  newReq: () => openDlg('申請', dlgNewReq),
+  addReq: () => { const w = val('qWhat'); if (!w) { toast('内容を入れてください'); return; } S.requests.push({ id: nid('q'), kind: val('qKind'), by: ME(), date: T, what: w, status: '申請中', note: '' }); closeDlg(); refresh(); toast('申請しました'); },
+  reqOk: el => { S.requests.find(r => r.id === el.dataset.id).status = '承認'; refresh(); toast('承認しました'); },
+  reqNg: el => { const r = S.requests.find(x => x.id === el.dataset.id); r.status = '差し戻し'; r.note = '内容をもう一度ご確認ください'; refresh(); toast('差し戻しました'); },
+  health: () => openDlg('健康診断の申込', dlgHealth),
+  hSave: () => { const h = S.health[ME()]; h.status = '申込済み'; h.date = val('hDate'); h.opts = [...document.querySelectorAll('.hOpt:checked')].map(x => x.value); closeDlg(); refresh(); toast('健康診断を申し込みました'); },
+  // 名刺
+  msKind: el => { UI.meishi.kind = el.dataset.k; render(); },
+  readCard: () => { UI.read = Object.assign({}, READS[S.readIdx % READS.length]); openDlg('名刺の読み取り', dlgRead); },
+  readSave: () => { addCardFromRead(); },
+  readMerge: () => { const r = UI.read, m = visibleCards().find(x => normName(x.name) === normName(val('rdName')) && x.co === val('rdCo')); if (m) { m.memo = [m.memo, `${ename(ME())}も受け取り（${md(T)}）`].filter(Boolean).join('／'); } S.readIdx++; closeDlg(); refresh(); toast('前の名刺と統合しました'); void r; },
+  merge: el => { const ids = el.dataset.ids.split(','), keep = card(ids[0]); ids.slice(1).forEach(id => { const m = card(id); keep.memo = [keep.memo, m.memo, `${ename(m.by)}も受け取り（${md(m.date)}）`].filter(Boolean).join('／'); S.cards = S.cards.filter(x => x.id !== id); }); refresh(); toast('1枚に統合しました'); },
+  // 社員名簿
+  mbCo: el => { UI.meibo.co = el.dataset.c; render(); },
+  // AI活用
+  addConsult: () => { const t = val('aiQ'); if (!t) { toast('相談の内容を入れてください'); return; } S.consults.push({ id: nid('u'), by: ME(), date: T, text: t, status: '未回答', answer: '' }); refresh(); toast('IT推進室に相談しました'); },
+  answer: el => { const c = S.consults.find(x => x.id === el.dataset.id), a = val('uAns'); if (!a) { toast('回答を入れてください'); return; } c.answer = a; c.status = '回答済み'; closeDlg(); refresh(); toast('回答しました'); },
+  // カレンダー
+  calDay: el => { UI.cal.d = el.dataset.d; render(); },
+  calMove: el => { const [y, m] = UI.cal.m.split('-').map(Number), d = new Date(y, m - 1 + +el.dataset.n, 1); UI.cal.m = isoOf(d).slice(0, 7); UI.cal.d = isoOf(d); render(); },
+  calToday: () => { UI.cal.m = ym(T); UI.cal.d = T; render(); },
+  calShift: el => { UI.cal.d = addD(UI.cal.d, +el.dataset.n); UI.cal.m = ym(UI.cal.d); render(); },
+  calKind: el => { const k = el.dataset.k; UI.cal.off[k] = !UI.cal.off[k]; render(); },
+};
+// リフォームのご提案につながったら、リフォーム事業部の営業に「サービス課の紹介」で入れる
+function reformLead(h, what) {
+  const name = h.name.replace(/様邸$/, '') + '（お名前の確認）';
+  const c = { id: nid('c'), name, kind: 'リフォーム', office: '藤井寺リフォーム', staff: 'e25', stage: '反響', source: 'サービス課の紹介', first: T, replied: false, loan: '', prop: `${what}（${h.area}・${h.name}）`, contract: '', hand: '' };
+  c.log = makeLog(c); S.customers.push(c); h.cust = h.cust || c.id;
+}
+function addCardFromRead() {
+  const n = val('rdName'); if (!n) { toast('お名前を入れてください'); return; }
+  S.cards.push({ id: nid('m'), name: n, kana: val('rdKana'), co: val('rdCo'), title: val('rdTitle'), kind: val('rdKind'), trade: val('rdTrade'), by: ME(), date: T, share: val('rdShare'), memo: val('rdMemo'), mail: val('rdMail') });
+  S.readIdx++; closeDlg(); refresh(); toast('名刺を登録しました');
+}
+// 選ぶ部品が変わったとき
+const CHANGE = {
+  viewerSel: el => setViewer(el.value),
+  chk: el => { const a = S.applicants.find(x => x.id === el.dataset.id), k = el.dataset.k; a.checks = el.checked ? [...new Set([...a.checks, k])] : a.checks.filter(x => x !== k); refresh(); },
+  mSite: el => { UI.mSite = el.value; drawDlg(); },
+  mMonth: el => { UI.mMonth = el.value; drawDlg(); },
+};
+
+document.addEventListener('click', e => {
+  const tip = e.target.closest('.tip');
+  if (tip) { e.preventDefault(); showTip(tip); return; }
+  closeTip();
+  if (!e.target.closest('#whoList') && !e.target.closest('#whoBtn')) { $('#whoList').hidden = true; $('#whoBtn').setAttribute('aria-expanded', 'false'); }
+  const el = e.target.closest('[data-act]');
+  if (!el) {
+    if (e.target === $('#dlgBack')) closeDlg();
+    const a = e.target.closest('a[href^="#"]');
+    if (a && dlgStack.length) { dlgStack = []; drawDlg(); }
+    return;
+  }
+  if (el.tagName === 'A' || el.tagName === 'BUTTON' && el.closest('form') === null) e.preventDefault();
+  const f = ACT[el.dataset.act]; if (f) f(el, e);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if ($('#tipPop')) closeTip(); else if (dlgStack.length) closeDlg(); else if ($('#sheet').classList.contains('open')) closeMenu(); else if (!$('#whoList').hidden) { $('#whoList').hidden = true; $('#whoBtn').focus(); } }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-act]')) { e.preventDefault(); ACT[e.target.dataset.act](e.target); }
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset.ui; if (!k || e.target.type === 'checkbox' || e.target.tagName === 'SELECT') return;
+  const [p, f] = k.split('.'); UI[p][f] = e.target.value; render();
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset.ui;
+  if (k && (e.target.type === 'checkbox' || e.target.tagName === 'SELECT')) { const [p, f] = k.split('.'); UI[p][f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; render(); return; }
+  const c = e.target.dataset.actChange; if (c && CHANGE[c]) CHANGE[c](e.target);
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const inp = e.target.querySelector('input'); const q = inp ? inp.value.trim() : '';
+  UI.cal.q = q; closeMenu();
+  if (location.hash === '#cal') render(); else location.hash = '#cal';
+});
+$('#whoBtn').addEventListener('click', () => { const l = $('#whoList'); l.hidden = !l.hidden; $('#whoBtn').setAttribute('aria-expanded', String(!l.hidden)); });
+function onNav() {
+  if (ignorePop) { ignorePop = false; return; }
+  if (dlgStack.length) { dlgStack = []; drawDlg(); if (location.hash === lastHash) return; }
+  if (location.hash === lastHash) return;
+  route();
+}
+window.addEventListener('popstate', onNav);
+window.addEventListener('hashchange', onNav);
+window.addEventListener('resize', () => { if (cur.page === 'home') placeNow(); });
+setInterval(() => { if (cur.page === 'home' && !dlgStack.length) { const nm = nowMin(), el = $('#now'); if (el) { el.querySelector('span').textContent = `いま ${Math.floor(nm / 60)}:${pad(nm % 60)}`; placeNow(); } } }, 60000);
+
+// ===== はじめ =====
+load();
+const qs = new URLSearchParams(location.search);
+if (qs.get('role') && VIEWERS[qs.get('role')]) { S.viewer = qs.get('role'); save(); }
+resetUIForViewer();
+route();
+if (qs.get('menu') === 'open') openMenu();   // 写真を撮るとき用
+window.portal = { state: () => S, pend, flowCounts, inspAll, laterItems, search, calItems };   // 確かめ用
+</script>
+</body>
+</html>
