@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>甲信食糧 営業ナビ（サンプル）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 色：甲信食糧様の公式サイトの深い緑と茶を土台にする */
+:root{--g:#004F2F;--g0:#EEF5F0;--g1:#D9EBDF;--g2:#A9D2B6;--g3:#5FA47A;--g4:#1F7247;--l0:#EFE8DF;--br:#503C28;--ink:#22201C;--mut:#6A655D;--line:#E4E1DA;--or:#D97F00;--or0:#FFF1DC;--bg:#fff;--side:#FAFAF8;--red:#A23B2A}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg);letter-spacing:.03em;line-height:1.7;font-size:16px}
+h1,h2,h3{font-family:"IBM Plex Sans JP","Noto Sans JP",sans-serif;line-height:1.4;margin:0;word-break:auto-phrase;text-wrap:balance}
+a{color:var(--g)}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.sample{position:sticky;top:0;z-index:30;background:#FFF4DE;color:#6B4A12;font-size:13px;text-align:center;padding:4px 8px}
+.wrap{display:grid;grid-template-columns:208px minmax(0,1fr);min-height:calc(100vh - 30px)}
+/* 左のメニュー */
+.side{border-right:1px solid var(--line);padding:20px 14px;background:var(--side);position:sticky;top:30px;height:calc(100vh - 30px);display:flex;flex-direction:column}
+.side .name{font-family:"IBM Plex Sans JP";font-weight:700;color:var(--g);font-size:18px;line-height:1.4;padding:0 6px}
+.side .name small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.side nav{margin-top:20px}
+.side nav a{display:block;padding:8px 10px;margin-top:2px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:15px}
+.side nav a:hover{background:var(--g0)}
+.side nav a.on{background:var(--g);color:#fff;font-weight:700}
+.side nav a.sub{font-size:13px;color:var(--mut);margin-top:14px}
+.side nav a.sub.on{color:#fff}
+.viewer{margin-top:auto;font-size:12px;color:var(--mut);padding:0 6px}
+.viewer select{display:block;width:100%;margin-top:4px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:14px}
+.mtop{display:none}
+main{padding:24px 32px 56px;min-width:0;max-width:1280px}
+/* 見出しまわり */
+.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.ph h1{font-size:26px;color:var(--br)}
+.ph .sub{color:var(--mut);font-size:14px;width:100%;word-break:auto-phrase}
+.help{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--mut);font-size:14px;cursor:pointer;line-height:1}
+.helpbox{background:var(--g0);border-radius:8px;padding:10px 14px;font-size:14px;margin:8px 0 4px;max-width:760px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start;margin-top:18px}
+.cols.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+section.blk{padding-top:14px;border-top:1px solid var(--line);margin-top:22px}
+section.blk:first-child,.cols>section.blk{margin-top:0}
+section.blk>h2{font-size:18px;color:var(--ink);margin-bottom:8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+section.blk>h2 small{font-size:13px;color:var(--mut);font-weight:500;font-family:"Noto Sans JP"}
+.note{font-size:13px;color:var(--mut)}
+p,li,dd,.points p,.news li{word-break:auto-phrase;text-wrap:pretty}
+.sch4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px}
+.sch4 h3{font-size:15px;color:var(--br);margin:6px 0 0}
+.about p,.about .chk{max-width:760px}
+/* 今週の注目点 */
+.points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:16px;border:1px solid var(--g2);border-radius:10px;background:var(--g0)}
+.points>div{padding:14px 18px;border-left:1px solid var(--g2)}
+.points>div:first-child{border-left:0}
+.points h3{font-size:16px;color:var(--g);margin-bottom:4px}
+.points p{margin:0;font-size:14px}
+.points a{font-size:13px}
+/* 訪問予定の時刻の線 */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.tl li:last-child{border-bottom:0}
+.tl .t{font-weight:700;color:var(--g);font-variant-numeric:tabular-nums}
+.tl .who{font-size:12px;color:var(--mut)}
+.tl small{display:block;color:var(--mut);font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:0 8px;border-radius:4px;background:var(--g0);color:var(--g);margin-right:4px;white-space:nowrap;line-height:1.8}
+.tag.or{background:var(--or0);color:#8A5200}
+.tag.red{background:#F7E6E2;color:var(--red)}
+.mv{list-style:none;margin:0;padding:0}
+.mv li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.mv li:last-child{border-bottom:0}
+.mv b{font-weight:700}
+.up{color:var(--g4);font-weight:700}.down{color:var(--red);font-weight:700}
+.news{list-style:none;margin:0;padding:0}
+.news li{padding:9px 0;border-bottom:1px dashed var(--line)}
+.news li:last-child{border-bottom:0}
+.news .meta{font-size:12px;color:var(--mut)}
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-weight:500;color:var(--mut);font-size:12px;text-align:left;padding:6px 8px;border-bottom:1px solid var(--ink);white-space:nowrap}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td.r,.tbl th.r{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.link{cursor:pointer}
+.tbl tr.link:hover td{background:var(--g0)}
+.tblwrap{overflow-x:auto}
+/* 絞り込み */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 10px}
+.filters input,.filters select{padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:14px}
+.filters input{min-width:200px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.chips button{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:#fff;cursor:pointer}
+.chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.btn{background:var(--g);color:#fff;border:0;border-radius:6px;padding:8px 16px;font-weight:700;cursor:pointer;font-size:14px}
+.btn2{background:#fff;color:var(--g);border:1px solid var(--g);border-radius:6px;padding:6px 14px;cursor:pointer;font-size:14px}
+.btn:hover{background:#003A22}
+/* グラフ */
+.chart{width:100%;height:auto;display:block}
+.chart text{font-family:"Noto Sans JP";fill:var(--mut);font-size:11px}
+.chart text.v{fill:var(--ink);font-size:11px;font-weight:700}
+.hb{display:grid;gap:6px}
+.hbr{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:13px}
+.hbr .hl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ht{height:14px;background:var(--g0);border-radius:3px;overflow:hidden}
+.ht i{display:block;height:100%;background:var(--g3);border-radius:3px}
+.hv{text-align:right;font-variant-numeric:tabular-nums}
+.hv small{display:block;font-size:11px;color:var(--mut);line-height:1.2}
+.legend{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--mut);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.legend .dot{border-radius:50%;background:var(--or)}
+.legend .lineg{height:3px;width:16px;background:var(--or);border-radius:0;vertical-align:3px}
+/* 市町村のマス目 */
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:720px}
+.c{aspect-ratio:1.35/1;border-radius:6px;padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between;font-size:14px;position:relative;color:var(--ink);border:0;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
+.c span{font-size:13px;font-weight:700;line-height:1.3}
+.c.e{background:transparent;cursor:default}
+.c.sel{outline:3px solid var(--br);outline-offset:1px}
+.l0{background:var(--l0)}.l1{background:var(--g1)}.l2{background:var(--g2)}.l3{background:var(--g3);color:#fff}.l4{background:var(--g4);color:#fff}
+.c.new:after{content:"";position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--or);box-shadow:0 0 0 2px #fff}
+.areainfo{margin-top:12px;font-size:14px;max-width:720px;min-height:3em}
+/* 伸びている市場 */
+.f{border-top:1px solid var(--line);padding:14px 0}
+.f:first-of-type{border-top:0;padding-top:4px}
+.f h3{font-size:16px;color:var(--g)}
+.f p{margin:4px 0 0;font-size:14px}
+.f dl{margin:8px 0 0;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;font-size:13px}
+.f dt{color:var(--mut)}
+.f dd{margin:0}
+.heat td.h{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+/* 取引先の画面 */
+.back{font-size:14px;text-decoration:none}
+.kv{display:grid;grid-template-columns:6em minmax(0,1fr);gap:4px 12px;font-size:14px;margin:0}
+.kv dt{color:var(--mut)}.kv dd{margin:0}
+.rec{list-style:none;margin:0;padding:0}
+.rec li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.rec li .d{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+.rec li.mine{background:var(--or0)}
+.addf{display:grid;grid-template-columns:150px 120px minmax(0,1fr) auto;gap:8px;margin:10px 0 4px}
+.addf input,.addf select{padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:14px;min-width:0}
+.sugg{list-style:none;margin:0;padding:0}
+.sugg li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.sugg li:last-child{border-bottom:0}
+.sugg small{display:block;color:var(--mut);font-size:12px}
+/* 提案の進み */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pipe .col{background:var(--side);border-radius:8px;padding:10px}
+.pipe .col h3{font-size:14px;color:var(--br);display:flex;justify-content:space-between}
+.pipe .card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 9px;margin-top:7px;font-size:13px;line-height:1.5}
+.pipe .card small{display:block;color:var(--mut);font-size:12px}
+/* チャット */
+.chatwrap{max-width:860px}
+.log{display:flex;flex-direction:column;gap:14px;margin:16px 0}
+.q{align-self:flex-end;background:var(--g);color:#fff;border-radius:12px 12px 2px 12px;padding:8px 14px;max-width:85%}
+.a{align-self:stretch;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.a .lab{font-size:12px;color:var(--mut);margin-bottom:4px}
+.a p{margin:0 0 8px}
+.a .tbl{margin-top:6px}
+.ask{display:flex;gap:8px;position:sticky;bottom:0;background:#fff;padding:10px 0 12px;border-top:1px solid var(--line)}
+.ask input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--g);border-radius:8px;font-size:15px}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ex button{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer;text-align:left}
+.ex button:hover{border-color:var(--g);color:var(--g)}
+/* レポート */
+.rp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:18px}
+.rp section{border-top:3px solid var(--g);padding-top:12px}
+.rp h2{font-size:18px}
+.rp .when{font-size:13px;color:var(--mut);margin:4px 0 8px}
+.rp ul.in{margin:0 0 10px;padding-left:1.2em;font-size:14px}
+.rp ul.past{list-style:none;margin:0;padding:0}
+.rp ul.past li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+/* このサンプルについて */
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-items:stretch;margin:12px 0;max-width:980px}
+.flow>div{border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14px;background:#fff;position:relative}
+.flow>div h3{font-size:15px;color:var(--g);margin-bottom:4px}
+.flow>div.mid{background:var(--g0);border-color:var(--g2);margin:0 26px}
+.flow>div.mid:before,.flow>div.mid:after{content:"⇄";position:absolute;top:50%;transform:translateY(-50%);color:var(--g);font-size:18px}
+.flow>div.mid:before{left:-22px}.flow>div.mid:after{right:-22px}
+.out{max-width:980px;text-align:center;border:1px solid var(--g);border-radius:8px;padding:10px;font-size:14px;color:var(--g);font-weight:700;background:#fff}
+.down-ar{max-width:980px;text-align:center;color:var(--g);line-height:1.2}
+.chk{margin:0;padding-left:1.2em;font-size:15px}
+.chk li{margin:4px 0}
+/* 下のメニュー（スマホ）とその他のメニュー */
+.bnav{display:none}
+.sheet{position:fixed;inset:0;background:rgba(34,32,28,.35);z-index:50;display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.sheet .in{background:#fff;width:100%;border-radius:14px 14px 0 0;padding:14px 16px 84px}
+.sheet a{display:block;padding:12px 6px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(34,32,28,.4);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.modal[hidden]{display:none}
+.mbox{background:#fff;border-radius:10px;max-width:760px;width:100%;padding:20px 24px 24px;position:relative}
+.mbox .x{position:absolute;right:14px;top:12px}
+.mbox h2{font-size:20px;color:var(--br);margin-right:80px}
+.mbox h3{font-size:15px;margin:16px 0 4px;color:var(--g)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 18px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:70}
+.toast.on{opacity:1}
+.onlysp{display:none}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}.rp{grid-template-columns:1fr}.points{grid-template-columns:1fr}.points>div{border-left:0;border-top:1px solid var(--g2)}.points>div:first-child{border-top:0}}
+@media(max-width:760px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ .side{display:none}
+ .mtop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fff}
+ .mtop .name{font-family:"IBM Plex Sans JP";font-weight:700;color:var(--g);font-size:16px;line-height:1.3}
+ .mtop .name small{display:block;font-size:11px;color:var(--mut);font-weight:500}
+ .mtop select{padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13px;max-width:52%}
+ main{padding:16px 14px 96px}
+ .ph h1{font-size:22px}
+ .cols.even{grid-template-columns:minmax(0,1fr)}
+ .sch4{grid-template-columns:minmax(0,1fr)}
+ .grid{gap:3px}.c{padding:3px 4px;font-size:10px;line-height:1.3;aspect-ratio:1/1.05}.c span{font-size:10px;word-break:break-all}.c.new:after{top:3px;right:3px;width:7px;height:7px}
+ .filters input{min-width:0;width:100%}
+ .filters select{flex:1 1 40%}
+ .hidesp{display:none}
+ .onlysp{display:block;word-break:auto-phrase}
+ .addf{grid-template-columns:1fr 1fr}
+ .addf input[name=text]{grid-column:1/-1}
+ .addf .btn{grid-column:1/-1}
+ .pipe{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .flow{grid-template-columns:1fr;gap:26px}
+ .flow>div.mid{margin:0}
+ .flow>div.mid:before{left:50%;top:-24px;transform:translateX(-50%) rotate(90deg)}
+ .flow>div.mid:after{left:50%;right:auto;top:auto;bottom:-24px;transform:translateX(-50%) rotate(90deg)}
+ .rec li{grid-template-columns:1fr;gap:0}
+ .ask{bottom:64px}
+ .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);height:64px;z-index:55}
+ .bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--mut);text-decoration:none;gap:3px}
+ .bnav a i{width:22px;height:4px;border-radius:2px;background:transparent}
+ .bnav a.on{color:var(--g);font-weight:700}.bnav a.on i{background:var(--g)}
+ .bnav a b{font-size:18px;line-height:1;font-weight:500}
+ .modal{padding:16px 8px}
+ .mbox{padding:16px}
+}
+</style></head><body>
+<div class="sample" role="note">サンプル：取引先・人・商品・数字・記事はすべて架空です</div>
+<div class="mtop"><div class="name">甲信食糧 営業ナビ<small>サンプル</small></div><select id="viewer2" aria-label="表示する人"></select></div>
+<div class="wrap">
+<aside class="side">
+ <div class="name">甲信食糧<br>営業ナビ<small>サンプル</small></div>
+ <nav id="snav"></nav>
+ <label class="viewer">表示する人<select id="viewer"></select></label>
+</aside>
+<main id="main"></main>
+</div>
+<nav class="bnav" id="bnav" aria-label="メニュー"></nav>
+<div class="sheet" id="sheet" hidden><div class="in" id="sheetin"></div></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div class="mbox"><button class="btn2 x" id="mclose">閉じる</button><div id="mbody"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+window.onerror=function(m){document.documentElement.dataset.err=String(m);};
+
+/* ============================================================
+   架空データを作る部分（DATA-START）
+   ・同じ日に開けば、いつも同じデータになる
+   ・数字はすべてこの記録から画面が計算する
+   ============================================================ */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const WD='日月火水木金土';
+function dayNum(d){return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2000,0,1))/864e5);}
+function dnDate(n){const d=new Date(2000,0,1);d.setDate(d.getDate()+n);return d;}
+
+const REPS=[{id:0,name:'鈴木',team:'営業1課'},{id:1,name:'佐藤',team:'営業1課'},{id:2,name:'小林',team:'営業2課'},{id:3,name:'望月',team:'営業2課'}];
+const TYPES=['外食','学校給食','施設給食','弁当・仕出し','中食','宿泊・その他'];
+// 市町村（地名は本物、配置はマス目の目安）。t は受注の伸びの傾き
+const AREAS={
+ '北杜市':{r:0,c:0,t:.06},'韮崎市':{r:0,c:1,t:.01},'甲斐市':{r:0,c:2,t:.15},'甲府市':{r:0,c:3,t:.08},'山梨市':{r:0,c:4,t:-.03},'甲州市':{r:0,c:5,t:.05},
+ '南アルプス市':{r:1,c:1,t:.07},'昭和町':{r:1,c:2,t:.22},'中央市':{r:1,c:3,t:.12},'笛吹市':{r:1,c:4,t:-.06},'大月市':{r:1,c:5,t:0},
+ '富士川町':{r:2,c:1,t:-.02},'市川三郷町':{r:2,c:2,t:.04},'都留市':{r:2,c:4,t:.06},'上野原市':{r:2,c:5,t:.02},
+ '身延町':{r:3,c:1,t:-.04},'富士河口湖町':{r:3,c:3,t:.16},'富士吉田市':{r:3,c:4,t:.09}
+};
+const CATS=['冷凍食品（調理品）','冷凍水産品','冷凍畜肉','冷凍野菜','瓶缶詰','乾物','調味料','レトルト','乳製品','油脂','米','介護食・医療食','フルーツ','専門材料（和洋中）','洗剤・消耗品'];
+const CATS_S=['冷凍調理品','冷凍水産','冷凍畜肉','冷凍野菜','瓶缶詰','乾物','調味料','レトルト','乳製品','油脂','米','介護食','フルーツ','専門材料','洗剤など'];
+// 取引先 60社（すべて架空）：[名前, 区分, 市町村, 担当]
+const ACCTS_DEF=[
+ ['洋食 ひだまり亭',0,'甲府市',0],['中華 龍門',0,'笛吹市',0],['そば処 やまびこ',0,'北杜市',2],['居酒屋 たけのこ',0,'甲府市',1],['カフェ こもれび',0,'昭和町',1],
+ ['焼肉 炭や',0,'甲斐市',2],['ラーメン 一笑',0,'昭和町',1],['和食 さわらび',0,'甲州市',2],['イタリア料理 ポルト',0,'甲斐市',0],['定食 あおば',0,'南アルプス市',1],
+ ['ほうとう 六兵衛',0,'富士吉田市',3],['とんかつ かつ蔵',0,'中央市',0],['喫茶 ふじみ',0,'富士河口湖町',3],['中華そば 大黒',0,'韮崎市',2],['寿司 しのぶ',0,'都留市',3],
+ ['ビストロ 葡萄の木',0,'山梨市',2],['食堂 ひまわり',0,'大月市',3],
+ ['わかば小学校 給食室',1,'甲斐市',2],['ひかり台中学校 給食室',1,'甲府市',0],['こだま小学校 給食室',1,'南アルプス市',1],['みずほ中学校 給食室',1,'中央市',0],
+ ['はなみ小学校 給食室',1,'北杜市',2],['あさひ共同調理場',1,'韮崎市',2],['みなみ共同調理場',1,'富士川町',1],
+ ['さくら保育園 給食室',2,'中央市',0],['デイサービス のぞみ',2,'笛吹市',0],['特別養護老人ホーム やすらぎの里',2,'甲州市',2],['グループホーム ひなた',2,'甲斐市',0],
+ ['ケアハウス 青空',2,'甲府市',1],['しらかば病院 給食部',2,'山梨市',2],['社員食堂 かえで（工場内）',2,'中央市',1],['介護老人保健施設 ふるさと',2,'南アルプス市',1],
+ ['こすもす保育園 給食室',2,'甲府市',0],['デイサービス ほほえみ',2,'富士吉田市',3],['有料老人ホーム つばさ',2,'都留市',3],['障がい者支援施設 たんぽぽ',2,'市川三郷町',1],
+ ['弁当 まるやま',3,'甲斐市',0],['仕出し 松葉',3,'南アルプス市',1],['仕出し 千歳',3,'甲府市',1],['弁当 ふくや',3,'昭和町',1],['仕出し うめ乃',3,'富士吉田市',3],
+ ['弁当 たまご舎',3,'中央市',0],['仕出し 菊の家',3,'身延町',1],['弁当 いろは',3,'甲府市',0],['仕出し 竹乃',3,'上野原市',3],
+ ['惣菜工房 みのり',4,'中央市',0],['惣菜 はるか',4,'昭和町',1],['スーパー やまなみ 惣菜部',4,'甲府市',1],['おかず屋 ことり',4,'笛吹市',0],
+ ['惣菜 こめや',4,'韮崎市',2],['デリカ ソレイユ',4,'甲斐市',2],['スーパー ふじの屋 惣菜部',4,'富士吉田市',3],['惣菜 まめ福',4,'大月市',3],
+ ['旅館 湖月',5,'富士河口湖町',3],['ペンション 白樺の森',5,'北杜市',2],['宿 みずうみ荘',5,'富士河口湖町',3],['温泉旅館 ささ舟',5,'山梨市',2],
+ ['民宿 やまゆり',5,'身延町',1],['ゲストハウス こみち',5,'富士吉田市',3],['ビジネスホテル ほしぞら',5,'甲府市',1]
+];
+// 区分ごとの、商品分類の買い方の割合
+const MIX=[
+ [14,8,12,7,4,4,12,4,6,8,6,0,3,10,2],
+ [10,6,10,14,4,6,10,3,12,5,8,0,6,2,4],
+ [10,6,8,12,3,5,8,5,8,3,8,14,5,1,4],
+ [16,10,12,8,3,4,10,4,2,8,14,0,2,5,2],
+ [16,8,12,10,3,4,12,5,3,10,8,0,2,5,2],
+ [10,10,8,6,4,5,8,3,8,4,7,0,8,8,9]
+];
+const BASE=[40,60,55,45,50,30];       // 1か月の受注件数のおおよそ
+const TYPE_T=[0,-.02,.05,0,.08,0];    // 区分ごとの伸びの上乗せ
+// 月ごとの季節の動き（1月〜12月）
+const SEASON=[
+ [.9,.85,1,1,1,1,1,1.05,1,1,1,1.2],
+ [.85,1,.6,.85,1,1.05,.6,.12,1,1.05,1.05,.7],
+ [1,1,1,1,1,1,1,1,1,1,1,1],
+ [1,1,1.1,1.1,1,1,1,.9,1,1,1,1.3],
+ [1,.95,1,1,1,1,1,1,1,1,1,1.15],
+ [1.15,.8,1,1,1.2,.85,1.15,1.45,1,1.05,1,1]
+];
+const ROLES=[['店長','料理長','オーナー'],['栄養士','調理主任'],['栄養士','施設長','調理主任'],['社長','工場長','仕入担当'],['惣菜部長','仕入担当'],['料理長','支配人','仕入担当']];
+const SURN=['井上','中村','渡辺','清水','雨宮','保坂','内藤','長田','野口','深沢','古屋','横内','窪田','河野','石川','堀内','望月','小沢','広瀬','早川'];
+const PURP=[
+ ['定期訪問','新メニューの打ち合わせ','試食','見積の説明','季節メニューの提案'],
+ ['献立の打ち合わせ','定期訪問','物資選定の資料の提出','アレルギー対応品の相談'],
+ ['献立の打ち合わせ','やわらか食の提案','定期訪問','試食'],
+ ['定期訪問','見積の説明','新商品の提案','繁忙期の注文の確認'],
+ ['売場の打ち合わせ','新商品の提案','定期訪問','試食'],
+ ['朝食メニューの打ち合わせ','定期訪問','見積の説明','季節の食材の提案']
+];
+const NOTES={
+ '定期訪問':['納品の状況を確認。追加の注文はなし。','来月の注文量を確認。大きな変化はなし。','先方から、配送の時間を30分早めたいと相談あり。'],
+ '新メニューの打ち合わせ':['冬のメニューを検討中。煮込み料理の材料を探している。','ランチの品数を増やしたいとのこと。冷凍の調理品を案内。'],
+ '試食':['試食の反応は良好。量と価格を見て判断するとのこと。','味は好評。調理の手間を減らせるかを気にしている。'],
+ '見積の説明':['見積を説明。月末までに回答をもらう予定。','数量をまとめた場合の見積を出し直すことになった。'],
+ '季節メニューの提案':['春のメニュー用に山菜と筍の水煮を案内。','年末のコース料理の材料を案内。'],
+ '献立の打ち合わせ':['来月の献立を確認。行事食の材料を相談された。','献立の変更があり、乾物の数量を見直し。'],
+ '物資選定の資料の提出':['物資選定の資料を提出。結果は来月の会議で決まる。'],
+ 'アレルギー対応品の相談':['卵を使わない調理品の一覧を求められた。次回持参。'],
+ 'やわらか食の提案':['やわらか食を案内。入居者の半数に合いそうとのこと。','ムース食の試食を次回行うことになった。'],
+ '新商品の提案':['新商品を案内。サンプルを置いてきた。','新商品に関心あり。次回、試食を行う。'],
+ '繁忙期の注文の確認':['年末の注文の見込みを確認。昨年より多い見込み。','行楽の時期の注文の見込みを確認。'],
+ '売場の打ち合わせ':['惣菜売場の品ぞろえを相談。揚げ物を増やしたいとのこと。','夕方の品切れが多いとのこと。冷凍の調理品で補えるか検討。'],
+ '朝食メニューの打ち合わせ':['朝食に地元の食材を増やしたいとのこと。','朝食の品数を見直し中。冷凍の調理品を案内。'],
+ '季節の食材の提案':['秋の行楽向けの食材を案内。','年末年始の宿泊客向けの食材を案内。']
+};
+// 新商品（すべて架空）
+const NEWP=[
+ {n:'冷凍 カットほうれん草（業務用1kg）',c:3,t:[0,1,2,3,4]},
+ {n:'やわらか煮込みハンバーグ（介護食）',c:11,t:[2]},
+ {n:'ムース食 にんじん・かぼちゃ',c:11,t:[2]},
+ {n:'冷凍 揚げなす（乱切り）',c:3,t:[0,3,4]},
+ {n:'国産鶏もも唐揚げ（下味付き）',c:0,t:[0,3,4]},
+ {n:'冷凍 ぶりの照り焼き（骨なし）',c:1,t:[1,2,3,5]},
+ {n:'自社ブランドのぶどうソース（架空の例）',c:6,t:[0,5]},
+ {n:'減塩みそ汁の具（乾燥）',c:5,t:[1,2]},
+ {n:'冷凍 ほうとう麺',c:0,t:[0,3,5]}
+];
+const STAGES=['提案','試食・サンプル','見積','採用','見送り'];
+// Webの記事（すべて架空の見出し）。d は何日前か
+const NEWS=[
+ {id:1,d:1,area:'昭和町',type:0,title:'昭和町の幹線道路沿いに、飲食店3店が来春までに出店予定'},
+ {id:2,d:2,area:'甲斐市',type:0,title:'甲斐市で子ども連れ向けのレストランが相次いで開店'},
+ {id:3,d:3,area:null,type:2,title:'県内の高齢者施設で、やわらか食の導入が広がる'},
+ {id:4,d:4,area:'富士河口湖町',type:5,title:'富士河口湖町の旅館2軒が改装、朝食をバイキング形式に'},
+ {id:5,d:5,area:'甲府市',type:3,title:'甲府市中心部で、昼の弁当の配達の注文が増える'},
+ {id:6,d:6,area:'中央市',type:4,title:'中央市のスーパーが惣菜売り場を広げて改装'},
+ {id:7,d:9,area:null,type:1,title:'学校給食で、地元の食材を使う日を増やす取り組み'},
+ {id:8,d:11,area:'富士吉田市',type:5,title:'富士吉田市で、外国人旅行者向けの宿が増える'},
+ {id:9,d:13,area:null,type:2,title:'施設の給食で、下ごしらえ済みの冷凍野菜を使う例が増える'},
+ {id:10,d:16,area:'甲斐市',type:0,title:'甲斐市の商業施設にフードコートが開業'},
+ {id:11,d:20,area:'北杜市',type:5,title:'北杜市のペンションで、地元の野菜を使う朝食が人気'},
+ {id:12,d:24,area:'昭和町',type:4,title:'昭和町に惣菜と弁当の専門店が開店'}
+];
+// まだ取引のない候補（記事から）
+const PROS=[
+ {name:'出店予定の飲食店 3店',area:'昭和町',type:0,news:1},
+ {name:'子ども連れ向けレストラン 2店',area:'甲斐市',type:0,news:2},
+ {name:'フードコートの店舗',area:'甲斐市',type:0,news:10},
+ {name:'改装する旅館 2軒',area:'富士河口湖町',type:5,news:4},
+ {name:'外国人旅行者向けの宿',area:'富士吉田市',type:5,news:8},
+ {name:'惣菜と弁当の専門店',area:'昭和町',type:4,news:12}
+];
+const INTV=[14,21,18,14,16,24];   // 訪問の間隔（日）のおおよそ
+const SLOTS=['9:00','10:30','13:30','15:00','16:30'];
+
+function genData(today){
+ const rnd=mulberry32(20261207);
+ const pick=a=>a[Math.floor(rnd()*a.length)];
+ const T0=dayNum(today);
+ // 前月までの24か月（0〜23。23が前月）
+ const months=[];
+ for(let i=23;i>=0;i--){const d=new Date(today.getFullYear(),today.getMonth()-1-i,1);months.push({y:d.getFullYear(),m:d.getMonth()+1});}
+ const accts=ACCTS_DEF.map((a,i)=>({id:i,name:a[0],type:a[1],area:a[2],rep:a[3]}));
+ // 取引先ごとの規模・伸び・まだ買っていない分類・先方の担当者
+ for(const a of accts){
+  a.size=.6+rnd()*1;
+  a.trend=AREAS[a.area].t+TYPE_T[a.type]+(rnd()-.5)*.12;
+  a.lack=[];
+  for(const c of [1,3,8,11,12,13]){if(MIX[a.type][c]>0&&rnd()<.28)a.lack.push(c);}
+  a.since=2008+Math.floor(rnd()*17);
+  const rs=ROLES[a.type];const n=1+Math.floor(rnd()*2);a.contacts=[];
+  for(let k=0;k<n;k++)a.contacts.push({role:rs[k%rs.length],name:pick(SURN)});
+ }
+ // 受注件数：orders[取引先][月][商品分類]
+ const orders=accts.map(a=>months.map((mo,mi)=>{
+  const mix=MIX[a.type],tot=mix.reduce((s,v)=>s+v,0);
+  const lvl=Math.pow(1+a.trend,(mi-23)/12)*SEASON[a.type][mo.m-1]*BASE[a.type]*a.size;
+  return mix.map((w,c)=>{
+   if(w===0||a.lack.includes(c)){rnd();return 0;}
+   let f=1;
+   if(a.type===2&&c===3&&mi>=21)f=1+.05*(mi-20);          // 施設給食の冷凍野菜（直近3か月で伸びる）
+   if(a.type===2&&c===11)f=Math.pow(1.15,(mi-23)/12);     // 施設給食の介護食
+   if(a.name==='中華 龍門'&&mi===23)f*=.6;
+   if(a.name==='惣菜工房 みのり'&&mi===23)f*=1.45;
+   const x=lvl*w/tot*f*(.85+rnd()*.3);
+   return Math.floor(x+rnd());
+  });
+ }));
+ // 訪問の記録（過去1年）
+ const visits=[];
+ for(const a of accts){
+  const iv=INTV[a.type]*(.8+rnd()*.5);
+  let d=T0-365+Math.floor(rnd()*iv);
+  const stop=a.name==='仕出し 松葉'?T0-52:T0-1;
+  while(d<=stop){
+   let dd=d;const wd=dnDate(dd).getDay();
+   if(wd===0)dd+=1;if(wd===6)dd+=2;
+   if(dd>stop)break;
+   const p=pick(PURP[a.type]);
+   visits.push({acc:a.id,rep:a.rep,dn:dd,time:pick(SLOTS),purpose:p,note:pick(NOTES[p])});
+   d=dd+Math.round(iv*(.7+rnd()*.6));
+  }
+ }
+ visits.sort((x,y)=>x.dn-y.dn);
+ // 新商品の提案
+ const props=[];
+ const used=new Set();
+ let guard=0;
+ while(props.length<26&&guard<500){
+  guard++;
+  const p=NEWP[Math.floor(rnd()*NEWP.length)];
+  const cand=accts.filter(a=>p.t.includes(a.type));
+  const a=cand[Math.floor(rnd()*cand.length)];
+  const key=a.id+'-'+p.n;if(used.has(key)){rnd();continue;}
+  used.add(key);
+  const r=rnd();const st=r<.3?0:r<.55?1:r<.75?2:r<.9?3:4;
+  const start=T0-(6+Math.floor(rnd()*85));
+  const hist=[{st:0,dn:start}];
+  let dd=start;
+  const last=st===4?1+Math.floor(rnd()*2):st;
+  for(let s=1;s<=last;s++){dd+=5+Math.floor(rnd()*12);if(dd>=T0)dd=T0-1;hist.push({st:s,dn:dd});}
+  if(st===4){dd+=4+Math.floor(rnd()*8);if(dd>=T0)dd=T0-1;hist.push({st:4,dn:dd});}
+  props.push({acc:a.id,rep:a.rep,prod:p.n,cat:p.c,stage:st,hist});
+ }
+ // 本日（土日なら次の月曜）の訪問予定
+ let sd=T0;const w0=dnDate(T0).getDay();if(w0===6)sd=T0+2;if(w0===0)sd=T0+1;
+ const r2=mulberry32(T0);
+ const lastV={};for(const v of visits)lastV[v.acc]=v.dn;
+ const sched=[];
+ for(const rp of REPS){
+  const mine=accts.filter(a=>a.rep===rp.id&&a.name!=='仕出し 松葉');
+  mine.sort((x,y)=>((T0-(lastV[y.id]??T0-99))/INTV[y.type])-((T0-(lastV[x.id]??T0-99))/INTV[x.type]));
+  mine.slice(0,4).forEach((a,k)=>{
+   const pr=props.find(p=>p.acc===a.id&&p.stage<3);
+   const purpose=pr?(pr.stage===0?'提案の続き（'+pr.prod+'）':pr.stage===1?'試食（'+pr.prod+'）':'見積の説明（'+pr.prod+'）'):PURP[a.type][Math.floor(r2()*PURP[a.type].length)];
+   sched.push({acc:a.id,rep:rp.id,dn:sd,time:SLOTS[k],purpose});
+  });
+ }
+ return {T0,months,accts,orders,visits,props,sched,schedDay:sd};
+}
+/* 架空データを作る部分（DATA-END） */
+
+/* ============================================================
+   画面の部分
+   ============================================================ */
+const qs=new URLSearchParams(location.search);
+const TODAY=(()=>{const d=qs.get('d');if(d){const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd);}const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());})();
+const D=genData(TODAY);
+const LM=23;
+const KEY='koshin_eigyo_navi_sample_v1';
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');return {viewer:s.viewer??-1,notes:s.notes||[],chat:s.chat||[]};}catch(e){return {viewer:-1,notes:[],chat:[]};}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=g=>g==null||!isFinite(g)?'—':(Math.round(g*100)>=0?'+':'−')+Math.abs(Math.round(g*100))+'%';
+const cls=g=>g==null?'':g>=0?'up':'down';
+const fmtD=n=>{const d=dnDate(n);return `${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;};
+const fmtS=n=>{const d=dnDate(n);return `${d.getMonth()+1}/${d.getDate()}`;};
+const mLabel=i=>D.months[i].m+'月';
+const mLabelY=i=>`${D.months[i].y}年${D.months[i].m}月`;
+const repName=id=>REPS[id].name;
+const repFull=id=>`${REPS[id].name}（${REPS[id].team}）`;
+const A=id=>D.accts[id];
+function monthIdxOfDn(dn){const d=dnDate(dn);const lm=D.months[LM];return (d.getFullYear()*12+d.getMonth())-(lm.y*12+lm.m-1)+LM;}
+
+/* ---- 集計 ---- */
+const TOT=D.orders.map(o=>o.map(r=>r.reduce((s,v)=>s+v,0)));
+function sumO(accs,m1,m2,cats){let s=0;for(const a of accs)for(let m=m1;m<=m2;m++){if(cats){for(const c of cats)s+=D.orders[a.id][m][c];}else s+=TOT[a.id][m];}return s;}
+function growth(accs,m1,m2,cats){const now=sumO(accs,m1,m2,cats),prev=sumO(accs,m1-12,m2-12,cats);return {now,prev,g:prev>0?now/prev-1:null};}
+const lastVisit={};for(const v of D.visits)lastVisit[v.acc]=v.dn;
+for(const n of S.notes){if(n.kind==='訪問'&&(lastVisit[n.acc]??-1e9)<n.dn)lastVisit[n.acc]=n.dn;}
+const since=id=>lastVisit[id]==null?null:D.T0-lastVisit[id];
+const viewAccs=()=>S.viewer<0?D.accts:D.accts.filter(a=>a.rep===S.viewer);
+const viewerLabel=()=>S.viewer<0?'全体（責任者）':repFull(S.viewer);
+function recentBuy(id,cat,m1=LM-5,m2=LM){let s=0;for(let m=m1;m<=m2;m++)s+=D.orders[id][m][cat];return s;}
+
+/* ---- グラフ ---- */
+function vbars(items,{h=190,aria='棒グラフ',ghostLabel=''}={}){
+ const n=items.length,w=Math.max(360,n*46),max=Math.max(1,...items.map(i=>Math.max(i.value,i.ghost||0)));
+ const ph=h-46,bw=(w-20)/n;
+ let s=`<svg viewBox="0 0 ${w} ${h}" class="chart" role="img" aria-label="${esc(aria)}">`;
+ s+=`<line x1="10" x2="${w-10}" y1="${h-22}" y2="${h-22}" stroke="#CFCBC3"/>`;
+ items.forEach((it,i)=>{
+  const x=10+i*bw,bh=it.value/max*ph,y=h-22-bh;
+  s+=`<rect x="${(x+bw*.2).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*.6).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${it.hi?'var(--g)':'var(--g3)'}"/>`;
+  if(it.ghost!=null){const gy=h-22-it.ghost/max*ph;s+=`<line x1="${(x+bw*.12).toFixed(1)}" x2="${(x+bw*.88).toFixed(1)}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="var(--or)" stroke-width="2.5"/>`;}
+  s+=`<text x="${(x+bw/2).toFixed(1)}" y="${(Math.min(y,it.ghost!=null?h-22-it.ghost/max*ph:y)-6).toFixed(1)}" text-anchor="middle" class="v">${it.value}</text>`;
+  s+=`<text x="${(x+bw/2).toFixed(1)}" y="${h-6}" text-anchor="middle">${esc(it.label)}</text>`;
+ });
+ return s+'</svg>';
+}
+function hbars(items,unit='件'){
+ const max=Math.max(1,...items.map(i=>i.value));
+ return `<div class="hb">${items.map(i=>`<div class="hbr"><span class="hl" title="${esc(i.label)}">${esc(i.label)}</span><span class="ht"><i style="width:${(i.value/max*100).toFixed(1)}%"></i></span><span class="hv">${i.value}${unit}${i.sub?`<small>${esc(i.sub)}</small>`:''}</span></div>`).join('')}</div>`;
+}
+
+/* ---- 画面の部品 ---- */
+const HELP={
+ home:'毎朝6:00に、営業の記録（受注・訪問）とWebの記事から自動で作られる画面です。担当者は朝これを見て、その日の動きを決めます。',
+ accounts:'現在お使いの営業の記録（CRM）の取引先に、受注の推移・おすすめの商品・次回の訪問で話すことを重ねて表示します。',
+ activity:'訪問の記録から、担当者ごと・月ごとの訪問回数と行き先を集計します。新商品の提案がどこまで進んでいるかも一覧にします。',
+ market:'受注の記録とWebの記事を、市町村と取引先区分で重ねています。伸びている所と、まだ取引のない候補を示します。',
+ chat:'営業の記録に、文章で質問できます。答えはグラフや表で返ります。サンプルでは、下の例と同じ種類の質問にだけ答えます。',
+ reports:'決まった時刻に自動で作られ、メールとこの画面に届くレポートです。過去の分も開けます。'
+};
+function head(title,key,sub){
+ return `<div class="ph"><h1>${title}</h1>${key?`<button class="help" data-help="${key}" aria-label="この画面の説明" aria-expanded="false">？</button>`:''}${sub?`<div class="sub">${sub}</div>`:''}</div><div class="helpbox" id="hb-${key}" hidden>${key?HELP[key]:''}</div>`;
+}
+const NAV=[['home','ホーム'],['accounts','取引先'],['activity','営業活動'],['market','市場分析'],['chat','チャット'],['reports','レポート'],['about','このサンプルについて']];
+function drawNav(cur){
+ $('#snav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${k==='about'?'sub ':''}${cur===k?'on':''}">${l}</a>`).join('');
+ const B=[['home','ホーム','⌂'],['accounts','取引先','≡'],['chat','チャット','…'],['market','市場分析','▦'],['more','その他','＋']];
+ $('#bnav').innerHTML=B.map(([k,l,ic])=>`<a href="${k==='more'?'javascript:void 0':'#'+k}" data-k="${k}" class="${cur===k||(k==='more'&&['activity','reports','about'].includes(cur))?'on':''}"><i></i><b aria-hidden="true">${ic}</b>${l}</a>`).join('');
+ $('#bnav [data-k=more]').onclick=()=>{$('#sheetin').innerHTML=[['activity','営業活動'],['reports','レポート'],['about','このサンプルについて']].map(([k,l])=>`<a href="#${k}">${l}</a>`).join('');$('#sheet').hidden=false;};
+}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet'||e.target.tagName==='A')$('#sheet').hidden=true;};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1800);}
+function modal(html){$('#mbody').innerHTML=html;$('#modal').hidden=false;$('#mclose').focus();}
+$('#mclose').onclick=()=>{$('#modal').hidden=true;};
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').hidden=true;};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#modal').hidden=true;$('#sheet').hidden=true;}});
+
+function viewerOptions(){
+ const o=[`<option value="-1">全体（責任者）</option>`].concat(REPS.map(r=>`<option value="${r.id}">${repFull(r.id)}</option>`)).join('');
+ for(const id of ['#viewer','#viewer2']){const el=$(id);el.innerHTML=o;el.value=String(S.viewer);el.onchange=()=>{S.viewer=Number(el.value);save();$('#viewer').value=$('#viewer2').value=String(S.viewer);route();};}
+}
+
+/* ---- 集計の結果（市場分析・ホーム・チャットで共通） ---- */
+function areaGrowth(type){
+ const res={};
+ for(const ar of Object.keys(AREAS)){
+  const accs=D.accts.filter(a=>a.area===ar&&(type<0||a.type===type));
+  res[ar]=accs.length?{...growth(accs,LM-2,LM),n:accs.length}:null;
+ }
+ return res;
+}
+function catStreak(type,cat){
+ // 前年同月より多い月が、前月から何か月続いているか
+ const accs=D.accts.filter(a=>a.type===type);let k=0;
+ for(let m=LM;m>=12;m--){const g=growth(accs,m,m,[cat]).g;if(g!=null&&g>0)k++;else break;}
+ return k;
+}
+function findings(){
+ const F=[];
+ // 1. 昭和町・甲斐市の外食
+ {const accs=D.accts.filter(a=>['昭和町','甲斐市'].includes(a.area)&&a.type===0);const g=growth(accs,LM-2,LM);
+  const nw=NEWS.filter(n=>['昭和町','甲斐市'].includes(n.area)&&n.type===0);const pr=PROS.filter(p=>['昭和町','甲斐市'].includes(p.area)&&p.type===0);
+  F.push({id:'f1',title:'昭和町・甲斐市の外食が伸びています',text:`直近3か月の受注件数は前年同期より${pct(g.g)}。新しいお店の記事も${nw.length}件出ています。`,
+   rec:`取引先${accs.length}社の受注 ${g.now}件（前年同期 ${g.prev}件）`,web:nw.map(n=>n.title),next:`まだ取引のない ${pr.map(p=>p.name).join('・')} を訪問先の候補に入れる`,area:['昭和町','甲斐市'],type:0});}
+ // 2. 施設給食の冷凍野菜・介護食
+ {const accs=D.accts.filter(a=>a.type===2);const k=catStreak(2,3);const g=growth(accs,LM,LM,[3]);
+  const noCare=accs.filter(a=>recentBuy(a.id,11)===0);const gc=growth(accs,LM-2,LM,[11]);
+  F.push({id:'f2',title:`施設給食で冷凍野菜が${k}か月続けて増えています`,text:`前月の冷凍野菜は前年同月より${pct(g.g)}。介護食・医療食も直近3か月で${pct(gc.g)}です。介護食をこの半年買っていない施設が${noCare.length}か所あります。`,
+   rec:`施設給食${accs.length}か所の冷凍野菜 ${g.now}件（前年同月 ${g.prev}件）`,web:NEWS.filter(n=>n.type===2).map(n=>n.title),next:`${noCare.map(a=>a.name).slice(0,3).join('・')}${noCare.length>3?' ほか':''}に、やわらか食の試食を案内する`,type:2});}
+ // 3. 富士五湖の宿
+ {const ars=['富士河口湖町','富士吉田市'];const accs=D.accts.filter(a=>ars.includes(a.area)&&a.type===5);const g=growth(accs,LM-2,LM);
+  const pr=PROS.filter(p=>ars.includes(p.area)&&p.type===5);
+  F.push({id:'f3',title:'富士河口湖町・富士吉田市の宿の朝食',text:`宿の受注は直近3か月で前年同期より${pct(g.g)}。改装や新しい宿の記事が続いていますが、取引のある宿は${accs.length}軒です。`,
+   rec:`宿${accs.length}軒の受注 ${g.now}件（前年同期 ${g.prev}件）`,web:NEWS.filter(n=>ars.includes(n.area)&&n.type===5).map(n=>n.title),next:`${pr.map(p=>p.name).join('・')} に朝食向けの食材を案内する`,area:ars,type:5});}
+ // 4. 中食
+ {const accs=D.accts.filter(a=>a.type===4);const g=growth(accs,LM-2,LM);const noV=accs.filter(a=>recentBuy(a.id,3)===0);
+  F.push({id:'f4',title:'スーパー・惣菜店の中食が伸びています',text:`中食の受注は直近3か月で前年同期より${pct(g.g)}。売場を広げる記事も出ています。`,
+   rec:`中食${accs.length}社の受注 ${g.now}件（前年同期 ${g.prev}件）`,web:NEWS.filter(n=>n.type===4).map(n=>n.title),next:noV.length?`冷凍野菜をまだ買っていない ${noV.map(a=>a.name).join('・')} に、揚げなす・カット野菜を案内する`:'揚げ物・サラダ向けの冷凍野菜を各社に案内する',type:4});}
+ return F;
+}
+function moves(accs){
+ const down=[],up=[],idle=[];
+ for(const a of accs){
+  const g=growth([a],LM,LM).g;
+  if(g!=null&&g<=-.25)down.push({a,g});
+  if(g!=null&&g>=.3)up.push({a,g});
+  const s=since(a.id);if(s!=null&&s>=45)idle.push({a,s});
+ }
+ down.sort((x,y)=>x.g-y.g);up.sort((x,y)=>y.g-x.g);idle.sort((x,y)=>y.s-x.s);
+ return {down,up,idle};
+}
+
+/* ============ 1. ホーム ============ */
+function schedList(list,compact){
+ // 訪問予定を時刻の順に並べる（compact は全体表示のときの短い形）
+ return `<ul class="tl">${list.slice().sort((x,y)=>SLOTS.indexOf(x.time)-SLOTS.indexOf(y.time)).map(s=>{const a=A(s.acc);const sv=since(a.id);
+  return `<li><span class="t">${s.time}</span><div><a href="#account/${a.id}"><b>${esc(a.name)}</b></a><small>${compact?`${TYPES[a.type]}・${a.area}`:`<span class="tag">${TYPES[a.type]}</span>${a.area}`}／${esc(s.purpose)}${!compact&&sv!=null?`／前回の訪問 ${sv}日前`:''}</small></div></li>`;}).join('')}</ul>`;
+}
+function renderHome(){
+ const accs=viewAccs();
+ const sched=D.sched.filter(s=>S.viewer<0||s.rep===S.viewer);
+ const mv=moves(accs);
+ const F=findings();
+ const nowM=TODAY.getMonth()+1;
+ const fac=D.accts.filter(a=>a.type===2);const k=catStreak(2,3);
+ const p1=F[0];
+ const pts=[
+  {h:p1.title,p:p1.text,link:'#market',lt:'市場分析で見る'},
+  {h:`施設給食の冷凍野菜が${k}か月続けて増加`,p:`前月は前年同月より${pct(growth(fac,LM,LM,[3]).g)}。やわらか食の提案先の候補があります。`,link:'#market',lt:'市場分析で見る'},
+  [12,3,7].includes(nowM)
+   ?{h:'学校給食は休みの前に受注が減ります',p:'長期休みの間は、外食・仕出し向けの提案に時間を回せます。',link:'#activity',lt:'営業活動を見る'}
+   :{h:`45日以上訪問していない取引先が${moves(D.accts).idle.length}社`,p:'取引先の画面で、最終訪問の古い順に並べられます。',link:'#accounts',lt:'取引先を見る'}
+ ];
+ const schedTitle=D.schedDay===D.T0?'本日の訪問予定':`${fmtD(D.schedDay)}の訪問予定`;
+ const news=NEWS.filter(n=>n.d<=6);
+ $('#main').innerHTML=head('ホーム','home',`${fmtD(D.T0)} 6:00 更新｜${viewerLabel()}`)+
+ `<div class="points">${pts.map(p=>`<div><h3>${esc(p.h)}</h3><p>${esc(p.p)}</p><a href="${p.link}">${p.lt}</a></div>`).join('')}</div>
+ <div class="cols">
+  <div>
+   <section class="blk"><h2>${schedTitle}<small>${sched.length}件</small></h2>
+    ${S.viewer<0
+     ?`<div class="sch4">${REPS.map(r=>`<div><h3>${repFull(r.id)}</h3>${schedList(sched.filter(s=>s.rep===r.id),true)}</div>`).join('')}</div>`
+     :schedList(sched,false)}
+   </section>
+   <section class="blk"><h2>動きのあった取引先<small>前月の受注件数（前年同月比）・最終訪問</small></h2>
+    <ul class="mv">
+     ${mv.down.slice(0,3).map(x=>`<li><span><a href="#account/${x.a.id}">${esc(x.a.name)}</a><br><small class="note">${TYPES[x.a.type]}・${x.a.area}・担当 ${repName(x.a.rep)}</small></span><span class="down">${pct(x.g)}</span></li>`).join('')}
+     ${mv.up.slice(0,2).map(x=>`<li><span><a href="#account/${x.a.id}">${esc(x.a.name)}</a><br><small class="note">${TYPES[x.a.type]}・${x.a.area}・担当 ${repName(x.a.rep)}</small></span><span class="up">${pct(x.g)}</span></li>`).join('')}
+     ${mv.idle.slice(0,2).map(x=>`<li><span><a href="#account/${x.a.id}">${esc(x.a.name)}</a><br><small class="note">${TYPES[x.a.type]}・${x.a.area}・担当 ${repName(x.a.rep)}</small></span><span class="down">${x.s}日訪問なし</span></li>`).join('')}
+     ${mv.down.length+mv.up.length+mv.idle.length===0?'<li>大きな動きのあった取引先はありません。</li>':''}
+    </ul>
+   </section>
+  </div>
+  <div>
+   <section class="blk"><h2>業界・地域のニュース<small>今週 ${news.length}件</small></h2>
+    <ul class="news">${news.map(n=>`<li>${esc(n.title)}<div class="meta">${fmtS(D.T0-n.d)}｜${n.area||'山梨県内'}｜${TYPES[n.type]}｜出どころ：サンプル記事（架空）</div></li>`).join('')}</ul>
+   </section>
+  </div>
+ </div>`;
+}
+
+/* ============ 2. 取引先 ============ */
+let AF={q:'',type:'',area:'',rep:null,sort:'lm'};
+function renderAccounts(){
+ if(AF.rep===null)AF.rep=S.viewer<0?'':String(S.viewer);
+ const opt=(arr,v,all)=>`<option value="">${all}</option>`+arr.map(([k,l])=>`<option value="${k}" ${String(v)===String(k)?'selected':''}>${l}</option>`).join('');
+ $('#main').innerHTML=head('取引先','accounts','')+
+ `<div class="filters" role="search">
+  <input id="fq" type="search" placeholder="取引先の名前" value="${esc(AF.q)}" aria-label="取引先の名前">
+  <select id="ft" aria-label="区分">${opt(TYPES.map((t,i)=>[i,t]),AF.type,'すべての区分')}</select>
+  <select id="fa" aria-label="市町村">${opt(Object.keys(AREAS).map(a=>[a,a]),AF.area,'すべての市町村')}</select>
+  <select id="fr" aria-label="担当">${opt(REPS.map(r=>[r.id,r.name]),AF.rep,'すべての担当')}</select>
+  <select id="fs" aria-label="並べ方">${[['lm','前月の受注件数の多い順'],['g','前年同月比の低い順'],['v','最終訪問の古い順']].map(([k,l])=>`<option value="${k}" ${AF.sort===k?'selected':''}>${l}</option>`).join('')}</select>
+ </div><div id="alist"></div>`;
+ const upd=()=>{AF.q=$('#fq').value.trim();AF.type=$('#ft').value;AF.area=$('#fa').value;AF.rep=$('#fr').value;AF.sort=$('#fs').value;drawList();};
+ ['#fq','#ft','#fa','#fr','#fs'].forEach(s=>$(s).addEventListener('input',upd));
+ drawList();
+}
+function drawList(){
+ let rows=D.accts.filter(a=>(!AF.q||a.name.includes(AF.q))&&(AF.type===''||a.type===Number(AF.type))&&(!AF.area||a.area===AF.area)&&(AF.rep===''||a.rep===Number(AF.rep)))
+  .map(a=>({a,lm:TOT[a.id][LM],g:growth([a],LM,LM).g,s:since(a.id)}));
+ if(AF.sort==='lm')rows.sort((x,y)=>y.lm-x.lm);
+ if(AF.sort==='g')rows.sort((x,y)=>(x.g??9)-(y.g??9));
+ if(AF.sort==='v')rows.sort((x,y)=>(y.s??999)-(x.s??999));
+ $('#alist').innerHTML=`<p class="note">${D.accts.length}社のうち ${rows.length}社</p><div class="tblwrap"><table class="tbl"><thead><tr><th>取引先</th><th class="hidesp">区分</th><th class="hidesp">市町村</th><th class="hidesp">担当</th><th class="r">${mLabel(LM)}の受注</th><th class="r">前年同月比</th><th class="r hidesp">最終訪問</th></tr></thead><tbody>${rows.map(r=>`<tr class="link" data-id="${r.a.id}"><td><a href="#account/${r.a.id}">${esc(r.a.name)}</a><div class="onlysp note">${TYPES[r.a.type]}・${r.a.area}・${repName(r.a.rep)}・最終訪問 ${r.s==null?'—':r.s+'日前'}</div></td><td class="hidesp">${TYPES[r.a.type]}</td><td class="hidesp">${r.a.area}</td><td class="hidesp">${repName(r.a.rep)}</td><td class="r">${r.lm}件</td><td class="r ${cls(r.g)}">${pct(r.g)}</td><td class="r hidesp ${r.s>=45?'down':''}">${r.s==null?'—':r.s+'日前'}</td></tr>`).join('')}</tbody></table></div>`;
+ document.querySelectorAll('#alist tr.link').forEach(tr=>tr.onclick=e=>{if(e.target.tagName!=='A')location.hash='#account/'+tr.dataset.id;});
+}
+function suggestFor(a){
+ // 同じ区分の取引先の6割以上が買っていて、ここはこの半年買っていない分類
+ const peers=D.accts.filter(x=>x.type===a.type&&x.id!==a.id);
+ const out=[];
+ CATS.forEach((c,ci)=>{
+  if(recentBuy(a.id,ci)>0)return;
+  const buy=peers.filter(x=>recentBuy(x.id,ci)>0).length;
+  if(peers.length&&buy/peers.length>=.6)out.push({c,ci,buy,n:peers.length});
+ });
+ return out;
+}
+function renderAccount(id){
+ const a=A(id);if(!a){location.hash='#accounts';return;}
+ const months12=[...Array(12)].map((_,k)=>LM-11+k);
+ const items=months12.map(m=>({label:mLabel(m),value:TOT[id][m],ghost:TOT[id][m-12],hi:m===LM}));
+ const g12=growth([a],LM-11,LM);
+ const mix=CATS.map((c,ci)=>({label:CATS_S[ci],value:sumO([a],LM-11,LM,[ci])})).filter(x=>x.value>0).sort((x,y)=>y.value-x.value).slice(0,6);
+ const sg=suggestFor(a);
+ const pr=D.props.filter(p=>p.acc===id);
+ const recs=D.visits.filter(v=>v.acc===id).map(v=>({dn:v.dn,kind:'訪問',text:`${v.purpose}：${v.note}`,rep:v.rep}))
+  .concat(pr.flatMap(p=>p.hist.map(h=>({dn:h.dn,kind:'提案',text:`${p.prod}：${STAGES[h.st]}${h.st===0?'を開始':h.st===4?'（今回は見送り）':h.st===3?'（採用）':'へ進む'}`,rep:p.rep}))))
+  .concat(S.notes.filter(n=>n.acc===id).map(n=>({dn:n.dn,kind:n.kind,text:n.text,rep:n.rep,mine:true})))
+  .sort((x,y)=>y.dn-x.dn);
+ const talk=[];
+ const gl=growth([a],LM,LM).g;
+ if(gl!=null&&gl<=-.2)talk.push(`前月の受注が前年同月より${pct(gl)}。メニューや仕入れ先の変更がないかを確かめる`);
+ if(gl!=null&&gl>=.25)talk.push(`前月の受注が前年同月より${pct(gl)}。増えた理由（新メニュー・客数）を聞き、関連する商品を案内する`);
+ pr.filter(p=>p.stage<3).forEach(p=>talk.push(`${p.prod}は「${STAGES[p.stage]}」の段階。次の段階に進める`));
+ if(sg[0])talk.push(`同じ区分の取引先の多くが買っている「${sg[0].c}」を案内する`);
+ const nw=NEWS.filter(n=>n.area===a.area||(n.area===null&&n.type===a.type));
+ if(nw[0])talk.push(`記事「${nw[0].title}」の話題にふれる（サンプル記事）`);
+ if(!talk.length)talk.push('定期訪問。来月の注文の見込みを確認する');
+ const s=since(id);
+ $('#main').innerHTML=`<a class="back" href="#accounts">取引先一覧</a>`+head(esc(a.name),'',`<span class="tag">${TYPES[a.type]}</span>${a.area}｜担当 ${repFull(a.rep)}｜最終訪問 ${s==null?'—':fmtD(lastVisit[id])+`（${s}日前）`}`)+
+ `<div class="cols">
+  <div>
+   <section class="blk"><h2>月ごとの受注件数<small>直近12か月 ${g12.now}件（前年同期比 <span class="${cls(g12.g)}">${pct(g12.g)}</span>）</small></h2>
+    ${vbars(items,{aria:'月ごとの受注件数'})}
+    <div class="legend"><span><i style="background:var(--g3)"></i>受注件数</span><span><i class="lineg"></i>前年同月</span></div>
+   </section>
+   <section class="blk"><h2>訪問・商談の記録<small>${recs.length}件</small></h2>
+    <form class="addf" id="addf" aria-label="記録の追加">
+     <input type="date" name="date" value="${ymd(D.T0)}" aria-label="日付" required>
+     <select name="kind" aria-label="種類"><option>訪問</option><option>電話</option><option>メール</option></select>
+     <input name="text" placeholder="内容（例：冬メニューの試食。反応は良好）" aria-label="内容" required>
+     <button class="btn" type="submit">追加</button>
+    </form>
+    <p class="note">追加した記録は、このブラウザの中だけに保存されます。</p>
+    <ul class="rec">${recs.slice(0,14).map(r=>`<li class="${r.mine?'mine':''}"><span class="d">${fmtS(r.dn)} ${r.kind}</span><span>${esc(r.text)}<span class="note">（${repName(r.rep)}）</span></span></li>`).join('')}</ul>
+    ${recs.length>14?`<p class="note">ほか ${recs.length-14}件</p>`:''}
+   </section>
+  </div>
+  <div>
+   <section class="blk"><h2>次回の訪問で話すこと</h2><ul class="sugg">${talk.slice(0,4).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
+   <section class="blk"><h2>おすすめの商品分類</h2>
+    ${sg.length?`<ul class="sugg">${sg.slice(0,3).map(x=>`<li>${x.c}<small>同じ区分の${x.n}社のうち${x.buy}社が、この半年に購入。ここは購入なし</small></li>`).join('')}</ul>`:'<p class="note">同じ区分の取引先と比べて、足りない分類はありません。</p>'}
+   </section>
+   <section class="blk"><h2>よく買う商品分類<small>直近12か月</small></h2>${hbars(mix)}</section>
+   <section class="blk"><h2>基本情報</h2><dl class="kv"><dt>区分</dt><dd>${TYPES[a.type]}</dd><dt>所在地</dt><dd>山梨県${a.area}</dd><dt>担当</dt><dd>${repFull(a.rep)}</dd><dt>取引開始</dt><dd>${a.since}年</dd>
+    ${a.contacts.map((c,i)=>`<dt>${i===0?'先方の担当':''}</dt><dd>${c.role} ${c.name}様</dd>`).join('')}</dl></section>
+  </div>
+ </div>`;
+ $('#addf').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const dv=f.get('date');const[y,m,d]=dv.split('-').map(Number);
+  const dn=dayNum(new Date(y,m-1,d));const text=String(f.get('text')).trim();if(!text)return;
+  S.notes.push({acc:id,dn,kind:f.get('kind'),text,rep:a.rep});save();
+  if(f.get('kind')==='訪問'&&(lastVisit[id]??-1e9)<dn)lastVisit[id]=dn;
+  renderAccount(id);toast('追加しました');};
+}
+function ymd(dn){const d=dnDate(dn);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+
+/* ============ 3. 営業活動 ============ */
+let ACT={m:LM,rep:null};
+function visitsOf(rep,m){return D.visits.filter(v=>(rep<0||v.rep===rep)&&monthIdxOfDn(v.dn)===m);}
+function renderActivity(){
+ if(ACT.rep===null)ACT.rep=S.viewer;
+ const rep=ACT.rep,m=ACT.m;
+ const vs=visitsOf(rep,m);
+ const byType=TYPES.map((t,i)=>({label:t,value:vs.filter(v=>A(v.acc).type===i).length})).filter(x=>x.value>0).sort((x,y)=>y.value-x.value);
+ const byArea={};vs.forEach(v=>{const ar=A(v.acc).area;byArea[ar]=(byArea[ar]||0)+1;});
+ const areaRows=Object.entries(byArea).sort((x,y)=>y[1]-x[1]);
+ const trend=[...Array(12)].map((_,k)=>LM-11+k).map(mm=>({label:mLabel(mm),value:visitsOf(rep,mm).length,hi:mm===m}));
+ const perRep=REPS.map(r=>({label:r.name,value:visitsOf(r.id,m).length}));
+ const props=D.props.filter(p=>rep<0||p.rep===rep);
+ $('#main').innerHTML=head('営業活動','activity','')+
+ `<div class="filters">
+  <select id="ar" aria-label="担当">${[`<option value="-1">全員</option>`].concat(REPS.map(r=>`<option value="${r.id}" ${rep===r.id?'selected':''}>${repFull(r.id)}</option>`)).join('')}</select>
+  <select id="am" aria-label="月">${[...Array(12)].map((_,k)=>LM-k).map(mm=>`<option value="${mm}" ${mm===m?'selected':''}>${mLabelY(mm)}</option>`).join('')}</select>
+ </div>
+ <div class="cols even">
+  <section class="blk"><h2>${rep<0?'全員':repName(rep)}の訪問回数<small>${mLabelY(m)}：${vs.length}回</small></h2>
+   ${vbars(trend,{aria:'月ごとの訪問回数'})}
+   ${rep<0?`<h3 style="font-size:15px;margin:14px 0 6px">担当ごと（${mLabel(m)}）</h3>${hbars(perRep,'回')}`:''}
+  </section>
+  <section class="blk"><h2>行き先<small>${mLabelY(m)}</small></h2>
+   <h3 style="font-size:15px;margin:0 0 6px">取引先の区分</h3>${byType.length?hbars(byType,'回'):'<p class="note">訪問の記録がありません。</p>'}
+   <h3 style="font-size:15px;margin:14px 0 6px">市町村</h3>
+   <table class="tbl"><thead><tr><th>市町村</th><th class="r">訪問回数</th><th class="r">取引先の数</th></tr></thead><tbody>${areaRows.slice(0,10).map(([ar,n])=>`<tr><td>${ar}</td><td class="r">${n}回</td><td class="r">${new Set(vs.filter(v=>A(v.acc).area===ar).map(v=>v.acc)).size}社</td></tr>`).join('')}</tbody></table>${areaRows.length>10?`<p class="note">ほか ${areaRows.length-10}市町村</p>`:''}
+  </section>
+ </div>
+ <section class="blk"><h2>新商品の提案の進み<small>${props.length}件（見送り ${props.filter(p=>p.stage===4).length}件を含む）</small></h2>
+  <div class="pipe">${[0,1,2,3].map(st=>{const ps=props.filter(p=>p.stage===st);return `<div class="col"><h3>${STAGES[st]}<span>${ps.length}件</span></h3>${ps.map(p=>`<div class="card">${esc(p.prod)}<small><a href="#account/${p.acc}">${esc(A(p.acc).name)}</a>・${repName(p.rep)}・${fmtS(p.hist[p.hist.length-1].dn)}</small></div>`).join('')}</div>`;}).join('')}</div>
+ </section>`;
+ $('#ar').onchange=e=>{ACT.rep=Number(e.target.value);renderActivity();};
+ $('#am').onchange=e=>{ACT.m=Number(e.target.value);renderActivity();};
+}
+
+/* ============ 4. 市場分析 ============ */
+let MK={type:-1,area:null};
+function lvl(g){if(g==null)return 'l1';if(g<0)return 'l0';if(g<.05)return 'l1';if(g<.1)return 'l2';if(g<.2)return 'l3';return 'l4';}
+function renderMarket(){
+ const ag=areaGrowth(MK.type);
+ const cells=[];for(let r=0;r<4;r++)for(let c=0;c<6;c++)cells.push(null);
+ for(const [ar,v] of Object.entries(AREAS))cells[v.r*6+v.c]=ar;
+ const newsAreas=new Set(NEWS.filter(n=>n.area&&(MK.type<0||n.type===MK.type)).map(n=>n.area));
+ const F=findings();
+ const tcats=[0,1,2,3,6,8,10,11];
+ $('#main').innerHTML=head('市場分析','market',`受注は${mLabelY(LM-2)}〜${mLabel(LM)}（直近3か月）を前年同期と比べています`)+
+ `<div class="cols"><div>
+  <section class="blk"><h2>市町村ごとの受注の伸び<small>前年同期比</small></h2>
+   <div class="chips" role="group" aria-label="区分">${[-1,0,1,2,3,4,5].map(t=>`<button data-t="${t}" class="${MK.type===t?'on':''}" aria-pressed="${MK.type===t}">${t<0?'すべての区分':TYPES[t]}</button>`).join('')}</div>
+   <div class="grid">${cells.map(ar=>{if(!ar)return '<div class="c e" aria-hidden="true"></div>';const v=ag[ar];return `<button class="c ${v?lvl(v.g):'l1'} ${newsAreas.has(ar)?'new':''} ${MK.area===ar?'sel':''}" data-a="${ar}"><span>${ar}</span>${v?pct(v.g):'取引なし'}</button>`;}).join('')}</div>
+   <div class="legend"><span><i class="l0"></i>減少</span><span><i class="l1"></i>0〜5%</span><span><i class="l2"></i>5〜10%</span><span><i class="l3"></i>10〜20%</span><span><i class="l4"></i>20%以上</span><span><i class="dot"></i>新しいお店・施設の記事あり</span><span>配置は目安</span></div>
+   <div class="areainfo" id="ainfo">${MK.area?areaInfo(MK.area,ag):'<span class="note">市町村を押すと、取引先と記事を表示します。</span>'}</div>
+  </section>
+ <section class="blk"><h2>取引先の区分 × 商品分類の伸び<small>直近3か月の受注件数の前年同期比</small></h2>
+  <div class="tblwrap"><table class="tbl heat"><thead><tr><th>区分</th>${tcats.map(c=>`<th class="r">${CATS_S[c]}</th>`).join('')}</tr></thead><tbody>
+  ${TYPES.map((t,ti)=>{const accs=D.accts.filter(a=>a.type===ti);return `<tr><td>${t}</td>${tcats.map(c=>{const g=growth(accs,LM-2,LM,[c]);if(!g.prev&&!g.now)return '<td class="h note">—</td>';const l=lvl(g.g);return `<td class="h ${l}">${pct(g.g)}</td>`;}).join('')}</tr>`;}).join('')}
+  </tbody></table></div>
+  <p class="note">色はマス目と同じ段階です。</p>
+ </section></div>
+  <section class="blk"><h2>伸びている市場と新しい候補</h2>
+   ${F.map(f=>`<div class="f"><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p><dl><dt>社内の記録</dt><dd>${esc(f.rec)}</dd><dt>Webの記事</dt><dd>${f.web.map(esc).join('<br>')}<br><span class="note">出どころ：サンプル記事（架空）</span></dd><dt>次の一手</dt><dd>${esc(f.next)}</dd></dl></div>`).join('')}
+  </section>
+ </div>`;
+ document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{MK.type=Number(b.dataset.t);renderMarket();});
+ document.querySelectorAll('.c[data-a]').forEach(b=>b.onclick=()=>{MK.area=b.dataset.a;renderMarket();});
+}
+function areaInfo(ar,ag){
+ const accs=D.accts.filter(a=>a.area===ar&&(MK.type<0||a.type===MK.type));
+ const v=ag[ar];const nw=NEWS.filter(n=>n.area===ar&&(MK.type<0||n.type===MK.type));
+ return `<b>${ar}</b>${MK.type>=0?`（${TYPES[MK.type]}）`:''}：取引先 ${accs.length}社${v?`、直近3か月の受注 ${v.now}件（前年同期 ${v.prev}件・${pct(v.g)}）`:''}<br>${accs.slice(0,8).map(a=>`<a href="#account/${a.id}">${esc(a.name)}</a>`).join('、')}${accs.length>8?' ほか':''}${nw.length?`<br>記事：${nw.map(n=>esc(n.title)).join('／')}<span class="note">（サンプル記事）</span>`:''}`;
+}
+
+/* ============ 5. チャット ============ */
+function exQs(){
+ const r=S.viewer<0?0:S.viewer;
+ return [`${repName(r)}さんの${mLabel(LM)}の訪問回数と行き先をグラフで出して`,'前年同月より受注が2割以上減った取引先は？','施設給食で伸びている商品分類は？','来週の訪問先の候補を5つ、理由つきで','冷凍野菜をまだ買っていない外食の取引先は？','今週のニュースで営業に関係ありそうなものは？','新しい市場の候補をまとめて'];
+}
+function renderChat(){
+ $('#main').innerHTML=`<div class="chatwrap">`+head('チャット','chat','営業の記録とWebの記事をもとに答えます')+
+ `<div class="ex" id="ex">${exQs().map(q=>`<button>${esc(q)}</button>`).join('')}</div>
+ <div class="log" id="log">${S.chat.map(c=>`<div class="q">${esc(c)}</div>`+answerBox(c)).join('')}</div>
+ <form class="ask" id="ask"><input id="qin" placeholder="質問を入力" aria-label="質問"><button class="btn" type="submit">送信</button></form></div>`;
+ document.querySelectorAll('#ex button').forEach(b=>b.onclick=()=>ask(b.textContent));
+ $('#ask').onsubmit=e=>{e.preventDefault();const v=$('#qin').value.trim();if(v){ask(v);}};
+}
+function ask(q){
+ S.chat.push(q);if(S.chat.length>8)S.chat.shift();save();
+ const log=$('#log');log.insertAdjacentHTML('beforeend',`<div class="q">${esc(q)}</div>`+answerBox(q));
+ $('#qin').value='';
+ log.lastElementChild.scrollIntoView({block:'start'});
+}
+function answerBox(q){return `<div class="a"><div class="lab">回答（${mLabelY(LM)}までの記録から）</div>${answer(q)}</div>`;}
+function findRep(q){const r=REPS.find(r=>q.includes(r.name));return r?r.id:null;}
+function findMonth(q){const m=q.match(/(\d{1,2})月/);if(!m)return null;const mm=Number(m[1]);for(let i=LM;i>LM-12;i--)if(D.months[i].m===mm)return i;return null;}
+function answer(q){
+ const rep=findRep(q),m=findMonth(q);
+ const tbl=(hd,rows)=>`<div class="tblwrap"><table class="tbl"><thead><tr>${hd.map(h=>`<th${h.r?' class="r"':''}>${h.t||h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+ // 訪問回数
+ if(rep!=null&&/訪問|行き先|回数/.test(q)){
+  const mm=m??LM;const vs=visitsOf(rep,mm);
+  const byType=TYPES.map((t,i)=>({label:t,value:vs.filter(v=>A(v.acc).type===i).length})).filter(x=>x.value>0).sort((x,y)=>y.value-x.value);
+  const byArea={};vs.forEach(v=>{const ar=A(v.acc).area;byArea[ar]=(byArea[ar]||0)+1;});
+  const prev=visitsOf(rep,mm-1).length;
+  return `<p>${repName(rep)}さんの${mLabelY(mm)}の訪問は<b>${vs.length}回</b>です（前の月は${prev}回）。行き先は${byType[0]?byType[0].label+'がいちばん多く、':''}回った市町村は${Object.keys(byArea).length}か所です。</p>${hbars(byType,'回')}<p style="margin-top:10px">市町村ごと：${Object.entries(byArea).sort((x,y)=>y[1]-x[1]).map(([a,n])=>`${a} ${n}回`).join('、')}</p>`;
+ }
+ // 受注が減った取引先
+ if(/減/.test(q)&&/取引先|受注/.test(q)){
+  const th=(()=>{const x=q.match(/(\d)割/);return x?Number(x[1])/10:.2;})();
+  const rows=D.accts.map(a=>({a,g:growth([a],LM,LM)})).filter(x=>x.g.g!=null&&x.g.g<=-th&&(S.viewer<0||x.a.rep===S.viewer)).sort((x,y)=>x.g.g-y.g.g);
+  if(!rows.length)return `<p>${mLabelY(LM)}の受注件数が前年同月より${Math.round(th*100)}%以上減った取引先はありません。</p>`;
+  return `<p>${mLabelY(LM)}の受注件数が前年同月より${Math.round(th*100)}%以上減った取引先は<b>${rows.length}社</b>です${S.viewer<0?'':`（${repName(S.viewer)}さんの担当分）`}。</p>`+tbl(['取引先','区分','担当',{t:'受注件数',r:1},{t:'前年同月',r:1},{t:'増減',r:1}],rows.map(x=>`<tr><td><a href="#account/${x.a.id}">${esc(x.a.name)}</a></td><td>${TYPES[x.a.type]}</td><td>${repName(x.a.rep)}</td><td class="r">${x.g.now}件</td><td class="r">${x.g.prev}件</td><td class="r down">${pct(x.g.g)}</td></tr>`));
+ }
+ // 区分で伸びている商品分類
+ const ti=TYPES.findIndex(t=>q.includes(t.split('・')[0]));
+ if(ti>=0&&/伸び|増え/.test(q)){
+  const accs=D.accts.filter(a=>a.type===ti);
+  const rows=CATS.map((c,ci)=>({c:CATS_S[ci],g:growth(accs,LM-2,LM,[ci])})).filter(x=>x.g.prev>=40).sort((x,y)=>y.g.g-x.g.g);
+  const top=rows.slice(0,6);
+  return `<p>${TYPES[ti]}の取引先${accs.length}社で、直近3か月に前年同期よりいちばん伸びているのは<b>${top[0].c}（${pct(top[0].g.g)}）</b>、次が${top[1].c}（${pct(top[1].g.g)}）です。</p>`+hbars(top.map(x=>({label:x.c,value:x.g.now,sub:pct(x.g.g)})))+`<p class="note" style="margin-top:6px">棒は直近3か月の受注件数、右の小さな数字は前年同期比です。</p>`;
+ }
+ // まだ買っていない
+ const ci=CATS.findIndex(c=>q.includes(c.replace(/（.*/,'')))>=0?CATS.findIndex(c=>q.includes(c.replace(/（.*/,''))):CATS_S.findIndex(c=>q.includes(c));
+ if(ci>=0&&/買っていない|まだ|使っていない/.test(q)){
+  const t2=ti>=0?ti:null;
+  const rows=D.accts.filter(a=>(t2==null||a.type===t2)&&recentBuy(a.id,ci)===0&&(S.viewer<0||a.rep===S.viewer));
+  if(!rows.length)return `<p>この半年に${CATS[ci]}を買っていない${t2!=null?TYPES[t2]+'の':''}取引先はありません。</p>`;
+  return `<p>この半年に${CATS[ci]}を買っていない${t2!=null?TYPES[t2]+'の':''}取引先は<b>${rows.length}社</b>です。</p>`+tbl(['取引先','市町村','担当',{t:'最終訪問',r:1}],rows.map(a=>`<tr><td><a href="#account/${a.id}">${esc(a.name)}</a></td><td>${a.area}</td><td>${repName(a.rep)}</td><td class="r">${since(a.id)??'—'}日前</td></tr>`));
+ }
+ // 来週の訪問先の候補
+ if(/候補/.test(q)&&/訪問/.test(q)){
+  const pool=D.accts.filter(a=>S.viewer<0||a.rep===S.viewer);
+  const sc=pool.map(a=>{const s=since(a.id)??99;const g=growth([a],LM,LM).g??0;const sg=suggestFor(a);const why=[];let v=s/INTV[a.type];
+   if(s>=INTV[a.type]*1.5)why.push(`前回の訪問から${s}日`);
+   if(g<=-.2){v+=1.5;why.push(`前月の受注が${pct(g)}`);}
+   if(g>=.3){v+=.8;why.push(`前月の受注が${pct(g)}（増えた理由を聞く）`);}
+   const pr=D.props.find(p=>p.acc===a.id&&p.stage<3);if(pr){v+=.7;why.push(`${pr.prod}が「${STAGES[pr.stage]}」`);}
+   if(sg[0]&&why.length<2){v+=.3;why.push(`${sg[0].c}をまだ買っていない`);}
+   return {a,v,why};}).filter(x=>x.why.length).sort((x,y)=>y.v-x.v).slice(0,5);
+  return `<p>${S.viewer<0?'全員の担当分':`${repName(S.viewer)}さんの担当分`}から、来週の訪問先の候補を5つ挙げます。</p>`+tbl(['取引先','担当','理由'],sc.map(x=>`<tr><td><a href="#account/${x.a.id}">${esc(x.a.name)}</a></td><td>${repName(x.a.rep)}</td><td>${esc(x.why.join('／'))}</td></tr>`));
+ }
+ // ニュース
+ if(/ニュース|記事/.test(q)){
+  const nw=NEWS.filter(n=>n.d<=6);
+  return `<p>今週の記事${nw.length}件と、関係のありそうな取引先の数です。</p>`+tbl(['記事（サンプル）','関係のありそうな取引先'],nw.map(n=>{const rel=D.accts.filter(a=>a.type===n.type&&(!n.area||a.area===n.area));return `<tr><td>${esc(n.title)}<div class="note">${fmtS(D.T0-n.d)}・${n.area||'山梨県内'}</div></td><td>${TYPES[n.type]}${n.area?'・'+n.area:''} の取引先 ${rel.length}社</td></tr>`;}));
+ }
+ // 新しい市場
+ if(/市場|伸びて/.test(q)){
+  const F=findings();
+  return `<p>営業の記録とWebの記事から、候補を${F.length}つにまとめました。くわしくは<a href="#market">市場分析</a>の画面にあります。</p><ul class="sugg">${F.map(f=>`<li><b>${esc(f.title)}</b><small>${esc(f.text)}</small><small>次の一手：${esc(f.next)}</small></li>`).join('')}</ul>`;
+ }
+ return `<p>この質問には、サンプルでは答えられません。本番では、営業の記録にある項目なら自由な言い方で質問できます。</p><p class="note">サンプルで答えられる質問：担当者の月ごとの訪問回数／受注が減った取引先／区分ごとに伸びている商品分類／まだ買っていない取引先／来週の訪問先の候補／今週のニュース／新しい市場の候補</p>`;
+}
+
+/* ============ 6. レポート ============ */
+function renderReports(){
+ const days=[];let d=D.T0;while(days.length<8){const wd=dnDate(d).getDay();if(wd!==0&&wd!==6)days.push(d);d--;}
+ const weeks=[];let w=D.T0;while(dnDate(w).getDay()!==1)w--;for(let k=0;k<6;k++)weeks.push(w-7*k);
+ const ms=[...Array(6)].map((_,k)=>LM-k);
+ const li=(label,attr)=>`<li><span>${label}</span><button class="btn2" ${attr}>表示</button></li>`;
+ $('#main').innerHTML=head('レポート','reports','決まった時刻に自動で作られ、メールとこの画面に届きます')+
+ `<div class="rp">
+  <section><h2>毎朝のまとめ</h2><div class="when">平日 6:00｜営業担当の全員（担当ごとの内容）</div>
+   <ul class="in"><li>本日の訪問予定と、前回の訪問の内容</li><li>受注が大きく増えた・減った取引先</li><li>しばらく訪問していない取引先</li><li>業界・地域のニュース</li></ul>
+   <h3 style="font-size:14px;color:var(--mut);margin-top:12px">過去の分</h3><ul class="past">${days.map(x=>li(fmtD(x),`data-r="d" data-v="${x}"`)).join('')}</ul></section>
+  <section><h2>週次の市場レポート</h2><div class="when">毎週月曜 7:00｜営業部の全員・責任者</div>
+   <ul class="in"><li>市町村・区分ごとの受注の伸び</li><li>伸びている市場と新しい候補</li><li>先週の訪問回数と新商品の提案の進み</li></ul>
+   <h3 style="font-size:14px;color:var(--mut);margin-top:12px">過去の分</h3><ul class="past">${weeks.map(x=>li(`${fmtD(x)}号`,`data-r="w" data-v="${x}"`)).join('')}</ul></section>
+  <section><h2>月次の取引先レポート</h2><div class="when">毎月1日 7:00｜責任者</div>
+   <ul class="in"><li>前月の受注件数と前年同月比（区分・担当ごと）</li><li>受注が増えた・減った取引先</li><li>担当ごとの訪問回数と行き先</li></ul>
+   <h3 style="font-size:14px;color:var(--mut);margin-top:12px">過去の分</h3><ul class="past">${ms.map(x=>li(`${mLabelY(x)}分`,`data-r="m" data-v="${x}"`)).join('')}</ul></section>
+ </div>`;
+ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openReport(b.dataset.r,Number(b.dataset.v)));
+}
+function openReport(kind,v){
+ if(kind==='d'){
+  const who=S.viewer<0?0:S.viewer;
+  const vs=v===D.T0?D.sched.filter(s=>s.rep===who):D.visits.filter(x=>x.dn===v&&x.rep===who);
+  const nw=NEWS.filter(n=>n.d>=D.T0-v&&n.d<=D.T0-v+6).slice(0,4);
+  modal(`<h2>毎朝のまとめ ${fmtD(v)}</h2><p class="note">${repFull(who)}あて・6:00 配信</p>
+  <h3>訪問予定 ${vs.length}件</h3><ul class="sugg">${vs.map(x=>`<li>${x.time} ${esc(A(x.acc).name)}<small>${TYPES[A(x.acc).type]}・${A(x.acc).area}／${esc(x.purpose)}</small></li>`).join('')||'<li>訪問予定はありません</li>'}</ul>
+  <h3>ニュース</h3><ul class="sugg">${nw.map(n=>`<li>${esc(n.title)}<small>サンプル記事（架空）</small></li>`).join('')||'<li>この日の記事はありません</li>'}</ul>`);
+ }
+ if(kind==='w'){
+  const mi=Math.min(LM,monthIdxOfDn(v-1));
+  const ag=areaGrowth(-1);const top=Object.entries(ag).filter(([,x])=>x).sort((x,y)=>y[1].g-x[1].g).slice(0,5);
+  const wv=D.visits.filter(x=>x.dn>=v-7&&x.dn<v);
+  modal(`<h2>週次の市場レポート ${fmtD(v)}号</h2><p class="note">営業部の全員・責任者あて・7:00 配信</p>
+  <h3>受注の伸びが大きい市町村（直近3か月・前年同期比）</h3>${hbars(top.map(([a,x])=>({label:a,value:x.now,sub:pct(x.g)})))}
+  <h3>先週の訪問回数 ${wv.length}回</h3>${hbars(REPS.map(r=>({label:r.name,value:wv.filter(x=>x.rep===r.id).length})),'回')}
+  <h3>伸びている市場</h3><ul class="sugg">${findings().slice(0,3).map(f=>`<li>${esc(f.title)}<small>${esc(f.text)}</small></li>`).join('')}</ul>
+  <p class="note">市町村の伸びは${mLabelY(mi)}までの記録で計算しています。</p>`);
+ }
+ if(kind==='m'){
+  const rows=D.accts.map(a=>({a,g:growth([a],v,v)})).filter(x=>x.g.g!=null);
+  const up=rows.filter(x=>x.g.g>=.25).sort((x,y)=>y.g.g-x.g.g).slice(0,5),dn=rows.filter(x=>x.g.g<=-.25).sort((x,y)=>x.g.g-y.g.g).slice(0,5);
+  const all=growth(D.accts,v,v);
+  modal(`<h2>月次の取引先レポート ${mLabelY(v)}分</h2><p class="note">責任者あて・${D.months[v].m===12?D.months[v].y+1:D.months[v].y}年${D.months[v].m%12+1}月1日 7:00 配信</p>
+  <h3>受注件数 ${all.now}件（前年同月比 <span class="${cls(all.g)}">${pct(all.g)}</span>）</h3>${hbars(TYPES.map((t,i)=>{const g=growth(D.accts.filter(a=>a.type===i),v,v);return {label:t,value:g.now,sub:pct(g.g)};}))}
+  <h3>増えた取引先</h3><ul class="sugg">${up.map(x=>`<li>${esc(x.a.name)} <span class="up">${pct(x.g.g)}</span><small>${TYPES[x.a.type]}・担当 ${repName(x.a.rep)}</small></li>`).join('')||'<li>25%以上増えた取引先はありません</li>'}</ul>
+  <h3>減った取引先</h3><ul class="sugg">${dn.map(x=>`<li>${esc(x.a.name)} <span class="down">${pct(x.g.g)}</span><small>${TYPES[x.a.type]}・担当 ${repName(x.a.rep)}</small></li>`).join('')||'<li>25%以上減った取引先はありません</li>'}</ul>
+  <h3>担当ごとの訪問回数</h3>${hbars(REPS.map(r=>({label:r.name,value:visitsOf(r.id,v).length})),'回')}`);
+ }
+}
+
+/* ============ 7. このサンプルについて ============ */
+function renderAbout(){
+ $('#main').innerHTML='<div class="about">'+head('このサンプルについて','','')+
+ `<section class="blk"><h2>中身はすべて架空です</h2>
+  <p>取引先・担当者・商品・受注と訪問の記録・ニュースの記事は、このサンプルのために作った架空のものです。市町村の名前だけは山梨県の実際の地名を使っています。数字は、画面を開いた日を基準に作った記録から、その場で計算しています。</p></section>
+ <section class="blk"><h2>サンプルでできないこと</h2>
+  <ul class="chk"><li>現在お使いの営業の記録（CRM／SFA）とは接続していません</li><li>Webの記事は集めていません（見出しはすべて架空です）</li><li>チャットは、例の質問と同じ種類の質問にだけ答えます</li><li>レポートのメール配信は行いません</li><li>追加した記録は、このブラウザの中だけに保存されます</li></ul></section>
+ <section class="blk"><h2>本番でのつながり</h2>
+  <div class="flow">
+   <div><h3>現在お使いの営業の記録</h3>CRM／SFA の取引先・受注・訪問の記録</div>
+   <div class="mid"><h3>生成AI</h3>記録とWebの情報を集計し、まとめの文章・グラフ・表を作る</div>
+   <div><h3>Webの公開情報</h3>業界・地域のニュース、自治体の発表、新しいお店の情報</div>
+  </div>
+  <div class="down-ar" aria-hidden="true">↓</div>
+  <div class="out">この画面・チャット・毎朝／毎週／毎月のレポート</div></section>
+ <section class="blk"><h2>本番の前に確かめたいこと</h2>
+  <ul class="chk"><li>お使いの CRM／SFA の名前と、外から記録を読み出す仕組み（API）があるか</li><li>集めたいWebの情報（業界紙・自治体・地域のニュースなど）</li><li>画面を見る人と、見てよい範囲（担当者・責任者・経営）</li><li>レポートを届ける時刻と相手</li></ul></section>
+ <section class="blk"><h2>サンプルの初期化</h2>
+  <p>追加した記録・チャットの履歴・表示する人を、最初の状態に戻します。</p>
+  <button class="btn" id="reset">初期化</button></section></div>`;
+ $('#reset').onclick=()=>{try{localStorage.removeItem(KEY);}catch(e){}S={viewer:-1,notes:[],chat:[]};lastVisitReset();viewerOptions();toast('初期化しました');};
+}
+function lastVisitReset(){for(const k in lastVisit)delete lastVisit[k];for(const v of D.visits)lastVisit[v.acc]=v.dn;}
+
+/* ---- 画面の切り替え ---- */
+function route(){
+ const h=(location.hash||'#home').slice(1);
+ const [p,arg]=h.split('/');
+ const cur=p==='account'?'accounts':p;
+ drawNav(cur);
+ if(p==='home')renderHome();
+ else if(p==='accounts'){AF.rep=AF.rep??null;renderAccounts();}
+ else if(p==='account')renderAccount(Number(arg));
+ else if(p==='activity')renderActivity();
+ else if(p==='market')renderMarket();
+ else if(p==='chat')renderChat();
+ else if(p==='reports')renderReports();
+ else if(p==='about')renderAbout();
+ else{location.hash='#home';return;}
+ document.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{const el=$('#hb-'+b.dataset.help);el.hidden=!el.hidden;b.setAttribute('aria-expanded',String(!el.hidden));});
+ const t=NAV.find(n=>n[0]===cur);document.title=(t?t[1]+'｜':'')+'甲信食糧 営業ナビ（サンプル）';
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+viewerOptions();
+route();
+</script>
+</body></html>
