@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECOライフホーム 社内ポータル（サンプル）</title>
+<meta name="description" content="株式会社ECOライフホーム様向けの社内ポータルのサンプルです（すべて架空のデータ）。お客様・案件、社内チャット、メールの受付、書類、営業の数字、工事の予定と通知、アフター、社内ナレッジを1か所にまとめた画面のイメージです。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f6b4a%27/%3E%3Cpath d=%27M9 22c0-8 6-13 14-13-1 8-6 13-14 13z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 案A（白地・深い緑）を土台に、「一覧の右に詳細の欄を開く」形で作り込んだ版（2026-12-19）
+   文字の大きさ：12・14・16・20・24px／余白：4・8・12・16・24・32・48px の段だけを使う
+   動き：押した反応 150ms、欄が開く 300ms・閉じる 200ms、色の変化 150ms（他社の決まりを参考）。動きを減らす設定では止める */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#fff;--soft:#f6f7f5;--soft2:#eef2ef;--ink:#1d2a24;--muted:#5d6b63;--line:#e2e6e3;--accent:#1f6b4a;--accentdk:#185a3d;--accentbg:#e7f0eb;--rail:#183d2d;--warn:#8a4b12;--warnbg:#fdf4e8;--r:8px;--out:cubic-bezier(0,0,0,1);--std:cubic-bezier(.2,0,0,1)}
+body{font-family:"Noto Sans JP","Hiragino Sans",sans-serif;font-size:14px;line-height:1.7;color:var(--ink);background:var(--bg);letter-spacing:.02em}
+button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+.ic{flex:none;display:block}
+button,select,input,.row td{transition:background-color .15s var(--std),color .15s var(--std),border-color .15s var(--std),box-shadow .15s var(--std)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input:focus-visible,select:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accentbg)}
+button:active{transform:translateY(1px)}
+
+/* 全体：左に細い縦の帯のメニュー、右に作業の面 */
+.app{display:grid;grid-template-columns:80px minmax(0,1fr);min-height:100dvh}
+.rail{background:var(--rail);color:#cfe1d7;padding:16px 8px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100dvh;overflow-y:auto}
+.mark{width:40px;height:40px;margin:0 auto 16px;border-radius:8px;background:#fff;display:grid;place-items:center}
+.rail button{border:0;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;line-height:1.3;padding:8px 2px;border-radius:8px;position:relative;letter-spacing:0}
+.rail button:hover{background:#245040;color:#fff}
+.rail button.on{background:#2c6650;color:#fff;font-weight:700}
+.rail .bd{position:absolute;top:4px;right:12px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#f0b46e;color:#2b1a05;font-size:12px;font-weight:700;line-height:16px;text-align:center}
+.rail .sep{height:1px;background:#2c5242;margin:8px 12px}
+
+/* 上の帯（画面の題・時点・だれの画面か） */
+main{min-width:0;padding:24px 32px 48px}
+.head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:24px;font-weight:700;line-height:1.35}
+.hsub{font-size:14px;color:var(--muted)}
+.hright{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.asof{font-size:12px;color:var(--muted)}
+.sample{font-size:12px;padding:2px 8px;border-radius:4px;background:#fff4d6;color:#6b4e00;font-weight:700;white-space:nowrap}
+.who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.who select{font-size:14px;color:var(--ink);padding:4px 32px 4px 12px;border:1px solid var(--line);border-radius:6px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235d6b63' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;cursor:pointer}
+.who select:hover{border-color:#c4cfc8}
+.scope{font-size:12px;color:var(--muted);width:100%;text-align:right;margin-top:-16px;margin-bottom:16px}
+
+/* 画面を切り替えたとき：薄く出る（0.2秒） */
+section.view{animation:fadein .2s var(--out)}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}}
+
+/* 区画：枠の箱をやめ、見出しと余白で区切る。強調したい所だけ薄い地 */
+.sec{margin-bottom:48px}
+.sec>h2,.h2{font-size:16px;font-weight:700;line-height:1.5;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.h2 .cnt{font-size:12px;font-weight:500;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:48px;align-items:start}
+.grid2.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+.tile{background:var(--soft);border-radius:var(--r);padding:16px 24px}
+.note{font-size:12px;color:var(--muted)}
+.nw{white-space:nowrap}
+.hide{display:none!important}
+
+/* 大事な数字：左の1つだけ大きく、残りは小さく */
+.kpis{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:16px;margin-bottom:48px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:20px;line-height:1.4;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:14px;font-weight:500;margin-left:2px}
+.kpi.main{background:var(--accentbg)}.kpi.main .v{font-size:24px;color:var(--accent)}
+
+/* 表 */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:8px 12px;background:var(--soft);white-space:nowrap}
+th:first-child{border-radius:6px 0 0 6px}th:last-child{border-radius:0 6px 6px 0}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.row{cursor:pointer}.row:hover td{background:#f5f8f6}
+.row.sel td{background:var(--accentbg)}
+.row b{font-weight:700}
+.sm{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.nx{font-size:12px;color:var(--muted)}.nx.w{color:var(--warn);font-weight:700}
+
+/* 状況の札 */
+.st{font-size:12px;line-height:20px;padding:0 8px;border-radius:4px;font-weight:700;white-space:nowrap;display:inline-block}
+.st-問い合わせ{background:#eceeed;color:#3f4a44}.st-提案中{background:#e3edf7;color:#24527f}.st-契約{background:#e4f1e9;color:#1c5a3d}.st-工事中{background:#fbeedd;color:#7a4410}.st-完了{background:#ecebf4;color:#44406b}.st-アフター{background:#f1ece4;color:#5e4b2e}
+
+/* 通知 */
+.alert{border-radius:var(--r);padding:12px 16px;margin-bottom:8px;background:var(--warnbg);display:flex;justify-content:space-between;gap:12px;align-items:center}
+.alert b{color:var(--warn);white-space:nowrap}
+.alert b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:4px;background:#c47a2c;margin-right:8px;vertical-align:2px}
+.alert.done{background:var(--soft);color:var(--muted)}
+.alert.done b{color:var(--muted)}.alert.done b::before{background:#9aa8a0}
+.alert .who2{white-space:nowrap}
+.alert>span{min-width:0}
+
+/* ボタン */
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;padding:4px 16px;font-size:14px;font-weight:700;white-space:nowrap;position:relative}
+.btn:hover{background:var(--accentdk);border-color:var(--accentdk)}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn.ghost:hover{background:var(--accentbg)}
+.btn.sm2{font-size:12px;padding:2px 12px}
+.btn:disabled{cursor:default}
+/* 時間がかかる操作：ボタンの中に3つの点（0.7秒） */
+.btn.busy{color:transparent!important}
+.btn.busy::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:currentColor;color:#fff;box-shadow:-12px 0 0 #fff,12px 0 0 #fff;animation:dots .9s infinite}
+.btn.ghost.busy::after{background:var(--accent);box-shadow:-12px 0 0 var(--accent),12px 0 0 var(--accent)}
+@keyframes dots{50%{opacity:.3}}
+
+/* 絞り込み：まとめた札（いま選んでいるものを白く浮かせる） */
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.seg{display:flex;background:var(--soft);border-radius:8px;padding:4px;flex:none}
+.seg button{border:0;background:none;padding:4px 12px;border-radius:6px;color:var(--muted);white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(24,61,45,.14)}
+.seg b{font-weight:500;font-size:12px;margin-left:4px}
+.seg button:disabled{opacity:.4;cursor:default}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:4px 12px;width:260px;color:var(--muted)}
+.search input{border:0;outline:0;flex:1;min-width:0;color:var(--ink)}
+.search input:focus-visible{box-shadow:none;border:0}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentbg)}
+
+/* 一覧と右の欄：欄は右から開く（開く0.3秒・閉じる0.2秒） */
+.split{display:grid;grid-template-columns:minmax(0,1fr) 0px;transition:grid-template-columns .2s var(--std)}
+.split.open{grid-template-columns:minmax(0,1fr) 440px;transition-duration:.3s;transition-timing-function:var(--out)}
+.drawer{overflow:hidden;min-width:0}
+.dwin{margin-left:24px;border-left:1px solid var(--line);padding-left:24px;min-height:480px}
+.dwin.swap{animation:fadein .15s var(--out)}
+.dtop{display:flex;align-items:flex-start;gap:8px}
+.dname{font-size:20px;font-weight:700;line-height:1.4}
+.dname small{font-size:14px;font-weight:400;color:var(--muted);margin-left:8px}
+.x{margin-left:auto;border:0;background:none;border-radius:6px;padding:4px;color:var(--muted)}
+.x:hover{background:var(--soft);color:var(--ink)}
+.back{display:none;border:0;background:none;color:var(--accent);font-weight:700;padding:0;margin-bottom:12px;align-items:center;gap:4px}
+/* 段階：6つの区切りの帯。済み・今・これから */
+.pg{display:flex;gap:2px;margin:12px 0 4px}.pg span{flex:1;height:6px;border-radius:2px;background:#e2e6e3}.pg span.ok{background:#9cc6b0}.pg span.now{background:var(--accent)}
+.pgl{font-size:12px;color:var(--muted)}.pgl b{color:var(--accent)}
+.dtabs{display:flex;gap:16px;border-bottom:1px solid var(--line);margin:16px 0}
+.dtabs button{border:0;background:none;padding:8px 0;color:var(--muted);position:relative;white-space:nowrap}
+.dtabs button:hover{color:var(--ink)}
+.dtabs button.on{color:var(--ink);font-weight:700}
+.dtabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--accent)}
+.dtabs .c{font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}
+.nextbox{background:var(--warnbg);border-radius:var(--r);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.nextbox b{color:var(--warn);margin-right:8px}
+.nextbox.ok{background:var(--soft)}.nextbox.ok b{color:var(--muted)}
+.dl{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;font-size:14px}
+.dl dt{color:var(--muted)}
+
+/* やりとり：顔の札＋名前＋時刻、新しく足した行は薄い緑から消えていく */
+.msgs{max-height:360px;overflow:auto;margin:0 -8px}
+.msg{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:8px;border-radius:6px}
+.av{width:32px;height:32px;border-radius:8px;background:var(--soft2);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--accent);letter-spacing:0}
+.msg .h{font-size:12px;color:var(--muted)}.msg .h b{color:var(--ink);font-size:14px;margin-right:8px}
+.org{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:8px;white-space:nowrap}
+.msg.new{animation:hl 1.2s var(--std)}
+@keyframes hl{from{background:var(--accentbg)}to{background:transparent}}
+.send{display:flex;gap:8px;margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:4px 4px 4px 12px;align-items:center}
+.send:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentbg)}
+.send input{flex:1;border:0;outline:0;min-width:0;padding:4px 0}
+.send input:focus-visible{box-shadow:none}
+.mini td{padding:8px 4px;font-size:14px}
+.mini tr.ok td{color:var(--muted)}
+.ck2{display:inline-flex;align-items:center;gap:4px}
+.dlist{list-style:none;font-size:14px}.dlist li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.empty{background:var(--soft);border-radius:var(--r);padding:24px 16px;text-align:center;color:var(--muted);font-size:14px}
+.empty b{display:block;color:var(--ink);margin-bottom:4px}
+
+/* 社内チャット（ポータルの中だけで完結する会話） */
+.tlist{display:flex;flex-direction:column;gap:4px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;border:0;background:none;border-radius:var(--r);padding:12px 16px}
+.trow:hover{background:#f5f8f6}
+.trow.on{background:var(--accentbg)}
+.trow .t1{font-weight:700}.trow .t2{grid-column:1/-1;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .t3{font-size:12px;color:var(--muted);text-align:right}
+.lnk{border:0;background:none;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:0;text-align:left}
+.lnk:hover{color:var(--accentdk)}
+.loose{padding:12px 0;border-bottom:1px solid var(--line)}
+.sug{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding:8px 12px;border-radius:6px;background:var(--accentbg);font-size:12px}
+
+/* 入力中の点・未読の数 */
+.typing .dots{display:inline-flex;gap:4px;margin-right:8px;vertical-align:middle}
+.typing .dots i{width:6px;height:6px;border-radius:3px;background:#9aa8a0;animation:dots .9s infinite}
+.typing .dots i:nth-child(2){animation-delay:.15s}.typing .dots i:nth-child(3){animation-delay:.3s}
+.unr{font-size:12px;font-weight:700;color:#fff;background:var(--accent);border-radius:4px;padding:0 8px;margin-right:8px;white-space:nowrap}
+/* スマホの通知の見本（ロック画面）と設定 */
+.pwrap{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.phone{width:240px;flex:none;border-radius:28px;background:var(--rail);padding:24px 12px 32px;color:#fff;box-shadow:0 0 0 6px #1d2a24}
+.ptime{text-align:center;font-size:36px;font-weight:500;line-height:1.2;letter-spacing:0}
+.pdate{text-align:center;font-size:12px;opacity:.85;margin-bottom:16px}
+.pn{background:rgba(255,255,255,.92);color:var(--ink);border-radius:12px;padding:8px 12px;margin-top:8px;font-size:12px;line-height:1.5}
+.pn.fresh{animation:pin .3s var(--out)}
+@keyframes pin{from{opacity:0;transform:translateY(-8px)}}
+.pnh{display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--muted);margin-bottom:2px}.pnh span:last-child{margin-left:auto}
+.pic{width:16px;height:16px;border-radius:4px;background:#fff;display:inline-grid;place-items:center;box-shadow:0 0 0 1px var(--line)}
+.pnb{color:var(--ink)}
+.pset{flex:1;min-width:220px}
+.sw{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+.sw input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+/* メールの受付 */
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;width:100%;text-align:left;border:0;background:none;border-radius:var(--r);padding:12px 16px;margin-bottom:4px}
+.mrow:hover{background:#f5f8f6}
+.mrow.on{background:var(--accentbg)}
+.mrow .ms{grid-column:1/-1;font-size:12px;color:var(--muted)}
+.mrow.un .mf{font-weight:700}
+.mrow.un .mf::before{content:"";display:inline-block;width:8px;height:8px;border-radius:4px;background:var(--accent);margin-right:8px;vertical-align:2px}
+.mbody{white-space:pre-wrap;background:var(--soft);border-radius:var(--r);padding:16px;font-size:14px}
+.chk{font-size:12px;font-weight:700;color:var(--warn);background:var(--warnbg);border-radius:4px;padding:0 4px;margin-left:8px;white-space:nowrap}
+.donemsg{margin-top:16px;padding:12px 16px;border-radius:var(--r);background:var(--accentbg);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+/* 読み取り中の骨組み（形だけ先に出す） */
+.sk{height:12px;border-radius:4px;background:linear-gradient(90deg,#eef1ef 0,#f6f8f7 50%,#eef1ef 100%);background-size:200% 100%;animation:sk 1.2s infinite linear;margin:8px 0}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* 書類 */
+.paper{max-width:640px;margin:0 auto;border:1px solid var(--line);border-radius:4px;padding:32px;background:#fff;box-shadow:0 8px 24px -16px rgba(24,61,45,.3)}
+.ph{display:flex;justify-content:space-between;font-size:12px;margin-bottom:16px}
+.paper h3{font-size:20px;text-align:center;letter-spacing:.2em;margin-bottom:16px}
+.paper h4{font-size:14px;margin:16px 0 8px}
+.pto{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--ink);padding-bottom:4px;margin-bottom:12px}
+.pto b{font-size:20px}
+.pt{margin:16px 0 8px}.pt th{background:none;padding:8px 4px;border-bottom:1px solid var(--line);border-radius:0}.pt td{padding:8px 4px}.pt .sum td{font-weight:700;border-top:2px solid var(--ink)}
+.pf{margin-top:24px;font-size:12px;color:var(--muted);text-align:right}
+.ck{list-style:none}.ck li{padding:4px 0}
+.ck li::before{content:"□";margin-right:8px;color:var(--muted)}.ck li.y::before{content:"✓";color:var(--accent);font-weight:700}
+.ph3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.ph3 div{border:1px dashed #c9d3cd;border-radius:6px;height:80px;display:grid;place-items:center;font-size:12px;color:var(--muted)}
+label.fl{display:block;font-size:12px;color:var(--muted)}
+label.fl select{display:block;width:100%;margin-top:4px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:14px;color:var(--ink);cursor:pointer}
+
+/* カレンダー */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.cal div{background:#fff;min-height:88px;padding:4px 8px;font-size:12px}
+.cal .hd{min-height:auto;text-align:center;color:var(--muted);background:var(--soft);padding:4px}
+.cal .off{background:#fafbfa}
+.cal .today{background:#f5faf7}
+.cal .today .dn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700}
+.ev{display:block;width:100%;text-align:left;border:0;font-size:12px;border-radius:4px;padding:0 4px;margin-top:2px;background:#fbeedd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev:hover{filter:brightness(.96)}
+.ev.af{background:#f1ece4}.ev.gen{background:#e3edf7}
+.rules{list-style:none;font-size:12px;color:var(--muted)}.rules li{padding:2px 0}
+/* 工事班ごとの週の表：今日の列に縦の線 */
+.wkw{overflow-x:auto}
+.wk{min-width:680px;table-layout:fixed}.wk th:first-child{width:88px}
+.wk td{vertical-align:top;height:80px;border-left:1px solid var(--line);padding:8px}
+.wk th.tdy{background:var(--accent);color:#fff;font-weight:700}
+.wk td.tdy{background:#f5faf7;box-shadow:inset 2px 0 0 var(--accent)}
+.job{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:4px 8px;margin-bottom:4px;font-size:12px;line-height:1.5;background:#fbeedd}
+.job.sv{background:#e3edf7}.job:hover{filter:brightness(.96)}
+
+/* グラフ */
+.legend{display:flex;gap:16px;font-size:12px;margin-bottom:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#chart svg{width:100%;height:auto;display:block}
+#chart rect{transition:opacity .15s var(--std)}#chart rect:hover{opacity:.85}
+.fun{display:grid;grid-template-columns:80px 1fr 40px;gap:8px;align-items:center;font-size:14px;margin-bottom:8px}
+.fun .bar2{height:12px;border-radius:2px;background:var(--accent);min-width:2px}
+.fun .n{text-align:right;font-variant-numeric:tabular-nums}
+
+/* 社内ナレッジ */
+.chat{display:flex;flex-direction:column;min-height:480px;max-width:880px}
+.chat .log{flex:1;padding:4px 0;min-height:240px}
+.bubble{max-width:78%;padding:12px 16px;border-radius:12px;margin-bottom:12px;font-size:14px;white-space:pre-wrap;animation:fadein .2s var(--out)}
+.bubble.me{margin-left:auto;background:var(--accentbg)}
+.bubble.bot{background:var(--soft)}
+.bubble .src{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
+.ask{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:9999px;padding:4px 12px;font-size:12px}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+
+/* 知らせ：右上に4秒だけ。中にボタンは置かない */
+.toasts{position:fixed;top:80px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:20;pointer-events:none}
+.toast{background:var(--ink);color:#fff;border-radius:8px;padding:12px 16px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px -8px rgba(0,0,0,.35);animation:tin .3s var(--out);max-width:360px}
+.toast .ic{color:#9fd6b8}
+.toast.out{animation:tout .2s var(--std) forwards}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+@keyframes tout{to{opacity:0;transform:translateY(-8px)}}
+
+/* スマホの上の帯とメニュー */
+.mbar{display:none}
+.mnav{display:none}
+
+/* 一覧の金額・担当・地域は1行のまま。欄を開いて狭いときは担当の列を外す（担当は右の欄に出ている） */
+td.n,td.tan,.sm{white-space:nowrap}
+@media (max-width:1439px){.split.open .tan{display:none}}
+/* 中くらいの幅（タブレット・小さいノートPC）：2列の画面は1列に、案件の詳細は一覧に替わって全幅で出す */
+@media (max-width:1199px){
+ .grid2{grid-template-columns:minmax(0,1fr);gap:48px;margin-bottom:48px}
+ .grid2>.sec{margin-bottom:0}
+ .grid2.rev{gap:32px}
+ .split.open{grid-template-columns:minmax(0,1fr)}
+ .split.open>.list{display:none}
+ .dwin{margin:0;border:0;padding:0;min-height:0}
+ .back{display:inline-flex}
+ .alert{flex-wrap:wrap}
+}
+/* さらに狭いとき（900px未満）：チャットとメールも1列に */
+@media (max-width:899px){.grid2.rev{grid-template-columns:minmax(0,1fr);margin-bottom:48px}.grid2.rev>.sec{margin-bottom:0}}
+/* 動きを減らす設定：移動・点滅をやめ、色が変わるだけにする */
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important}
+ button:active{transform:none}
+}
+
+/* スマホの幅：上の帯の「メニュー」から開く。右の欄は一覧に替わって全面に出る */
+@media (max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .rail{display:none}
+ .mbar{display:flex;justify-content:space-between;align-items:center;background:var(--rail);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:10}
+ .mbar b{font-size:14px}
+ .mbar button{border:1px solid #2c6650;background:none;color:#fff;border-radius:6px;padding:4px 12px;display:flex;gap:4px;align-items:center;font-size:12px}
+ .mnav.open{display:block;position:fixed;inset:52px 0 0;background:#fff;z-index:9;padding:16px;overflow:auto;animation:fadein .2s var(--out)}
+ .mnav button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:12px;border-radius:8px;font-size:16px;text-align:left}
+ .mnav button.on{background:var(--accentbg);color:var(--accent);font-weight:700}
+ .mnav .bd{margin-left:auto;background:#fbeedd;color:var(--warn);font-size:12px;font-weight:700;border-radius:4px;padding:0 8px}
+ main{padding:16px 16px 48px}
+ h1{font-size:20px}
+ .head{gap:8px;margin-bottom:16px}.hright{margin-left:0;width:100%}
+ .scope{text-align:left;margin-top:-8px}
+ .kpis{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:32px}.kpi{padding:12px 16px}
+ .grid2,.grid2.rev{grid-template-columns:minmax(0,1fr);gap:32px}
+ .sec{margin-bottom:32px}
+ .bar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.search{display:none}
+ .split.open{grid-template-columns:minmax(0,1fr)}
+ .split.open>.list{display:none}
+ .dwin{margin:0;border:0;padding:0;min-height:0}
+ .back{display:inline-flex}.x{display:none}
+ .dtabs{overflow-x:auto}
+ .tbl{overflow-x:auto}
+ table{min-width:520px}.mini,.pt{min-width:0}
+ td{white-space:nowrap}
+ .cal{min-width:520px}.cal div{min-height:64px;padding:2px 4px}
+ .alert{flex-wrap:wrap}
+ .paper{padding:16px}
+ .bubble{max-width:92%}
+ .toasts{left:16px;right:16px}
+}
+</style>
+</head>
+<body>
+<div class="mbar"><b>ECOライフホーム 社内ポータル</b><button id="mbtn" aria-expanded="false" aria-controls="mnav"></button></div>
+<div class="mnav" id="mnav"></div>
+<div class="app">
+<nav class="rail" id="rail" aria-label="メニュー"></nav>
+<main>
+  <div class="head">
+    <h1 id="title"></h1><span class="hsub" id="hsub"></span>
+    <div class="hright">
+      <span class="asof">2026年12月18日(金)時点</span><span class="sample">サンプル・架空のデータ</span>
+      <label class="who" for="who">だれの画面で見るか
+        <select id="who"><option value="eigyo1">営業担当1</option><option value="eigyo2">営業担当2</option><option value="koji">施工管理</option><option value="shacho">社長</option></select>
+      </label>
+    </div>
+  </div>
+  <p class="scope" id="scope"></p>
+
+  <!-- トップ -->
+  <section id="v-top" class="view">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="sec"><div class="h2"><span id="listTitle">担当しているお客様</span><span class="cnt" id="listCnt"></span></div><div class="tbl"><table><thead><tr><th>お客様</th><th>商品</th><th>状況</th><th>次にやること</th><th class="n">金額</th></tr></thead><tbody id="topList"></tbody></table></div></div>
+      <div class="sec"><div class="h2">連絡の漏れに注意<span class="cnt" id="alCnt"></span></div><div id="topAlerts"></div></div>
+    </div>
+  </section>
+
+  <!-- お客様・案件：一覧の右に詳細の欄 -->
+  <section id="v-cases" class="view hide">
+    <div class="bar"><div class="seg" id="seg"></div><label class="search"><span id="sic"></span><input id="find" placeholder="お客様の名前・地域で探す" aria-label="お客様の名前・地域で探す"></label></div>
+    <div class="split" id="split">
+      <div class="list"><div class="tbl"><table><thead><tr><th>お客様</th><th>商品</th><th>状況</th><th>次にやること</th><th class="tan">担当</th><th class="n">金額</th></tr></thead><tbody id="caseList"></tbody></table></div><div id="caseEmpty"></div></div>
+      <aside class="drawer" aria-label="案件の詳細"><div class="dwin" id="detail"></div></aside>
+    </div>
+  </section>
+
+  <!-- 社内チャット -->
+  <section id="v-chat" class="view hide">
+    <div class="grid2 rev">
+      <div>
+        <div class="sec"><div class="h2">案件ごとのスレッド<span class="cnt" id="tCnt"></span></div><p class="note" style="margin-bottom:12px">案件ごとの会話です。案件の画面で書いた内容もここに出ます。パソコンとスマホのどちらからでも書けます。</p><div class="tlist" id="tlist"></div></div>
+        <div class="sec"><div class="h2">全体の連絡</div><p class="note">案件に結び付かない連絡です。案件の話らしい投稿は、どの案件の話かを読み取って案件に移せます。</p><div id="loose"></div></div>
+      </div>
+      <div><div class="sec" id="thread"></div><div class="sec" id="phone"></div></div>
+    </div>
+  </section>
+
+  <!-- メールの受付 -->
+  <section id="v-mail" class="view hide">
+    <div class="grid2 rev">
+      <div class="sec"><div class="h2">受付のアドレスに届いたメール<span class="cnt">Outlook</span></div><div id="inbox"></div>
+        <p class="note" style="margin-top:12px">書き方がばらばらのメールでも、名前・地域・商品・内容を読み取ります。読み取れなかった所は「確かめが要る」と出します。</p></div>
+      <div class="sec" id="mailView"></div>
+    </div>
+  </section>
+
+  <!-- 書類 -->
+  <section id="v-docs" class="view hide">
+    <div class="grid2">
+      <div class="sec tile" style="padding:32px 24px"><div class="paper" id="paper"></div></div>
+      <div class="sec"><div class="h2">書類を作る</div><div id="docCtl"></div></div>
+    </div>
+  </section>
+
+  <!-- 営業の数字 -->
+  <section id="v-sales" class="view hide">
+    <div class="sec"><div class="h2">担当者ごとの今月の数字<span class="cnt">2026年12月</span></div>
+      <div class="tbl"><table><thead><tr><th>担当</th><th class="n">契約金額</th><th class="n">契約件数</th><th class="n">契約見込み金額</th><th class="n">提案中の件数</th></tr></thead><tbody id="salesTb"></tbody></table></div>
+      <p class="note" style="margin-top:8px">契約金額＝今月に契約した案件（工事中・完了を含む）の合計。契約見込み金額＝提案中の案件の合計。</p>
+    </div>
+    <div class="grid2" id="salesMore">
+      <div class="sec"><div class="h2">月ごとの契約金額<span class="cnt">2026年7月〜12月</span></div><div class="legend" id="legend"></div><div id="chart"></div>
+        <div class="tbl" style="margin-top:16px"><table><thead id="mth"></thead><tbody id="mtb"></tbody></table></div>
+        <p class="note" style="margin-top:8px">7〜11月は架空の数字です。12月は上の表と同じ計算です。</p></div>
+      <div class="sec"><div class="h2">状況ごとの案件の数</div><div id="funnel"></div></div>
+    </div>
+  </section>
+
+  <!-- 工事の予定・通知 -->
+  <section id="v-cal" class="view hide">
+    <div class="grid2">
+      <div class="sec"><div class="h2">2026年12月の工事・アフターの予定</div><div class="tbl"><div class="cal" id="cal"></div></div>
+        <p class="note" style="margin-top:8px">Googleカレンダーに各自が手で入れている予定を、ここにまとめて表示するイメージです。予定を押すと案件が開きます。</p></div>
+      <div class="sec"><div class="h2">通知（連絡したかの確認）<span class="cnt" id="calCnt"></span></div><div id="calAlerts"></div>
+        <p class="note" style="margin-top:8px">本番では、担当者のスマホやメールに通知を送れます。</p>
+        <div class="h2" style="margin-top:32px">通知の決まり（日数は仮）</div>
+        <ul class="rules"><li>工事の7日前から、お客様へ未連絡なら知らせる</li><li>点検の連絡日の14日前から知らせる</li><li>提案のあと7日、次の連絡が無ければ知らせる</li><li>書類の期限の14日前から知らせる</li></ul></div>
+    </div>
+    <div class="sec"><div class="h2">工事班ごとの予定</div><div class="bar"><div class="seg" id="wkSeg"></div></div>
+      <div class="wkw"><table class="wk" id="wk"></table></div>
+      <p class="note" style="margin-top:8px">案件の工事の予定（現地調査・着工）から作ります。押すと案件が開きます。</p></div>
+  </section>
+
+  <!-- アフター -->
+  <section id="v-after" class="view hide">
+    <div class="sec"><div class="h2">設置したお客様と点検の連絡</div>
+      <div class="tbl"><table><thead><tr><th>お客様</th><th>商品</th><th>設置日</th><th>設置から</th><th>次の点検の連絡</th><th>連絡</th><th>担当</th></tr></thead><tbody id="afterTb"></tbody></table></div>
+      <p class="note" style="margin-top:8px">本番では、設置日から点検の時期を出し、近づいたら担当者に通知します。</p>
+    </div>
+  </section>
+
+  <!-- 社内ナレッジ -->
+  <section id="v-bot" class="view hide">
+    <div class="chat">
+      <p class="note">工事でよくある質問・商品カタログ・過去のやりとりをもとに答えます。記録に無いことは推測で答えず、担当者への確認をお願いします。（このサンプルは決まった答えを返すだけです）</p>
+      <div class="ask" id="asks"></div>
+      <div class="log" id="log"></div>
+      <div class="send"><input id="q" placeholder="質問を入れる（例：着工前にお客様へ何を連絡する？）" aria-label="質問"><button class="btn" id="qs">聞く</button></div>
+    </div>
+  </section>
+</main>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script>
+// ===== 架空のデータ（すべてサンプル。実在のお客様・金額ではない） =====
+const TODAY=new Date(2026,11,18);
+const STAFF={eigyo1:"営業担当1",eigyo2:"営業担当2",koji:"施工管理",shacho:"社長"};
+const STAGES=["問い合わせ","提案中","契約","工事中","完了","アフター"];
+// 契約月：今月の契約に数えるかどうか／touch：提案中のお客様と最後に連絡した日
+const CASES=[
+ {id:1,name:"A様",area:"春日部市",item:"家庭用蓄電池",st:"工事中",tan:"eigyo1",yen:2180000,cm:"2026-12",koji:"2026-12-21",contacted:false},
+ {id:2,name:"B様",area:"越谷市",item:"太陽光＋蓄電池",st:"契約",tan:"eigyo1",yen:3450000,cm:"2026-12",koji:"2027-01-12",contacted:false},
+ {id:3,name:"C様",area:"さいたま市",item:"V2H",st:"提案中",tan:"eigyo1",yen:1980000,cm:"",koji:"",contacted:false,touch:"2026-12-16"},
+ {id:4,name:"D様",area:"草加市",item:"家庭用蓄電池",st:"提案中",tan:"eigyo1",yen:1650000,cm:"",koji:"",contacted:false,touch:"2026-12-09"},
+ {id:5,name:"E様",area:"久喜市",item:"住宅用太陽光",st:"アフター",tan:"eigyo1",yen:0,cm:"",koji:"",after:"2026-12-23",setDate:"2025-12-23"},
+ {id:6,name:"F様",area:"川口市",item:"家庭用蓄電池",st:"契約",tan:"eigyo2",yen:1890000,cm:"2026-12",koji:"2026-12-24",contacted:true},
+ {id:7,name:"G様",area:"上尾市",item:"EV充電設備",st:"完了",tan:"eigyo2",yen:420000,cm:"2026-12",koji:"2026-12-08",contacted:true,setDate:"2026-12-08",after:"2027-12-08"},
+ {id:8,name:"H様",area:"春日部市",item:"太陽光＋蓄電池",st:"提案中",tan:"eigyo2",yen:3120000,cm:"",koji:"",contacted:false,touch:"2026-12-04"},
+ {id:9,name:"I様",area:"野田市",item:"家庭用蓄電池",st:"問い合わせ",tan:"eigyo2",yen:0,cm:"",koji:"",contacted:false},
+ {id:10,name:"J様",area:"越谷市",item:"V2H",st:"工事中",tan:"eigyo2",yen:2050000,cm:"2026-11",koji:"2026-12-18",contacted:true},
+ {id:11,name:"K様",area:"蓮田市",item:"家庭用蓄電池",st:"アフター",tan:"eigyo1",yen:0,cm:"",koji:"",setDate:"2024-01-08",after:"2027-01-08"},
+ {id:12,name:"L様",area:"幸手市",item:"太陽光＋蓄電池",st:"アフター",tan:"eigyo2",yen:0,cm:"",koji:"",setDate:"2025-02-15",after:"2027-02-15"},
+];
+// 案件ごとのやりとり：［書いた人, 日時, 本文, 書いた機器（パソコン・スマホ・メール）, (書いた順の番号)］
+const THREADS={
+ 1:[["営業担当1","12/10 15:02","ご契約いただきました。着工は12/21(月)で調整済みです。","パソコン"],["施工管理","12/10 17:40","了解です。分電盤の位置を現地調査の写真で確認しました。","スマホ"],["営業担当1","12/16 11:15","お客様から、当日は在宅できるのが午前だけとのことです。","パソコン"]],
+ 2:[["営業担当1","12/14 13:20","太陽光と蓄電池のセットでご契約。補助金の申請書類を準備中です。","パソコン"]],
+ 3:[["営業担当1","12/15 18:05","V2Hのお見積りを提出。車種の確認待ちです。","パソコン"],["営業担当1","12/16 10:00","施工管理さん、駐車場から分電盤まで距離がある場合の追加工事の目安を教えてください。","スマホ"]],
+ 6:[["営業担当2","12/12 16:30","12/24(木)着工。お客様には12/19に連絡済みです。","パソコン"]],
+ 10:[["施工管理","12/18 08:10","本日着工。作業は夕方までの予定です。","スマホ"]],
+};
+// 「全体の連絡」に書かれた、案件に結び付いていない投稿
+const LOOSE=[
+ {id:1,who:"施工管理",time:"12/18 09:12",text:"来週のH様の現地調査、火曜の午後なら行けます。",guess:8},
+ {id:2,who:"社長",time:"12/18 08:30",text:"年末年始の休みは12/29〜1/4です。",guess:0},
+];
+// 受付のアドレスに届いたメール（書き方はばらばら）
+const MAILS=[
+ {id:1,from:"お問い合わせフォーム（HP）",time:"12/18 07:42",subj:"【お問い合わせ】蓄電池のお見積り",kind:"new",
+  body:"お名前：M様\nご住所：埼玉県白岡市\nお電話：090-0000-0000（架空）\nご相談の内容：家庭用蓄電池の見積\nご希望の連絡：12/26以降の土日",
+  f:[["お名前","M様",1],["地域","白岡市",1],["商品","家庭用蓄電池",1],["内容","見積の依頼",1],["連絡の希望","12/26以降の土日",1]],nc:{name:"M様",area:"白岡市",item:"家庭用蓄電池"},act:"新しい案件として登録"},
+ {id:2,from:"N様（個人のメール）",time:"12/18 06:15",subj:"蓄電池について",kind:"new",
+  body:"はじめまして。春日部に住んでいるNと申します。\n太陽光はもう付けているのですが、停電のときが心配で、蓄電池を考えています。一度お見積りをお願いできますか。\n平日は夕方以降なら電話に出られます。",
+  f:[["お名前","N様",1],["地域","春日部市",1],["商品","家庭用蓄電池（太陽光は設置済み）",1],["内容","見積の依頼",1],["連絡の希望","平日の夕方以降・電話",1],["電話番号","書かれていない",0]],nc:{name:"N様",area:"春日部市",item:"家庭用蓄電池"},act:"新しい案件として登録"},
+ {id:3,from:"B様",time:"12/17 21:03",subj:"Re: 補助金の書類について",kind:"case",cid:2,
+  body:"いつもお世話になっております。\n補助金の書類、記入して本日郵送しました。\n工事は1月12日で大丈夫です。よろしくお願いします。",
+  f:[["案件","B様（越谷市）太陽光＋蓄電池",1],["内容","補助金の書類を郵送した／工事日1/12で了承",1]],act:"B様の案件のやりとりに追加"},
+ {id:4,from:"部材の問屋（架空）",time:"12/17 16:40",subj:"出荷のご案内",kind:"case",cid:6,
+  body:"ECOライフホーム様\n下記の商品を出荷しました。\n・家庭用蓄電池 1台（F様邸分）\n到着予定：12月23日（水）午前",
+  f:[["案件","F様（川口市）家庭用蓄電池",1],["内容","部材の到着 12/23(水) 午前",1]],act:"F様の工事の予定に追加",sched:{step:"部材の到着",date:"2026-12-23",time:"午前"}},
+ {id:5,from:"広告のお知らせ（架空）",time:"12/17 10:00",subj:"年末セールのご案内",kind:"none",
+  body:"いつもご利用ありがとうございます。年末のセールのお知らせです。",f:[],note:"案件の話ではないため、取り込みません。"},
+];
+// 期限のあるやること
+const TASKS=[{id:1,cid:2,text:"補助金の申請書類を出す",due:"2026-12-25",done:false}];
+// 案件ごとの工事の予定（crew＝だれが行くか）
+const SCHED=[
+ {cid:1,step:"現地調査",date:"2026-11-28",time:"午前",crew:"工事班1",done:true},
+ {cid:1,step:"部材の到着",date:"2026-12-17",time:"",crew:"",done:true},
+ {cid:1,step:"着工",date:"2026-12-21",time:"午前",crew:"工事班1",done:false},
+ {cid:1,step:"完了報告",date:"2026-12-22",time:"",crew:"施工管理",done:false},
+ {cid:2,step:"現地調査",date:"2026-12-16",time:"午後",crew:"工事班2",done:true},
+ {cid:2,step:"部材の到着",date:"2027-01-08",time:"",crew:"",done:false},
+ {cid:2,step:"着工",date:"2027-01-12",time:"終日",crew:"工事班2",done:false},
+ {cid:3,step:"現地調査",date:"2026-12-26",time:"午前",crew:"工事班1",done:false},
+ {cid:6,step:"現地調査",date:"2026-12-05",time:"午前",crew:"工事班1",done:true},
+ {cid:6,step:"部材の到着",date:"",time:"",crew:"",done:false},
+ {cid:6,step:"着工",date:"2026-12-24",time:"終日",crew:"工事班1",done:false},
+ {cid:7,step:"着工",date:"2026-12-08",time:"終日",crew:"工事班1",done:true},
+ {cid:7,step:"完了報告",date:"2026-12-08",time:"",crew:"施工管理",done:true},
+ {cid:8,step:"現地調査",date:"2026-12-22",time:"午後",crew:"工事班2",done:false},
+ {cid:10,step:"着工",date:"2026-12-18",time:"終日",crew:"工事班2",done:false},
+ {cid:10,step:"完了報告",date:"2026-12-19",time:"",crew:"施工管理",done:false},
+];
+// 作った書類
+const DOCS=[{cid:1,type:"見積書",ver:2,time:"12/09"},{cid:3,type:"見積書",ver:1,time:"12/15"}];
+// 見積書の明細の名前と、工事の報告書の作業の内容（商品ごと）
+const ITEMS={"家庭用蓄電池":["家庭用蓄電池 本体","設置工事（基礎・配線）","申請・諸経費"],"太陽光＋蓄電池":["太陽光パネル・蓄電池 本体","設置工事（架台・配線）","申請・諸経費"],"V2H":["V2H 本体","設置工事（配線・分電盤）","申請・諸経費"],"EV充電設備":["EV充電設備 本体","設置工事（配線）","諸経費"],"住宅用太陽光":["太陽光パネル 本体","設置工事（架台・配線）","申請・諸経費"]};
+const WORK={"家庭用蓄電池":["本体の設置","分電盤との接続","動作の確認","お客様への使い方の説明"],"太陽光＋蓄電池":["パネルの設置","蓄電池の設置","分電盤との接続","発電と充電の確認","お客様への使い方の説明"],"V2H":["本体の設置","分電盤までの配線","車をつないで充電・給電の確認","お客様への使い方の説明"],"EV充電設備":["本体の設置","配線","充電の確認","お客様への使い方の説明"]};
+// 月ごとの契約金額（7〜11月は架空。12月は案件から計算）
+const MONTHS=["7月","8月","9月","10月","11月","12月"];
+const HIST={eigyo1:[3800000,2900000,4600000,3300000,4100000],eigyo2:[3100000,3600000,2400000,3950000,4250000]};
+const COL={eigyo1:"#1f7a55",eigyo2:"#3d6fb0"};
+const FAQ=[
+ {k:["着工前","連絡","前日"],a:"着工の3日前までに、お客様へ電話で次の3点を伝えます。\n・工事の日と到着の時間\n・停電する時間の目安\n・分電盤まわりの片付けのお願い",src:"参照：工事でよくある質問 No.3（サンプル）"},
+ {k:["停電","時間"],a:"工事中に停電する時間があります。目安はこれまでの記録をもとに、お客様に事前に伝えています。くわしい時間は機種と現場によって変わるため、施工管理に確認してください。",src:"参照：工事でよくある質問 No.7（サンプル）"},
+ {k:["V2H","分電盤","距離","追加"],a:"過去のやりとりでは、駐車場から分電盤までの距離が長い場合は、現地調査の時点で施工管理が追加工事の有無を判断していました。金額はこの記録からは答えられません。施工管理に確認してください。",src:"参照：案件のやりとり（C様の件と類似の過去案件・サンプル）"},
+ {k:["カタログ","新商品","商品"],a:"商品カタログは、取り扱いメーカーごとにここへ入れておくと、型番・容量・大きさなどを答えられるようになります。（このサンプルにはカタログを入れていません）",src:"参照：商品カタログ（未登録）"},
+];
+const FALLBACK="社内の記録に、この質問に当てはまるものが見つかりませんでした。推測では答えられないので、担当者（工事のことは施工管理）に確認してください。";
+
+// 線のアイコン（太さ1.6にそろえて手で描いたもの）
+const IC={
+ home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 010 6.4M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/>',
+ doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ tool:'<path d="M14.5 6.5a4 4 0 015 5L12 19l-3 1 1-3 7.5-7.5"/><path d="M4 4l6 6"/>',
+ book:'<path d="M4 4h7a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-5a2 2 0 00-2 2"/><path d="M20 4v14h-5a2 2 0 00-2 2"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ check:'<path d="M5 12l5 5 9-10"/>',
+ left:'<path d="M15 5l-7 7 7 7"/>',
+ search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+ leaf:'<path d="M5 19c0-9 6-14 15-14-1 9-6 14-15 14z" fill="#1f6b4a" stroke="none"/>',
+};
+const ico=(k,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+// メニュー：［画面, アイコン, 帯の短い名前, 正式な名前］。nullは区切り線
+const NAV=[["top","home","トップ","トップ"],["cases","users","案件","お客様・案件"],["chat","chat","チャット","社内チャット"],["mail","mail","メール","メールの受付"],["cal","cal","工事","工事の予定・通知"],null,["sales","chart","数字","営業の数字"],["docs","doc","書類","書類"],["after","tool","アフター","アフター"],["bot","book","ナレッジ","社内ナレッジ"]];
+
+// ===== 画面の状態 =====
+let who="eigyo1",view="top",filter="すべて",sel=1,mailSel=1,docCase=1,docType="見積書",wk=1,seq=0,lastSeq=-1;
+let open=!matchMedia("(max-width:1199px)").matches,dtab="やりとり",find="",tsel=null,swap=false,prevView="",reading=0;
+const man=v=>(v/10000).toLocaleString()+"万円";
+const yen=v=>v.toLocaleString()+"円";
+const ymd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const md=s=>{const d=ymd(s);return (d.getMonth()+1)+"/"+d.getDate()+"("+"日月火水木金土"[d.getDay()]+")"};
+const days=s=>Math.round((ymd(s)-TODAY)/864e5);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const NOW="12/18 いま";
+// やりとりの並び順（新しく書いたものがいちばん新しい）
+const tkey=m=>{if(m[4])return 2e9+m[4];const[a,b]=m[1].split(" ");const[mo,d]=a.split("/").map(Number);const[h,mi]=b.split(":").map(Number);return mo*1e6+d*1e4+h*100+mi};
+const lastKey=id=>Math.max(...THREADS[id].map(tkey));
+const caseOf=id=>CASES.find(c=>c.id===id);
+const av=n=>n.slice(0,2);
+
+// 見える範囲：営業は自分の担当だけ／施工管理は現地調査から先／社長は全部
+function visible(){
+  if(who==="shacho")return CASES;
+  if(who==="koji")return CASES.filter(c=>["契約","工事中","完了","アフター"].includes(c.st)||SCHED.some(s=>s.cid===c.id&&s.step==="現地調査"&&!s.done));
+  return CASES.filter(c=>c.tan===who);
+}
+const SCOPE={eigyo1:"自分が担当のお客様だけ見えます",eigyo2:"自分が担当のお客様だけ見えます",koji:"現地調査から先の案件（工事・アフター）が見えます",shacho:"すべての案件と全員の数字が見えます"};
+
+// 通知：工事の7日前から／点検の連絡の14日前から／提案から7日／書類の期限の14日前から
+function alerts(list){
+  const out=[];
+  list.forEach(c=>{
+    if(c.koji&&days(c.koji)>=0&&days(c.koji)<=7)out.push({c,id:c.id,kind:"koji",text:`工事 ${md(c.koji)}（${days(c.koji)?"あと"+days(c.koji)+"日":"本日"}）`,done:c.contacted});
+    if(c.after&&days(c.after)>=0&&days(c.after)<=14)out.push({c,id:c.id,kind:"af",text:`点検の連絡 ${md(c.after)}（設置から1年）`,done:!!c.afDone});
+    if(who!=="koji"&&c.st==="提案中"&&c.touch&&-days(c.touch)>=7)out.push({c,id:c.id,kind:"fu",text:`提案のあと${-days(c.touch)}日、次の連絡がまだ`,done:!!c.fuDone});
+  });
+  TASKS.forEach(t=>{const c=list.find(x=>x.id===t.cid);if(c&&days(t.due)>=0&&days(t.due)<=14)out.push({c,id:t.id,kind:"task",text:`${t.text}（期限 ${md(t.due)}）`,done:t.done});});
+  return out;
+}
+function alertHtml(a){
+  return a.map(x=>{const task=x.kind==="task";const lab=x.done?(task?"済み":"連絡済み"):(task?"未対応":"未連絡");
+    return `<div class="alert ${x.done?"done":""}"><span><b>${lab}</b>　<span class="who2">${x.c.name}（${x.c.area}）</span><wbr><span class="nw">${x.text}</span></span>${x.done?"":`<button class="btn ghost sm2" onclick="markDone(${x.id},'${x.kind}')">${task?"済みにする":"連絡した"}</button>`}</div>`}).join("")||`<div class="empty"><b>今は注意することはありません</b>工事・点検・提案のあとの連絡は、近づくとここに出ます。</div>`;
+}
+function markDone(id,kind){
+  if(kind==="task"){const t=TASKS.find(t=>t.id===id);t.done=true;render();toast(`${caseOf(t.cid).name}の「${t.text}」を済みにしました`);return;}
+  const c=caseOf(id);if(kind==="koji")c.contacted=true;else if(kind==="af")c.afDone=true;else{c.fuDone=true;c.touch="2026-12-18";}render();toast(`${c.name}を「連絡済み」にしました`);
+}
+// 案件ごとの「次にやること」：通知があればそれ、無ければ次の工事の予定
+function nextOf(c,al){
+  const a=al.find(x=>x.c.id===c.id&&!x.done);
+  if(a)return {text:a.text,warn:true,a};
+  const s=SCHED.filter(s=>s.cid===c.id&&!s.done&&s.date).sort((a,b)=>a.date<b.date?-1:1)[0];
+  if(s)return {text:`${s.step} ${md(s.date)}${s.time?" "+s.time:""}`,warn:false};
+  if(c.st==="提案中"&&c.touch)return {text:`最後の連絡 ${md(c.touch)}`,warn:false};
+  if(c.after)return {text:`次の点検 ${c.after.slice(0,4)}年${md(c.after)}`,warn:false};
+  if(c.st==="問い合わせ")return {text:"最初の連絡",warn:false};
+  return {text:"—",warn:false};
+}
+
+// 数字：契約金額（今月契約）と契約見込み（提案中）
+function nums(list){
+  const con=list.filter(c=>c.cm==="2026-12");
+  const pro=list.filter(c=>c.st==="提案中");
+  return {conYen:con.reduce((s,c)=>s+c.yen,0),conN:con.length,proYen:pro.reduce((s,c)=>s+c.yen,0),proN:pro.length};
+}
+const series=p=>[...HIST[p],nums(CASES.filter(c=>c.tan===p)).conYen];
+
+// 月ごとの契約金額のグラフ（担当ごとに積み上げ）
+function chart(people){
+  const W=600,H=240,L=48,B=28,T=24,max=10000000,ph=H-T-B,step=(W-L-8)/6,bw=40;
+  const ser={};people.forEach(p=>ser[p]=series(p));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="月ごとの契約金額"><text x="${L-8}" y="12" text-anchor="end" font-size="12" fill="#5d6b63">万円</text>`;
+  [0,2500000,5000000,7500000,10000000].forEach(v=>{const y=T+ph*(1-v/max);s+=`<line x1="${L}" x2="${W-8}" y1="${y}" y2="${y}" stroke="#e2e6e3"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" fill="#5d6b63">${(v/10000).toLocaleString()}</text>`});
+  MONTHS.forEach((m,i)=>{
+    const cx=L+step*i+step/2;let base=0;
+    people.forEach((p,k)=>{const v=ser[p][i];const h=ph*v/max;const y=T+ph*(1-(base+v)/max);const gap=k>0?2:0;
+      s+=`<rect x="${cx-bw/2}" y="${y}" width="${bw}" height="${Math.max(h-gap,0)}" rx="2" fill="${COL[p]}"><title>${m}　${STAFF[p]}　${man(v)}</title></rect>`;base+=v;});
+    s+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="12" fill="#5d6b63">${m}</text>`;
+    if(i===MONTHS.length-1)s+=`<text x="${cx}" y="${T+ph*(1-base/max)-8}" text-anchor="middle" font-size="12" font-weight="700" fill="#1d2a24">${man(base)}</text>`;
+  });
+  return s+"</svg>";
+}
+
+// 書類の中身（案件の情報から作る）
+function paper(c,t){
+  const head=`<div class="ph"><span>株式会社ECOライフホーム</span><span class="note">サンプル（架空）</span></div>`;
+  const foot=`<p class="pf">株式会社ECOライフホーム　埼玉県春日部市中央3-11-12</p>`;
+  if(t==="見積書"){
+    const a=Math.round(c.yen*0.7/1000)*1000,b=Math.round(c.yen*0.22/1000)*1000,r=c.yen-a-b,nm=ITEMS[c.item];
+    return head+`<h3>御見積書</h3><div class="pto"><b>${c.name}</b><span class="note">発行日 2026年12月18日</span></div>
+    <dl class="dl"><dt>件名</dt><dd>${c.item} 設置工事</dd><dt>工事の場所</dt><dd>埼玉県${c.area}</dd><dt>担当</dt><dd>${STAFF[c.tan]}</dd></dl>
+    <table class="pt"><thead><tr><th>内容</th><th class="n">金額</th></tr></thead><tbody>${[[nm[0],a],[nm[1],b],[nm[2],r]].map(x=>`<tr><td>${x[0]}</td><td class="n">${yen(x[1])}</td></tr>`).join("")}<tr class="sum"><td>合計（税込）</td><td class="n">${yen(c.yen)}</td></tr></tbody></table>
+    <p class="note">うち消費税（10%）${yen(Math.floor(c.yen*10/110))}。内訳の割合は架空です。</p>`+foot;
+  }
+  const k=SCHED.find(s=>s.cid===c.id&&s.step==="着工");const fin=c.st==="完了"||c.st==="アフター";
+  return head+`<h3>工事の報告書</h3><div class="pto"><b>${c.name}</b><span class="note">工事日 ${md(k.date)}</span></div>
+  <dl class="dl"><dt>工事の場所</dt><dd>埼玉県${c.area}</dd><dt>商品</dt><dd>${c.item}</dd><dt>作業した人</dt><dd>${k.crew}</dd></dl>
+  <h4>作業の内容</h4><ul class="ck">${WORK[c.item].map(w=>`<li class="${fin?"y":""}">${w}</li>`).join("")}</ul>
+  ${fin?"":`<p class="note">工事が終わったら、現場でチェックと写真を入れます。</p>`}
+  <div class="ph3"><div>写真（工事の前）</div><div>写真（工事のあと）</div><div>写真（分電盤）</div></div>
+  ${fin&&c.after?`<p style="margin-top:16px">次の点検：${c.after.slice(0,4)}年${md(c.after)}</p>`:""}`+foot;
+}
+const typingHtml=id=>typing&&typing.id===id?`<div class="msg typing"><div class="av">${av(typing.from)}</div><div><div class="h"><b>${typing.from}</b></div><span class="dots" aria-label="入力中"><i></i><i></i><i></i></span><span class="note">入力中</span></div></div>`:"";
+const msgHtml=m=>`<div class="msg ${m[4]&&m[4]===lastSeq?"new":""}"><div class="av">${av(m[0])}</div><div><div class="h"><b>${m[0]}</b>${m[1]}<span class="org">${m[3]}</span></div>${esc(m[2])}</div></div>`;
+
+function render(){
+  const list=visible();
+  const al=alerts(list);
+  const nb=al.filter(a=>!a.done).length,mb=MAILS.filter(m=>!m.done&&m.kind!=="none").length;
+  if(view==="chat"&&tsel)unread[tsel]=0;
+  if(view==="cases"&&open&&dtab==="やりとり"&&sel)unread[sel]=0;
+  const ub=list.reduce((a,c)=>a+(unread[c.id]||0),0);
+  const badge={mail:mb,cal:nb,chat:ub};
+  // メニュー（左の帯とスマホのメニュー）
+  document.getElementById("rail").innerHTML=`<div class="mark" title="ECOライフホーム 社内ポータル">${ico("leaf",24)}</div>`+NAV.map(n=>n?`<button class="${n[0]===view?"on":""}" aria-current="${n[0]===view?"page":"false"}" title="${n[3]}" onclick="go('${n[0]}')">${ico(n[1],20)}${n[2]}${badge[n[0]]?`<span class="bd">${badge[n[0]]}</span>`:""}</button>`:`<div class="sep"></div>`).join("");
+  document.getElementById("mnav").innerHTML=NAV.filter(Boolean).map(n=>`<button class="${n[0]===view?"on":""}" onclick="go('${n[0]}');toggleMenu(false)">${ico(n[1],20)}${n[3]}${badge[n[0]]?`<span class="bd">${badge[n[0]]}</span>`:""}</button>`).join("");
+  document.getElementById("scope").textContent=STAFF[who]+"の画面："+SCOPE[who];
+  document.querySelectorAll("main section.view").forEach(s=>{const on=s.id==="v-"+view;s.classList.toggle("hide",!on);if(on&&prevView!==view){s.style.animation="none";s.offsetHeight;s.style.animation="";}});
+  prevView=view;
+  const titles={top:{eigyo1:"営業のトップ",eigyo2:"営業のトップ",koji:"工事のトップ",shacho:"社長のトップ"}[who],cases:"お客様・案件",chat:"社内チャット",mail:"メールの受付",docs:"書類",sales:"営業の数字",cal:"工事の予定・通知",after:"アフター",bot:"社内ナレッジ"};
+  document.getElementById("title").textContent=titles[view];
+  document.title=titles[view]+"｜ECOライフホーム 社内ポータル（サンプル）";
+
+  // トップ
+  const n=nums(list);
+  const thisWeek=list.filter(c=>c.koji&&days(c.koji)>=-4&&days(c.koji)<=2).length; // 12/14(月)〜12/20(日)
+  const k=who==="koji"
+    ?[["今週の工事",thisWeek+"<small>件</small>",1],["未連絡の工事",al.filter(a=>!a.done&&a.kind==="koji").length+"<small>件</small>"],["工事中",list.filter(c=>c.st==="工事中").length+"<small>件</small>"],["アフター",list.filter(c=>c.st==="アフター").length+"<small>件</small>"]]
+    :[["今月の契約金額",man(n.conYen).replace("万円","<small>万円</small>"),1],["契約見込み金額",man(n.proYen).replace("万円","<small>万円</small>")],["提案中の案件",n.proN+"<small>件</small>"],["今週の着工",thisWeek+"<small>件</small>"]];
+  document.getElementById("kpis").innerHTML=k.map(x=>`<div class="tile kpi ${x[2]?"main":""}"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join("");
+  document.getElementById("listTitle").textContent=who==="shacho"?"すべてのお客様":who==="koji"?"工事・アフターの案件":"担当しているお客様";
+  document.getElementById("listCnt").textContent=list.length+"件";
+  document.getElementById("hsub").textContent=view==="cases"?`${list.length}件`:"";
+  document.getElementById("topList").innerHTML=list.map(c=>{const x=nextOf(c,al);return `<tr class="row" onclick="openCase(${c.id})"><td><b>${c.name}</b><span class="sm">${c.area}</span></td><td>${c.item}</td><td><span class="st st-${c.st}">${c.st}</span></td><td class="nx ${x.warn?"w":""}">${x.text}</td><td class="n">${c.yen?man(c.yen):"—"}</td></tr>`}).join("");
+  document.getElementById("alCnt").textContent=nb?`未対応 ${nb}件`:"";
+  document.getElementById("topAlerts").innerHTML=alertHtml(al);
+
+  // お客様・案件
+  document.getElementById("seg").innerHTML=["すべて",...STAGES].map(s=>{const cnt=s==="すべて"?list.length:list.filter(c=>c.st===s).length;return `<button class="${s===filter?"on":""}" onclick="filter='${s}';render()">${s}<b>${cnt}</b></button>`}).join("");
+  const fl=list.filter(c=>(filter==="すべて"||c.st===filter)&&(!find||(c.name+c.area+c.item).includes(find)));
+  document.getElementById("caseList").innerHTML=fl.map(c=>{const x=nextOf(c,al);return `<tr class="row ${open&&c.id===sel?"sel":""}" onclick="openCase(${c.id})"><td><b>${c.name}</b><span class="sm">${c.area}</span></td><td>${c.item}</td><td><span class="st st-${c.st}">${c.st}</span></td><td class="nx ${x.warn?"w":""}">${x.text}</td><td class="tan">${STAFF[c.tan]}</td><td class="n">${c.yen?man(c.yen):"—"}</td></tr>`}).join("");
+  document.getElementById("caseEmpty").innerHTML=fl.length?"":`<div class="empty" style="margin-top:16px"><b>当てはまる案件はありません</b>${find?"探す言葉を変えるか、":""}上の絞り込みを「すべて」に戻してください。</div>`;
+  if(!list.some(c=>c.id===sel))sel=list[0]?.id;
+  document.getElementById("split").classList.toggle("open",open&&!!sel);
+  const c=caseOf(sel);
+  const det=document.getElementById("detail");
+  if(c){
+    const ki=STAGES.indexOf(c.st);
+    const sc=SCHED.filter(s=>s.cid===c.id).sort((a,b)=>(a.date||"9")<(b.date||"9")?-1:1);
+    const dc=DOCS.filter(d=>d.cid===c.id);
+    const th=THREADS[c.id]||[];
+    const x=nextOf(c,al);
+    const tabs=[["やりとり",th.length],["工事の予定",sc.length],["書類",dc.length],["お客様の情報",""]];
+    let body="";
+    if(dtab==="やりとり")body=`<div class="msgs" id="msgs">${th.map(msgHtml).join("")+typingHtml(c.id)||`<div class="empty"><b>まだやりとりはありません</b>下の欄に書くと、この案件に関わる人に届きます。</div>`}</div>
+      <div class="send"><input id="msgIn" placeholder="この案件について書く" aria-label="この案件について書く" onkeydown="if(event.key==='Enter'&&!event.isComposing)post()"><button class="btn" onclick="post()">送る</button></div>
+      <p class="note" style="margin-top:8px">書くと、この案件の担当と施工管理のスマホに通知が届きます（本番）。</p>`;
+    else if(dtab==="工事の予定")body=sc.length?`<table class="mini"><tbody>${sc.map(s=>`<tr class="${s.done?"ok":""}"><td>${s.step}</td><td>${s.date?md(s.date):"未定"}${s.time?" "+s.time:""}</td><td>${s.crew||"—"}</td><td>${s.done?`<span class="ck2">${ico("check",14)}済み</span>`:'<span class="note">予定</span>'}</td></tr>`).join("")}</tbody></table>`:`<div class="empty"><b>まだ工事の予定はありません</b>現地調査の日が決まると、ここと工事班の予定に入ります。</div>`;
+    else if(dtab==="書類")body=(dc.length?`<ul class="dlist">${dc.map(d=>`<li><span>${d.type}（第${d.ver}版）</span><span class="note">${d.time} 作成</span></li>`).join("")}</ul>`:`<div class="empty"><b>まだ書類はありません</b>${c.yen?"見積書は、案件の情報から作れます。":"金額が決まると、見積書を作れます。"}</div>`)+(c.yen?`<button class="btn ghost" style="margin-top:16px" onclick="makeDoc(${c.id})">書類を作る</button>`:"");
+    else body=`<dl class="dl"><dt>お客様</dt><dd>${c.name}</dd><dt>地域</dt><dd>埼玉県${c.area}</dd><dt>商品</dt><dd>${c.item}</dd><dt>担当</dt><dd>${STAFF[c.tan]}</dd><dt>金額</dt><dd>${c.yen?man(c.yen):"—"}</dd><dt>工事日</dt><dd>${c.koji?md(c.koji):"—"}</dd>${c.setDate?`<dt>設置日</dt><dd>${c.setDate.slice(0,4)}年${md(c.setDate)}</dd>`:""}</dl>`;
+    det.innerHTML=`<button class="back" onclick="closeCase()">${ico("left",16)}一覧に戻る</button>
+      <div class="dtop"><div class="dname">${c.name}<small>${c.area}・${c.item}</small></div><button class="x" onclick="closeCase()" aria-label="詳細の欄を閉じる" title="閉じる">${ico("x")}</button></div>
+      <div class="pg" aria-hidden="true">${STAGES.map((s,i)=>`<span class="${i<ki?"ok":i===ki?"now":""}"></span>`).join("")}</div>
+      <div class="pgl">今の段階 <b>${c.st}</b>（6段階のうち${ki+1}番目）・担当 ${STAFF[c.tan]}・${c.yen?man(c.yen):"金額未定"}</div>
+      <div class="dtabs" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${t[0]===dtab}" class="${t[0]===dtab?"on":""}" onclick="dtab='${t[0]}';swap=true;render()">${t[0]}${t[1]!==""?`<span class="c">${t[1]}</span>`:""}</button>`).join("")}</div>
+      ${x.warn&&x.a?`<div class="nextbox"><span><b>次にやること</b>${x.text}</span><button class="btn ghost sm2" onclick="markDone(${x.a.id},'${x.a.kind}')">${x.a.kind==="task"?"済みにする":"連絡した"}</button></div>`:`<div class="nextbox ok"><span><b>次にやること</b>${x.text}</span></div>`}
+      ${body}`;
+    if(swap){det.classList.remove("swap");det.offsetHeight;det.classList.add("swap");swap=false;}
+    const ms=document.getElementById("msgs");if(ms)ms.scrollTop=ms.scrollHeight;
+  }else det.innerHTML=`<div class="empty"><b>見られる案件がありません</b></div>`;
+
+  // 社内チャット：左にスレッドの一覧、右で開く
+  const tl=list.filter(c=>THREADS[c.id]&&THREADS[c.id].length).sort((a,b)=>lastKey(b.id)-lastKey(a.id));
+  if(!tl.some(c=>c.id===tsel))tsel=tl[0]?.id;
+  document.getElementById("tCnt").textContent=tl.length+"件";
+  document.getElementById("tlist").innerHTML=tl.map(c=>{const t=THREADS[c.id],m=t[t.length-1];return `<button class="trow ${c.id===tsel?"on":""}" onclick="tsel=${c.id};render();if(matchMedia('(max-width:899px)').matches)document.getElementById('thread').scrollIntoView({block:'start'})"><span class="t1">${c.name}（${c.area}）${c.item}</span><span class="t3">${unread[c.id]?`<span class="unr">未読 ${unread[c.id]}</span>`:""}<span class="st st-${c.st}">${c.st}</span></span><span class="t2">${m[0]}：${esc(m[2])}</span></button>`}).join("")||`<div class="empty"><b>見られるスレッドがありません</b></div>`;
+  const tc=caseOf(tsel);
+  document.getElementById("thread").innerHTML=tc?`<div class="h2" style="flex-wrap:wrap"><span class="nw">案件：</span><button class="lnk" onclick="openCase(${tc.id})">${tc.name}（${tc.area}）${tc.item}</button><span class="st st-${tc.st}">${tc.st}</span><span class="cnt">${THREADS[tc.id].length}件</span></div>
+    <div class="msgs" id="tmsgs">${THREADS[tc.id].map(msgHtml).join("")+typingHtml(tc.id)}</div>
+    <div class="send"><input id="rp" placeholder="このスレッドに返信" aria-label="このスレッドに返信" onkeydown="if(event.key==='Enter'&&!event.isComposing)reply(${tc.id})"><button class="btn" onclick="reply(${tc.id})">返信</button></div>
+    <p class="note" style="margin-top:8px">返信は案件のやりとりと同じものです。どちらで書いても両方に出ます。</p>`:"";
+  const tm=document.getElementById("tmsgs");if(tm)tm.scrollTop=tm.scrollHeight;
+  const nl=notifs.filter(n=>list.some(c=>c.id===n.id)).slice(0,3);
+  const sample=nl.length?nl:[{id:1,from:"施工管理",text:"了解です。分電盤の位置を現地調査の写真で確認しました。",old:1}];
+  document.getElementById("phone").innerHTML=`<div class="h2">スマホへの通知<span class="cnt">本番のイメージ</span></div>
+    <div class="pwrap"><div class="phone" aria-label="スマホのロック画面の見本"><div class="ptime">8:30</div><div class="pdate">12月18日 金曜日</div>
+    ${sample.map(n=>{const c=caseOf(n.id);return `<div class="pn ${n.old?"":"fresh"}"><div class="pnh"><span class="pic">${ico("leaf",12)}</span>社内ポータル<span>${n.old?"12/10":"いま"}</span></div><b>${c.name}（${c.area}）${n.from}</b><div class="pnb">${esc(n.text)}</div></div>`}).join("")}
+    </div><div class="pset"><div class="h2" style="font-size:14px">通知するとき</div>${NSET.map(x=>`<label class="sw"><input type="checkbox" ${nset[x[0]]?"checked":""} onchange="nset['${x[0]}']=this.checked;toast(this.checked?'「${x[1]}」の通知をオンにしました':'「${x[1]}」の通知をオフにしました')"><span>${x[1]}</span></label>`).join("")}
+    <p class="note" style="margin-top:12px">通知を押すと、その案件のやりとりが開きます。設定は一人ずつ変えられます。iPhone は、ポータルをホーム画面に追加すると通知が届きます。</p></div></div>`;
+  document.getElementById("loose").innerHTML=LOOSE.map(l=>{const g=l.guess?caseOf(l.guess):null;
+    return `<div class="loose"><b>${l.who}</b><span class="note">　${l.time}</span><div>${l.text}</div>${l.done?`<p class="note">${g.name}の案件のやりとりに移しました。</p>`:g?`<div class="sug"><span>${g.name}（${g.area}）の案件の話のようです</span><button class="btn ghost sm2" onclick="pick(${l.id},this)">この案件に追加</button></div>`:`<p class="note">案件の話ではないので、そのままにします。</p>`}</div>`}).join("");
+
+  // メールの受付
+  document.getElementById("inbox").innerHTML=MAILS.map(m=>`<button class="mrow ${m.id===mailSel?"on":""} ${m.done||m.kind==="none"?"":"un"}" onclick="mailSel=${m.id};reading=0;render();if(matchMedia('(max-width:899px)').matches)document.getElementById('mailView').scrollIntoView({block:'start'})"><span class="mf">${m.from}</span><span class="note">${m.time}</span><span class="ms">${m.subj}</span></button>`).join("");
+  const ml=MAILS.find(x=>x.id===mailSel);
+  const canOpen=ml.cid&&list.some(x=>x.id===ml.cid);
+  document.getElementById("mailView").innerHTML=`<div class="h2">${ml.subj}</div><p class="note" style="margin:-8px 0 12px">${ml.from}　${ml.time}</p><div class="mbody">${esc(ml.body)}</div>
+    <div class="h2" style="margin-top:24px">読み取った内容</div>`+(ml.kind==="none"?`<p class="note">${ml.note}</p>`:
+    `<dl class="dl">${ml.f.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}${f[2]?"":'<span class="chk">確かめが要る</span>'}</dd>`).join("")}</dl>`+
+    (ml.done?`<div class="donemsg"><span>${ml.doneText}</span>${canOpen?`<button class="btn ghost sm2" onclick="openCase(${ml.cid})">案件を開く</button>`:""}</div>`:`<div style="margin-top:16px"><button class="btn" onclick="takeMail(${ml.id},this)">${ml.act}</button></div>`));
+
+  // 書類
+  const dl=list.filter(c=>c.yen>0);
+  if(!dl.some(c=>c.id===docCase))docCase=dl[0]?.id;
+  const hasKoji=id=>SCHED.some(s=>s.cid===id&&s.step==="着工");
+  if(docType==="工事の報告書"&&!hasKoji(docCase))docType="見積書";
+  const dcase=caseOf(docCase);
+  document.getElementById("paper").innerHTML=dcase&&dl.length?paper(dcase,docType):`<p class="note">書類を作れる案件がありません。</p>`;
+  const dd=DOCS.filter(d=>d.cid===docCase);
+  document.getElementById("docCtl").innerHTML=dl.length?`<label class="fl">案件<select onchange="docCase=+this.value;render()">${dl.map(x=>`<option value="${x.id}" ${x.id===docCase?"selected":""}>${x.name}（${x.area}）${x.item}</option>`).join("")}</select></label>
+    <div class="seg" style="margin:16px 0;display:inline-flex">${["見積書","工事の報告書"].map(t=>`<button class="${t===docType?"on":""}" ${t==="工事の報告書"&&!hasKoji(docCase)?"disabled":""} onclick="docType='${t}';render()">${t}</button>`).join("")}</div>
+    <div><button class="btn" onclick="saveDoc(this)">この案件に保存</button></div>
+    <p class="note" style="margin-top:12px">お客様の名前・場所・商品・金額・工事日は、案件の情報から入ります。打ち直しはいりません。本番では、PDFにしてお客様へのメールに付けられます。</p>
+    <div class="h2" style="margin-top:32px">この案件の書類<span class="cnt">${dd.length}件</span></div>${dd.length?`<ul class="dlist">${dd.map(d=>`<li><span>${d.type}（第${d.ver}版）</span><span class="note">${d.time} 作成</span></li>`).join("")}</ul>`:`<div class="empty"><b>まだ書類はありません</b>左の内容でよければ「この案件に保存」を押してください。</div>`}`:"";
+
+  // 営業の数字（社長はすべて、営業は自分だけ、施工管理は見えない）
+  const people=who==="shacho"?["eigyo1","eigyo2"]:who==="koji"?[]:[who];
+  const rows=people.map(p=>[STAFF[p],nums(CASES.filter(c=>c.tan===p))]);
+  if(people.length>1){const t=nums(CASES);rows.push(["合計",t]);}
+  document.getElementById("salesTb").innerHTML=rows.length?rows.map(r=>`<tr ${r[0]==="合計"?'style="font-weight:700"':""}><td>${r[0]}</td><td class="n">${man(r[1].conYen)}</td><td class="n">${r[1].conN}件</td><td class="n">${man(r[1].proYen)}</td><td class="n">${r[1].proN}件</td></tr>`).join(""):`<tr><td colspan="5" class="note">施工管理の画面では、営業の数字は見えない設定です。</td></tr>`;
+  document.getElementById("salesMore").classList.toggle("hide",!people.length);
+  if(people.length){
+    document.getElementById("legend").innerHTML=people.length>1?people.map(p=>`<span><i style="background:${COL[p]}"></i>${STAFF[p]}</span>`).join(""):"";
+    document.getElementById("chart").innerHTML=chart(people);
+    document.getElementById("mth").innerHTML=`<tr><th>月</th>${people.map(p=>`<th class="n">${STAFF[p]}</th>`).join("")}${people.length>1?'<th class="n">合計</th>':""}</tr>`;
+    document.getElementById("mtb").innerHTML=MONTHS.map((m,i)=>{const v=people.map(p=>series(p)[i]);return `<tr><td>${m}</td>${v.map(x=>`<td class="n">${man(x)}</td>`).join("")}${people.length>1?`<td class="n">${man(v.reduce((a,b)=>a+b,0))}</td>`:""}</tr>`}).join("");
+    const cnt=STAGES.map(s=>[s,list.filter(c=>c.st===s).length]);const mx=Math.max(...cnt.map(x=>x[1]),1);
+    document.getElementById("funnel").innerHTML=cnt.map(x=>`<div class="fun"><span>${x[0]}</span><span class="bar2" style="width:${x[1]/mx*100}%"></span><span class="n">${x[1]}件</span></div>`).join("");
+  }
+
+  // カレンダー（2026年12月）
+  let h="日月火水木金土".split("").map(d=>`<div class="hd">${d}</div>`).join("");
+  const first=new Date(2026,11,1).getDay();
+  for(let i=0;i<first;i++)h+=`<div class="off"></div>`;
+  for(let d=1;d<=31;d++){
+    const ds=`2026-12-${String(d).padStart(2,"0")}`;
+    const ev=list.filter(c=>c.koji===ds).map(c=>`<button class="ev" title="${c.name} ${c.item}" onclick="openCase(${c.id})">着工 ${c.name}</button>`).join("")
+      +SCHED.filter(s=>s.date===ds&&s.step!=="着工"&&list.some(c=>c.id===s.cid)).map(s=>`<button class="ev gen" onclick="openCase(${s.cid})">${s.step} ${caseOf(s.cid).name}</button>`).join("")
+      +list.filter(c=>c.after===ds).map(c=>`<button class="ev af" onclick="openCase(${c.id})">点検連絡 ${c.name}</button>`).join("");
+    h+=`<div class="${d===18?"today":""}"><span class="dn">${d}</span>${ev}</div>`;
+  }
+  for(let i=(first+31)%7;i>0&&i<7;i++)h+=`<div class="off"></div>`;
+  document.getElementById("cal").innerHTML=h;
+  document.getElementById("calCnt").textContent=nb?`未対応 ${nb}件`:"";
+  document.getElementById("calAlerts").innerHTML=alertHtml(al);
+
+  // 工事班ごとの予定（月〜土）
+  const WEEKS=[["今週","2026-12-14"],["来週","2026-12-21"]];
+  document.getElementById("wkSeg").innerHTML=WEEKS.map((w,i)=>`<button class="${i===wk?"on":""}" onclick="wk=${i};render()">${w[0]}（${md(w[1])}〜）</button>`).join("");
+  const dates=[...Array(6)].map((_,i)=>{const d=ymd(WEEKS[wk][1]);d.setDate(d.getDate()+i);return iso(d)});
+  document.getElementById("wk").innerHTML=`<thead><tr><th></th>${dates.map(d=>`<th class="${d==="2026-12-18"?"tdy":""}">${md(d)}${d==="2026-12-18"?"・今日":""}</th>`).join("")}</tr></thead><tbody>${["工事班1","工事班2"].map(cr=>`<tr><th>${cr}</th>${dates.map(d=>`<td class="${d==="2026-12-18"?"tdy":""}">${SCHED.filter(s=>s.crew===cr&&s.date===d&&list.some(x=>x.id===s.cid)).map(s=>`<button class="job ${s.step==="現地調査"?"sv":""}" onclick="openCase(${s.cid})">${s.time} ${s.step}<br>${caseOf(s.cid).name}（${caseOf(s.cid).area}）</button>`).join("")}</td>`).join("")}</tr>`).join("")}</tbody>`;
+
+  // アフター：設置済みのお客様（完了・アフター）
+  const af=list.filter(c=>c.setDate).sort((a,b)=>a.after<b.after?-1:1);
+  const since=s=>{const m=(TODAY.getFullYear()-ymd(s).getFullYear())*12+TODAY.getMonth()-ymd(s).getMonth()-(TODAY.getDate()<ymd(s).getDate()?1:0);return m<1?"1か月未満":m<12?m+"か月":Math.floor(m/12)+"年"+(m%12?m%12+"か月":"")};
+  document.getElementById("afterTb").innerHTML=af.map(c=>`<tr class="row" onclick="openCase(${c.id})"><td><b>${c.name}</b><span class="sm">${c.area}</span></td><td>${c.item}</td><td>${md(c.setDate)}<span class="sm">${c.setDate.slice(0,4)}年</span></td><td>${since(c.setDate)}</td><td>${md(c.after)}<span class="sm">${c.after.slice(0,4)}年・あと${days(c.after)}日</span></td><td>${c.afDone?'<span class="st st-完了">連絡済み</span>':days(c.after)<=14?'<span class="st st-工事中">要連絡</span>':'<span class="note">予定</span>'}</td><td>${STAFF[c.tan]}</td></tr>`).join("")||`<tr><td colspan="7"><div class="empty"><b>見られるお客様がいません</b></div></td></tr>`;
+}
+
+// ===== 操作 =====
+function go(v){view=v;render();window.scrollTo({top:0});}
+function openCase(id){if(sel!==id||!open)swap=true;sel=id;open=true;dtab="やりとり";view="cases";render();window.scrollTo({top:0});}
+function closeCase(){open=false;render();}
+function toast(t){
+  const box=document.getElementById("toasts");const el=document.createElement("div");el.className="toast";el.innerHTML=ico("check",16)+`<span>${esc(t)}</span>`;box.appendChild(el);
+  while(box.children.length>3)box.firstChild.remove();
+  setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),200);},4000);
+}
+// 少し時間がかかる操作：ボタンの中に点を出し、終わってから反映する
+function busy(btn,fn){if(!btn||btn.disabled)return fn();btn.disabled=true;btn.classList.add("busy");setTimeout(fn,700);}
+function post(){const i=document.getElementById("msgIn"),v=i.value.trim();if(!v)return;lastSeq=++seq;(THREADS[sel]=THREADS[sel]||[]).push([STAFF[who],NOW,v,"パソコン",seq]);render();toast(`${caseOf(sel).name}のやりとりに書き込みました（関わる人に通知します）`);document.getElementById("msgIn")?.focus();answer(sel);}
+function reply(id){const i=document.getElementById("rp"),v=i.value.trim();if(!v)return;lastSeq=++seq;THREADS[id].push([STAFF[who],NOW,v,"スマホ",seq]);render();toast(`${caseOf(id).name}のやりとりに返信しました（関わる人に通知します）`);document.getElementById("rp")?.focus();answer(id);}
+function pick(id,btn){busy(btn,()=>{const l=LOOSE.find(x=>x.id===id);lastSeq=++seq;(THREADS[l.guess]=THREADS[l.guess]||[]).push([l.who,l.time,l.text,"スマホ",seq]);l.done=true;tsel=l.guess;render();toast(`${caseOf(l.guess).name}の案件のやりとりに移しました`);});}
+function takeMail(id,btn){
+  busy(btn,()=>{
+  const m=MAILS.find(x=>x.id===id);
+  if(m.kind==="new"){
+    const tan=who.startsWith("eigyo")?who:"eigyo1",nid=Math.max(...CASES.map(c=>c.id))+1;
+    CASES.push({id:nid,...m.nc,st:"問い合わせ",tan,yen:0,cm:"",koji:"",contacted:false});
+    THREADS[nid]=[["メールの受付",m.time,"メールから案件を作りました。"+m.f.map(f=>f[0]+"："+f[1]).join("／"),"メール"]];
+    m.cid=nid;m.doneText=`${m.nc.name}の案件を「問い合わせ」で登録しました（担当：${STAFF[tan]}）。`;
+  }else{
+    const c=caseOf(m.cid);
+    (THREADS[m.cid]=THREADS[m.cid]||[]).push([m.from,m.time,m.f[1][1],"メール"]);
+    if(m.sched){const s=SCHED.find(x=>x.cid===m.cid&&x.step===m.sched.step);s.date=m.sched.date;s.time=m.sched.time;}
+    m.doneText=m.sched?`${c.name}の工事の予定に「${m.sched.step} ${md(m.sched.date)}」を追加し、やりとりにも残しました。`:`${c.name}の案件のやりとりに追加しました。`;
+  }
+  m.done=true;render();toast(m.doneText.replace(/。$/,""));
+  });
+}
+function makeDoc(id){docCase=id;view="docs";render();window.scrollTo({top:0});}
+function saveDoc(btn){busy(btn,()=>{const ver=DOCS.filter(d=>d.cid===docCase&&d.type===docType).length+1;DOCS.push({cid:docCase,type:docType,ver,time:"12/18"});lastSeq=++seq;(THREADS[docCase]=THREADS[docCase]||[]).push([STAFF[who],NOW,`${docType}（第${ver}版）を作りました。`,"パソコン",seq]);render();toast(`${caseOf(docCase).name}の${docType}（第${ver}版）を保存しました`);});}
+function toggleMenu(on){const m=document.getElementById("mnav"),b=document.getElementById("mbtn");const o=on??!m.classList.contains("open");m.classList.toggle("open",o);b.setAttribute("aria-expanded",o);b.innerHTML=ico(o?"x":"menu",16)+(o?"閉じる":"メニュー");}
+
+// ===== サンプルの動き：書いた数秒後に、相手（架空）から返事が届く =====
+// 本番では、ほかの人が書いた内容がそのまま届く。ここでは決まった文を返すだけ
+let typing=null,unread={},notifs=[],answered=0;
+const NSET=[["mine","自分の担当の案件に書き込みがあったとき",true],["name","自分の名前が書かれたとき",true],["late","工事・点検の連絡漏れ（毎朝8時にまとめて）",true],["all","全体の連絡",false]];
+const nset={};NSET.forEach(x=>nset[x[0]]=x[2]);
+function answer(id){
+  if(answered>=3)return; // 返事の見本は3回まで
+  answered++;
+  const c=caseOf(id);
+  const from=who==="koji"?STAFF[c.tan]:"施工管理";
+  const text=from==="施工管理"?"確認しました。当日の段取りに入れておきます。":"ありがとうございます。お客様にも伝えておきます。";
+  setTimeout(()=>{typing={id,from};render();},1500);
+  setTimeout(()=>{
+    typing=null;lastSeq=++seq;
+    THREADS[id].push([from,NOW,text,"スマホ",seq]);
+    const looking=(view==="cases"&&open&&sel===id&&dtab==="やりとり")||(view==="chat"&&tsel===id);
+    if(!looking)unread[id]=(unread[id]||0)+1;
+    notifs.unshift({id,from,text});
+    render();
+    toast(`${c.name}の案件に${from}から返信が届きました`);
+  },4500);
+}
+// ナレッジのチャットボット（決まった答えを返すだけ）
+const log=document.getElementById("log");
+function ask(q){
+  log.insertAdjacentHTML("beforeend",`<div class="bubble me">${esc(q)}</div>`);
+  const hit=FAQ.find(f=>f.k.some(w=>q.includes(w)));
+  log.insertAdjacentHTML("beforeend",`<div class="bubble bot">${hit?hit.a:FALLBACK}${hit?`<span class="src">${hit.src}</span>`:""}</div>`);
+  log.lastElementChild.scrollIntoView({block:"nearest"});
+}
+["着工前にお客様へ何を連絡する？","V2Hで分電盤まで距離があるときは？","新商品のカタログは？","屋根の塗装の保証は何年？"].forEach(q=>{const b=document.createElement("button");b.className="chip";b.textContent=q;b.onclick=()=>ask(q);document.getElementById("asks").appendChild(b);});
+document.getElementById("qs").onclick=()=>{const i=document.getElementById("q");if(i.value.trim()){ask(i.value.trim());i.value="";}};
+document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)document.getElementById("qs").click();});
+
+document.getElementById("who").onchange=e=>{who=e.target.value;filter="すべて";find="";document.getElementById("find").value="";render();};
+document.getElementById("find").addEventListener("input",e=>{find=e.target.value.trim();render();});
+document.getElementById("sic").innerHTML=ico("search",16);
+document.getElementById("mbtn").onclick=()=>toggleMenu();
+toggleMenu(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElementById("mnav").classList.contains("open"))toggleMenu(false);else if(view==="cases"&&open)closeCase();}});
+// 写真を撮るため：URLの末尾 #画面,だれ で開ける（例 #cal,koji）
+if(location.hash){const[v,w]=location.hash.slice(1).split(",");if(v)view=v;if(w){who=w;document.getElementById("who").value=w;}}
+window.addEventListener("hashchange",()=>{const[v,w]=location.hash.slice(1).split(",");if(v)view=v;if(w){who=w;document.getElementById("who").value=w;}render();});
+render();
+if(view==="bot"){ask("着工前にお客様へ何を連絡する？");ask("屋根の塗装の保証は何年？");}
+</script>
+</body>
+</html>
