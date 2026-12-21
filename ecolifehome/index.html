@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ECOライフホーム 社内ポータル（サンプル）</title>
-<meta name="description" content="株式会社ECOライフホーム様向けの社内ポータルのサンプルです（すべて架空のデータ）。お客様・案件、社内チャット、メールの受付、書類、営業の数字、工事の予定と通知、アフター、社内ナレッジを1か所にまとめた画面のイメージです。">
+<meta name="description" content="株式会社ECOライフホーム様向けの社内ポータルのサンプルです（すべて架空のデータ）。お客様・案件、社内チャット、メールの受付、書類、営業の数字、工事の予定と連絡漏れ、点検の連絡、社内の質問、問い合わせを1か所にまとめた画面のイメージです。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f6b4a%27/%3E%3Cpath d=%27M9 22c0-8 6-13 14-13-1 8-6 13-14 13z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -80,6 +80,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .row b{font-weight:700}
 .sm{display:block;font-size:12px;color:var(--muted);font-weight:400}
 .nx{font-size:12px;color:var(--muted)}.nx.w{color:var(--warn);font-weight:700}
+.nx.w::before{content:"急ぎ";display:inline-block;font-size:11px;line-height:18px;background:var(--warnbg);color:var(--warn);border:1px solid #f0d9b8;border-radius:4px;padding:0 6px;margin-right:6px;vertical-align:1px}
 
 /* 状況の札 */
 .st{font-size:12px;line-height:20px;padding:0 8px;border-radius:4px;font-weight:700;white-space:nowrap;display:inline-block}
@@ -203,7 +204,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .mrow.on{background:var(--accentbg)}
 .mrow .ms{grid-column:1/-1;font-size:12px;color:var(--muted)}
 .mrow.un .mf{font-weight:700}
-.mrow.un .mf::before{content:"";display:inline-block;width:8px;height:8px;border-radius:4px;background:var(--accent);margin-right:8px;vertical-align:2px}
+.mrow.un .mf::before{content:"未読";display:inline-block;font-size:11px;line-height:18px;font-weight:700;color:#fff;background:var(--accent);border-radius:4px;padding:0 6px;margin-right:8px;vertical-align:1px}
 .mbody{white-space:pre-wrap;background:var(--soft);border-radius:var(--r);padding:16px;font-size:14px}
 .chk{font-size:12px;font-weight:700;color:var(--warn);background:var(--warnbg);border-radius:4px;padding:0 4px;margin-left:8px;white-space:nowrap}
 .donemsg{margin-top:16px;padding:12px 16px;border-radius:var(--r);background:var(--accentbg);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
@@ -334,6 +335,26 @@ td.n,td.tan,.sm{white-space:nowrap}
  .bubble{max-width:92%}
  .toasts{left:16px;right:16px}
 }
+/* 問い合わせ */
+.q{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:0 8px;line-height:22px;white-space:nowrap;margin-left:8px;vertical-align:1px}
+td .q{margin-left:0}
+.q-新着{background:var(--warnbg);color:var(--warn)}.q-連絡済み{background:#eceeed;color:#3f4a44}.q-訪問の予定{background:#e3edf7;color:#24527f}.q-案件にした{background:#e4f1e9;color:#1c5a3d}.q-見送り{background:#f1f1f1;color:#6b6f6d}
+.qlog{list-style:none;margin:8px 0 0;padding:0;font-size:13px;color:var(--muted)}
+.qlog li{padding:6px 0;border-bottom:1px solid var(--line)}
+.qlog b{color:var(--ink);font-weight:500;margin-right:8px}
+@media(max-width:599px){.qn{display:none}}
+.qact{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+/* 初めて開いたときの案内 */
+.tour{position:fixed;inset:0;z-index:50}
+.tour .spot{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px rgba(16,34,26,.55);transition:all .3s var(--std);pointer-events:none}
+.tcard{position:fixed;width:min(320px,calc(100vw - 32px));background:#fff;border-radius:12px;padding:20px;box-shadow:0 12px 32px rgba(16,34,26,.25);transition:top .3s var(--std),left .3s var(--std)}
+.tcard .tn{font-size:12px;color:var(--muted)}
+.tcard h3{font-size:16px;font-weight:700;margin:4px 0 8px}
+.tcard p{font-size:14px;line-height:1.7;margin:0 0 16px}
+.tcard .tb{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tskip{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;padding:4px}
+.tcard .btn{padding:6px 20px}
+@media (prefers-reduced-motion:reduce){.tour .spot,.tcard{transition:none}}
 </style>
 </head>
 <body>
@@ -345,7 +366,7 @@ td.n,td.tan,.sm{white-space:nowrap}
   <div class="head">
     <h1 id="title"></h1><span class="hsub" id="hsub"></span>
     <div class="hright">
-      <span class="asof">2026年12月18日(金)時点</span><span class="sample">サンプル・架空のデータ</span>
+      <button class="btn ghost sm2 help" onclick="tourStart()">使い方</button><span class="asof">2026年12月18日(金)時点</span><span class="sample">サンプル・架空のデータ</span>
       <label class="who" for="who">だれの画面で見るか
         <select id="who"><option value="eigyo1">営業担当1</option><option value="eigyo2">営業担当2</option><option value="koji">施工管理</option><option value="shacho">社長</option></select>
       </label>
@@ -357,8 +378,22 @@ td.n,td.tan,.sm{white-space:nowrap}
   <section id="v-top" class="view">
     <div class="kpis" id="kpis"></div>
     <div class="grid2">
-      <div class="sec"><div class="h2"><span id="listTitle">担当しているお客様</span><span class="cnt" id="listCnt"></span></div><div class="tbl"><table><thead><tr><th>お客様</th><th>商品</th><th>状況</th><th>次にやること</th><th class="n">金額</th></tr></thead><tbody id="topList"></tbody></table></div></div>
-      <div class="sec"><div class="h2">連絡の漏れに注意<span class="cnt" id="alCnt"></span></div><div id="topAlerts"></div></div>
+      <div class="sec" id="secList"><div class="h2"><span id="listTitle">担当しているお客様</span><span class="cnt" id="listCnt"></span></div><div class="tbl"><table><thead><tr><th>お客様</th><th>商品</th><th>状況</th><th>次にやること</th><th class="n">金額</th></tr></thead><tbody id="topList"></tbody></table></div></div>
+      <div class="sec" id="secAlerts"><div class="h2">連絡漏れ<span class="cnt" id="alCnt"></span></div><div id="topAlerts"></div></div>
+    </div>
+  </section>
+
+  <!-- 問い合わせ（ホームページ・電話・メール・紹介・FAX） -->
+  <section id="v-inq" class="view hide">
+    <div class="kpis" id="inqKpi"></div>
+    <div class="grid2">
+      <div>
+        <div class="sec"><div class="bar"><div class="seg" id="inqSeg"></div></div>
+          <div class="tbl"><table><thead><tr><th>受付</th><th>お客様</th><th class="qn">ご相談</th><th class="qn">経路</th><th>状況</th><th class="tan">担当</th></tr></thead><tbody id="inqList"></tbody></table></div><div id="inqEmpty"></div></div>
+        <div class="sec"><div class="h2">経路ごとの問い合わせ<span class="cnt">2026年12月</span></div>
+          <div class="tbl"><table><thead><tr><th>経路</th><th class="n">問い合わせ</th><th class="n">案件にした</th><th class="n">案件にした割合</th></tr></thead><tbody id="inqSrc"></tbody></table></div></div>
+      </div>
+      <div class="sec" id="inqView"></div>
     </div>
   </section>
 
@@ -393,9 +428,9 @@ td.n,td.tan,.sm{white-space:nowrap}
 
   <!-- 書類 -->
   <section id="v-docs" class="view hide">
-    <div class="grid2">
-      <div class="sec tile" style="padding:32px 24px"><div class="paper" id="paper"></div></div>
+    <div class="grid2 rev">
       <div class="sec"><div class="h2">書類を作る</div><div id="docCtl"></div></div>
+      <div class="sec tile" style="padding:32px 24px"><div class="paper" id="paper"></div></div>
     </div>
   </section>
 
@@ -418,9 +453,9 @@ td.n,td.tan,.sm{white-space:nowrap}
     <div class="grid2">
       <div class="sec"><div class="h2">2026年12月の工事・アフターの予定</div><div class="tbl"><div class="cal" id="cal"></div></div>
         <p class="note" style="margin-top:8px">Googleカレンダーに各自が手で入れている予定を、ここにまとめて表示するイメージです。予定を押すと案件が開きます。</p></div>
-      <div class="sec"><div class="h2">通知（連絡したかの確認）<span class="cnt" id="calCnt"></span></div><div id="calAlerts"></div>
+      <div class="sec"><div class="h2">連絡漏れ<span class="cnt" id="calCnt"></span></div><div id="calAlerts"></div>
         <p class="note" style="margin-top:8px">本番では、担当者のスマホやメールに通知を送れます。</p>
-        <div class="h2" style="margin-top:32px">通知の決まり（日数は仮）</div>
+        <div class="h2" style="margin-top:32px">連絡漏れを出す決まり（日数は仮）</div>
         <ul class="rules"><li>工事の7日前から、お客様へ未連絡なら知らせる</li><li>点検の連絡日の14日前から知らせる</li><li>提案のあと7日、次の連絡が無ければ知らせる</li><li>書類の期限の14日前から知らせる</li></ul></div>
     </div>
     <div class="sec"><div class="h2">工事班ごとの予定</div><div class="bar"><div class="seg" id="wkSeg"></div></div>
@@ -448,6 +483,7 @@ td.n,td.tan,.sm{white-space:nowrap}
 </main>
 </div>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="tour" id="tour" hidden><div class="spot" id="spot"></div><div class="tcard" id="tcard" role="dialog" aria-modal="true" aria-labelledby="tt"></div></div>
 <script>
 // ===== 架空のデータ（すべてサンプル。実在のお客様・金額ではない） =====
 const TODAY=new Date(2026,11,18);
@@ -481,14 +517,42 @@ const LOOSE=[
  {id:1,who:"施工管理",time:"12/18 09:12",text:"来週のH様の現地調査、火曜の午後なら行けます。",guess:8},
  {id:2,who:"社長",time:"12/18 08:30",text:"年末年始の休みは12/29〜1/4です。",guess:0},
 ];
+// 問い合わせ（12月分・すべて架空）。ホームページのフォームから届いたものは自動でここに入る想定
+const INQ=[
+ {id:1,t:"2026-12-18 07:42",src:"ホームページ",name:"M様",area:"白岡市",item:"家庭用蓄電池",st:"新着",tan:"",body:"お名前：M様\nご住所：埼玉県白岡市\nお電話：090-0000-0000（架空）\nご相談の内容：家庭用蓄電池の見積\nご希望の連絡：12/26以降の土日",log:[]},
+ {id:2,t:"2026-12-17 19:20",src:"ホームページ",name:"O様",area:"杉戸町",item:"太陽光＋蓄電池",st:"新着",tan:"eigyo1",body:"お名前：O様\nご住所：埼玉県杉戸町\nご相談の内容：太陽光と蓄電池をまとめて付けたい。電気代の目安が知りたい\nご希望の連絡：平日の夕方",log:[["12/18 08:05","担当を営業担当1に決めました"]]},
+ {id:3,t:"2026-12-16 10:15",src:"ホームページ",name:"P様",area:"宮代町",item:"V2H",st:"連絡済み",tan:"eigyo2",body:"お名前：P様\nご住所：埼玉県宮代町\nご相談の内容：電気自動車を買ったのでV2Hを検討中",log:[["12/16 11:30","お電話。訪問の日を相談中"]]},
+ {id:4,t:"2026-12-15 13:40",src:"電話",name:"I様",area:"野田市",item:"家庭用蓄電池",st:"案件にした",tan:"eigyo2",cid:9,body:"お電話でのお問い合わせ。停電の備えに蓄電池を検討中",log:[["12/16 15:00","案件にしました"]]},
+ {id:5,t:"2026-12-14 21:05",src:"ホームページ",name:"Q様",area:"久喜市",item:"住宅用太陽光",st:"訪問の予定",tan:"eigyo1",visit:"2026-12-22",body:"お名前：Q様\nご住所：埼玉県久喜市\nご相談の内容：新築に太陽光を付けたい",log:[["12/15 10:20","お電話。訪問は12/22(火)の午前"]]},
+ {id:6,t:"2026-12-12 09:30",src:"ホームページ",name:"T様",area:"春日部市",item:"V2H",st:"連絡済み",tan:"eigyo1",body:"お名前：T様\nご住所：埼玉県春日部市\nご相談の内容：V2Hの補助金について知りたい",log:[["12/12 14:10","お電話。資料をメールでお送りした"]]},
+ {id:7,t:"2026-12-10 18:50",src:"ホームページ",name:"R様",area:"越谷市",item:"家庭用蓄電池",st:"見送り",tan:"eigyo1",why:"ほかの会社で決めたとのこと",body:"お名前：R様\nご住所：埼玉県越谷市\nご相談の内容：蓄電池の見積を比べたい",log:[["12/11 10:00","お電話。他社と比べているとのこと"],["12/16 17:00","見送り（ほかの会社で決めたとのこと）"]]},
+ {id:8,t:"2026-12-09 11:00",src:"FAX",name:"S様",area:"吉川市",item:"家庭用蓄電池",st:"見送り",tan:"eigyo2",why:"見積だけ欲しいとのこと（訪問は不要）",body:"FAXでのお問い合わせ。蓄電池の価格表がほしい",log:[["12/09 15:30","お電話。見積だけ欲しいとのこと"],["12/09 15:40","見送り"]]},
+ {id:9,t:"2026-12-05 16:20",src:"ホームページ",name:"C様",area:"さいたま市",item:"V2H",st:"案件にした",tan:"eigyo1",cid:3,body:"お名前：C様\nご住所：埼玉県さいたま市\nご相談の内容：V2Hの設置を考えている",log:[["12/05 17:00","お電話"],["12/12 10:00","現地調査のあと、案件にしました"]]},
+ {id:10,t:"2026-12-02 08:15",src:"ホームページ",name:"D様",area:"草加市",item:"家庭用蓄電池",st:"案件にした",tan:"eigyo1",cid:4,body:"お名前：D様\nご住所：埼玉県草加市\nご相談の内容：蓄電池の見積",log:[["12/02 10:30","お電話"],["12/05 14:00","訪問して案件にしました"]]},
+ {id:11,t:"2026-12-01 12:00",src:"紹介",name:"H様",area:"春日部市",item:"太陽光＋蓄電池",st:"案件にした",tan:"eigyo2",cid:8,body:"施工したお客様（L様）からのご紹介",log:[["12/03 11:00","訪問して案件にしました"]]},
+];
+const QST=["新着","連絡済み","訪問の予定","案件にした","見送り"];
+let inqSel=1,inqFilter="すべて";
+// 見える範囲：営業担当は自分の担当と、担当がまだ決まっていないもの／社長はすべて／施工管理は見ない
+function inqList(){if(who==="koji")return [];if(who==="shacho")return INQ;return INQ.filter(q=>q.tan===who||!q.tan);}
+const inqDate=q=>q.t.slice(5,10).replace("-","/")+" "+q.t.slice(11);
+function inqTo(id,st,btn){busy(btn,()=>{const q=INQ.find(x=>x.id===id);
+  if(st==="連絡済み"){q.st=st;if(!q.tan)q.tan=who.startsWith("eigyo")?who:"eigyo1";q.log.push([NOW,"お客様へ連絡しました"]);}
+  else if(st==="訪問の予定"){q.st=st;q.visit="2026-12-22";q.log.push([NOW,"訪問の予定を入れました（"+md(q.visit)+"）"]);}
+  else if(st==="案件にした"){const nid=Math.max(...CASES.map(c=>c.id))+1;CASES.push({id:nid,name:q.name,area:q.area,item:q.item,st:"提案中",tan:q.tan||"eigyo1",yen:0,cm:"",koji:"",contacted:false,touch:"2026-12-18"});
+    THREADS[nid]=[["問い合わせ",inqDate(q),"問い合わせから案件にしました。経路："+q.src+"／"+q.body.replace(/\n/g,"／"),"パソコン"]];q.st=st;q.cid=nid;q.log.push([NOW,"案件にしました"]);}
+  else if(st==="見送り"){q.st=st;q.why="お客様のご都合";q.log.push([NOW,"見送り"]);}
+  render();toast(q.name+"を「"+st+"」にしました");});}
+function inqTan(id,v){const q=INQ.find(x=>x.id===id);q.tan=v;q.log.push([NOW,"担当を"+STAFF[v]+"に決めました"]);render();toast(q.name+"の担当を"+STAFF[v]+"にしました");}
+
 // 受付のアドレスに届いたメール（書き方はばらばら）
 const MAILS=[
  {id:1,from:"お問い合わせフォーム（HP）",time:"12/18 07:42",subj:"【お問い合わせ】蓄電池のお見積り",kind:"new",
   body:"お名前：M様\nご住所：埼玉県白岡市\nお電話：090-0000-0000（架空）\nご相談の内容：家庭用蓄電池の見積\nご希望の連絡：12/26以降の土日",
-  f:[["お名前","M様",1],["地域","白岡市",1],["商品","家庭用蓄電池",1],["内容","見積の依頼",1],["連絡の希望","12/26以降の土日",1]],nc:{name:"M様",area:"白岡市",item:"家庭用蓄電池"},act:"新しい案件として登録"},
+  f:[["お名前","M様",1],["地域","白岡市",1],["商品","家庭用蓄電池",1],["内容","見積の依頼",1],["連絡の希望","12/26以降の土日",1]],nc:{name:"M様",area:"白岡市",item:"家庭用蓄電池"},act:"問い合わせを開く",qid:1,done:true,doneText:"ホームページのフォームから届いたので、問い合わせの画面に自動で入りました。"},
  {id:2,from:"N様（個人のメール）",time:"12/18 06:15",subj:"蓄電池について",kind:"new",
   body:"はじめまして。春日部に住んでいるNと申します。\n太陽光はもう付けているのですが、停電のときが心配で、蓄電池を考えています。一度お見積りをお願いできますか。\n平日は夕方以降なら電話に出られます。",
-  f:[["お名前","N様",1],["地域","春日部市",1],["商品","家庭用蓄電池（太陽光は設置済み）",1],["内容","見積の依頼",1],["連絡の希望","平日の夕方以降・電話",1],["電話番号","書かれていない",0]],nc:{name:"N様",area:"春日部市",item:"家庭用蓄電池"},act:"新しい案件として登録"},
+  f:[["お名前","N様",1],["地域","春日部市",1],["商品","家庭用蓄電池（太陽光は設置済み）",1],["内容","見積の依頼",1],["連絡の希望","平日の夕方以降・電話",1],["電話番号","書かれていない",0]],nc:{name:"N様",area:"春日部市",item:"家庭用蓄電池"},act:"問い合わせに追加"},
  {id:3,from:"B様",time:"12/17 21:03",subj:"Re: 補助金の書類について",kind:"case",cid:2,
   body:"いつもお世話になっております。\n補助金の書類、記入して本日郵送しました。\n工事は1月12日で大丈夫です。よろしくお願いします。",
   f:[["案件","B様（越谷市）太陽光＋蓄電池",1],["内容","補助金の書類を郵送した／工事日1/12で了承",1]],act:"B様の案件のやりとりに追加"},
@@ -547,6 +611,7 @@ const IC={
  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  tool:'<path d="M14.5 6.5a4 4 0 015 5L12 19l-3 1 1-3 7.5-7.5"/><path d="M4 4l6 6"/>',
  book:'<path d="M4 4h7a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-5a2 2 0 00-2 2"/><path d="M20 4v14h-5a2 2 0 00-2 2"/>',
+ inbox:'<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
  check:'<path d="M5 12l5 5 9-10"/>',
@@ -556,7 +621,7 @@ const IC={
 };
 const ico=(k,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 // メニュー：［画面, アイコン, 帯の短い名前, 正式な名前］。nullは区切り線
-const NAV=[["top","home","トップ","トップ"],["cases","users","案件","お客様・案件"],["chat","chat","チャット","社内チャット"],["mail","mail","メール","メールの受付"],["cal","cal","工事","工事の予定・通知"],null,["sales","chart","数字","営業の数字"],["docs","doc","書類","書類"],["after","tool","アフター","アフター"],["bot","book","ナレッジ","社内ナレッジ"]];
+const NAV=[["top","home","トップ","トップ"],["inq","inbox","問い合わせ","問い合わせ"],["cases","users","案件","お客様・案件"],["chat","chat","チャット","社内チャット"],["mail","mail","メール","メールの受付"],["cal","cal","工事","工事の予定"],null,["sales","chart","数字","営業の数字"],["docs","doc","書類","書類"],["after","tool","点検","点検の連絡"],["bot","book","質問","社内の質問"]];
 
 // ===== 画面の状態 =====
 let who="eigyo1",view="top",filter="すべて",sel=1,mailSel=1,docCase=1,docType="見積書",wk=1,seq=0,lastSeq=-1;
@@ -591,6 +656,7 @@ function alerts(list){
     if(c.after&&days(c.after)>=0&&days(c.after)<=14)out.push({c,id:c.id,kind:"af",text:`点検の連絡 ${md(c.after)}（設置から1年）`,done:!!c.afDone});
     if(who!=="koji"&&c.st==="提案中"&&c.touch&&-days(c.touch)>=7)out.push({c,id:c.id,kind:"fu",text:`提案のあと${-days(c.touch)}日、次の連絡がまだ`,done:!!c.fuDone});
   });
+  inqList().forEach(q=>{const d=-days(q.t.slice(0,10));if(q.st==="新着"&&d>=1)out.push({c:{name:q.name,area:q.area},id:q.id,kind:"inq",text:`問い合わせから${d}日、まだ連絡していない`,done:false});});
   TASKS.forEach(t=>{const c=list.find(x=>x.id===t.cid);if(c&&days(t.due)>=0&&days(t.due)<=14)out.push({c,id:t.id,kind:"task",text:`${t.text}（期限 ${md(t.due)}）`,done:t.done});});
   return out;
 }
@@ -599,6 +665,7 @@ function alertHtml(a){
     return `<div class="alert ${x.done?"done":""}"><span><b>${lab}</b>　<span class="who2">${x.c.name}（${x.c.area}）</span><wbr><span class="nw">${x.text}</span></span>${x.done?"":`<button class="btn ghost sm2" onclick="markDone(${x.id},'${x.kind}')">${task?"済みにする":"連絡した"}</button>`}</div>`}).join("")||`<div class="empty"><b>今は注意することはありません</b>工事・点検・提案のあとの連絡は、近づくとここに出ます。</div>`;
 }
 function markDone(id,kind){
+  if(kind==="inq"){inqTo(id,"連絡済み");return;}
   if(kind==="task"){const t=TASKS.find(t=>t.id===id);t.done=true;render();toast(`${caseOf(t.cid).name}の「${t.text}」を済みにしました`);return;}
   const c=caseOf(id);if(kind==="koji")c.contacted=true;else if(kind==="af")c.afDone=true;else{c.fuDone=true;c.touch="2026-12-18";}render();toast(`${c.name}を「連絡済み」にしました`);
 }
@@ -667,14 +734,14 @@ function render(){
   if(view==="chat"&&tsel)unread[tsel]=0;
   if(view==="cases"&&open&&dtab==="やりとり"&&sel)unread[sel]=0;
   const ub=list.reduce((a,c)=>a+(unread[c.id]||0),0);
-  const badge={mail:mb,cal:nb,chat:ub};
+  const badge={mail:mb,cal:nb,chat:ub,inq:inqList().filter(q=>q.st==="新着").length};
   // メニュー（左の帯とスマホのメニュー）
   document.getElementById("rail").innerHTML=`<div class="mark" title="ECOライフホーム 社内ポータル">${ico("leaf",24)}</div>`+NAV.map(n=>n?`<button class="${n[0]===view?"on":""}" aria-current="${n[0]===view?"page":"false"}" title="${n[3]}" onclick="go('${n[0]}')">${ico(n[1],20)}${n[2]}${badge[n[0]]?`<span class="bd">${badge[n[0]]}</span>`:""}</button>`:`<div class="sep"></div>`).join("");
   document.getElementById("mnav").innerHTML=NAV.filter(Boolean).map(n=>`<button class="${n[0]===view?"on":""}" onclick="go('${n[0]}');toggleMenu(false)">${ico(n[1],20)}${n[3]}${badge[n[0]]?`<span class="bd">${badge[n[0]]}</span>`:""}</button>`).join("");
   document.getElementById("scope").textContent=STAFF[who]+"の画面："+SCOPE[who];
   document.querySelectorAll("main section.view").forEach(s=>{const on=s.id==="v-"+view;s.classList.toggle("hide",!on);if(on&&prevView!==view){s.style.animation="none";s.offsetHeight;s.style.animation="";}});
   prevView=view;
-  const titles={top:{eigyo1:"営業のトップ",eigyo2:"営業のトップ",koji:"工事のトップ",shacho:"社長のトップ"}[who],cases:"お客様・案件",chat:"社内チャット",mail:"メールの受付",docs:"書類",sales:"営業の数字",cal:"工事の予定・通知",after:"アフター",bot:"社内ナレッジ"};
+  const titles={top:{eigyo1:"営業のトップ",eigyo2:"営業のトップ",koji:"工事のトップ",shacho:"社長のトップ"}[who],inq:"問い合わせ",cases:"お客様・案件",chat:"社内チャット",mail:"メールの受付",docs:"書類",sales:"営業の数字",cal:"工事の予定",after:"点検の連絡",bot:"社内の質問"};
   document.getElementById("title").textContent=titles[view];
   document.title=titles[view]+"｜ECOライフホーム 社内ポータル（サンプル）";
 
@@ -691,6 +758,22 @@ function render(){
   document.getElementById("topList").innerHTML=list.map(c=>{const x=nextOf(c,al);return `<tr class="row" onclick="openCase(${c.id})"><td><b>${c.name}</b><span class="sm">${c.area}</span></td><td>${c.item}</td><td><span class="st st-${c.st}">${c.st}</span></td><td class="nx ${x.warn?"w":""}">${x.text}</td><td class="n">${c.yen?man(c.yen):"—"}</td></tr>`}).join("");
   document.getElementById("alCnt").textContent=nb?`未対応 ${nb}件`:"";
   document.getElementById("topAlerts").innerHTML=alertHtml(al);
+
+  // 問い合わせ
+  const ql=inqList(),qn=st=>ql.filter(q=>q.st===st).length,won=qn("案件にした");
+  document.getElementById("inqKpi").innerHTML=[["12月の問い合わせ",ql.length+"<small>件</small>",1],["まだ連絡していない",qn("新着")+"<small>件</small>"],["訪問の予定",qn("訪問の予定")+"<small>件</small>"],["案件にした",won+"<small>件</small>"+(ql.length?`<small>（${Math.round(won/ql.length*100)}%）</small>`:"")]].map(x=>`<div class="tile kpi ${x[2]?"main":""}"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join("");
+  document.getElementById("inqSeg").innerHTML=["すべて",...QST].map(st=>`<button class="${st===inqFilter?"on":""}" onclick="inqFilter='${st}';render()">${st}<b>${st==="すべて"?ql.length:qn(st)}</b></button>`).join("");
+  const qf=ql.filter(q=>inqFilter==="すべて"||q.st===inqFilter);
+  if(!qf.some(q=>q.id===inqSel))inqSel=qf[0]?.id;
+  document.getElementById("inqList").innerHTML=qf.map(q=>`<tr class="row ${q.id===inqSel?"sel":""}" onclick="inqSel=${q.id};render();if(matchMedia('(max-width:899px)').matches)document.getElementById('inqView').scrollIntoView({block:'start'})"><td class="nw">${inqDate(q)}</td><td><b>${q.name}</b><span class="sm">${q.area}</span></td><td class="qn">${q.item}</td><td class="qn">${q.src}</td><td><span class="q q-${q.st}">${q.st}</span></td><td class="tan">${q.tan?STAFF[q.tan]:"まだ決まっていない"}</td></tr>`).join("");
+  document.getElementById("inqEmpty").innerHTML=qf.length?"":`<div class="empty" style="margin-top:16px"><b>${who==="koji"?"問い合わせは、営業担当と社長の画面に出ます":"当てはまる問い合わせはありません"}</b>${who==="koji"?"上の「だれの画面で見るか」で切り替えて見られます。":"上の絞り込みを「すべて」に戻してください。"}</div>`;
+  document.getElementById("inqSrc").innerHTML=["ホームページ","電話","メール","紹介","FAX"].map(src=>{const a=ql.filter(q=>q.src===src),b=a.filter(q=>q.st==="案件にした").length;return `<tr><td>${src}</td><td class="n">${a.length}件</td><td class="n">${b}件</td><td class="n">${a.length?Math.round(b/a.length*100)+"%":"—"}</td></tr>`}).join("");
+  const q=ql.find(x=>x.id===inqSel);
+  document.getElementById("inqView").innerHTML=!q?"":`<div class="h2">${q.name}（${q.area}）<span class="q q-${q.st}">${q.st}</span></div><p class="note" style="margin:-8px 0 12px">${q.src}　${inqDate(q)}　${q.item}</p><div class="mbody">${esc(q.body)}</div>
+    <label class="fl" style="margin-top:16px">担当<select onchange="inqTan(${q.id},this.value)" ${q.st==="案件にした"||q.st==="見送り"?"disabled":""}>${q.tan?"":`<option value="">まだ決まっていない</option>`}${["eigyo1","eigyo2"].map(k=>`<option value="${k}" ${q.tan===k?"selected":""}>${STAFF[k]}</option>`).join("")}</select></label>
+    ${q.st==="訪問の予定"?`<p class="note" style="margin-top:12px">訪問：${md(q.visit)}</p>`:""}${q.st==="見送り"?`<p class="note" style="margin-top:12px">見送りの理由：${q.why}</p>`:""}
+    <div class="qact">${q.st==="新着"?`<button class="btn" onclick="inqTo(${q.id},'連絡済み',this)">連絡した</button>`:""}${q.st==="連絡済み"?`<button class="btn" onclick="inqTo(${q.id},'訪問の予定',this)">訪問の予定を入れる</button>`:""}${q.st==="連絡済み"||q.st==="訪問の予定"?`<button class="btn ${q.st==="連絡済み"?"ghost":""}" onclick="inqTo(${q.id},'案件にした',this)">案件にする</button><button class="btn ghost" onclick="inqTo(${q.id},'見送り',this)">見送り</button>`:""}${q.st==="案件にした"&&list.some(c=>c.id===q.cid)?`<button class="btn ghost" onclick="openCase(${q.cid})">案件を開く</button>`:""}</div>
+    <div class="h2" style="margin-top:24px">これまで</div><ul class="qlog"><li><b>${inqDate(q)}</b>${q.src}から受付</li>${q.log.map(l=>`<li><b>${l[0]}</b>${l[1]}</li>`).join("")}</ul>`;
 
   // お客様・案件
   document.getElementById("seg").innerHTML=["すべて",...STAGES].map(s=>{const cnt=s==="すべて"?list.length:list.filter(c=>c.st===s).length;return `<button class="${s===filter?"on":""}" onclick="filter='${s}';render()">${s}<b>${cnt}</b></button>`}).join("");
@@ -754,7 +837,7 @@ function render(){
   document.getElementById("mailView").innerHTML=`<div class="h2">${ml.subj}</div><p class="note" style="margin:-8px 0 12px">${ml.from}　${ml.time}</p><div class="mbody">${esc(ml.body)}</div>
     <div class="h2" style="margin-top:24px">読み取った内容</div>`+(ml.kind==="none"?`<p class="note">${ml.note}</p>`:
     `<dl class="dl">${ml.f.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}${f[2]?"":'<span class="chk">確かめが要る</span>'}</dd>`).join("")}</dl>`+
-    (ml.done?`<div class="donemsg"><span>${ml.doneText}</span>${canOpen?`<button class="btn ghost sm2" onclick="openCase(${ml.cid})">案件を開く</button>`:""}</div>`:`<div style="margin-top:16px"><button class="btn" onclick="takeMail(${ml.id},this)">${ml.act}</button></div>`));
+    (ml.done?`<div class="donemsg"><span>${ml.doneText}</span>${canOpen?`<button class="btn ghost sm2" onclick="openCase(${ml.cid})">案件を開く</button>`:""}${ml.qid&&inqList().some(q=>q.id===ml.qid)?`<button class="btn ghost sm2" onclick="inqSel=${ml.qid};inqFilter='すべて';go('inq')">問い合わせを開く</button>`:""}</div>`:`<div style="margin-top:16px"><button class="btn" onclick="takeMail(${ml.id},this)">${ml.act}</button></div>`));
 
   // 書類
   const dl=list.filter(c=>c.yen>0);
@@ -831,10 +914,9 @@ function takeMail(id,btn){
   busy(btn,()=>{
   const m=MAILS.find(x=>x.id===id);
   if(m.kind==="new"){
-    const tan=who.startsWith("eigyo")?who:"eigyo1",nid=Math.max(...CASES.map(c=>c.id))+1;
-    CASES.push({id:nid,...m.nc,st:"問い合わせ",tan,yen:0,cm:"",koji:"",contacted:false});
-    THREADS[nid]=[["メールの受付",m.time,"メールから案件を作りました。"+m.f.map(f=>f[0]+"："+f[1]).join("／"),"メール"]];
-    m.cid=nid;m.doneText=`${m.nc.name}の案件を「問い合わせ」で登録しました（担当：${STAFF[tan]}）。`;
+    const tan=who.startsWith("eigyo")?who:"",nid=Math.max(...INQ.map(q=>q.id))+1;
+    INQ.unshift({id:nid,t:"2026-12-18 "+m.time.slice(-5),src:"メール",...m.nc,st:"新着",tan,body:m.body,log:[[NOW,"メールから問い合わせに追加しました"]]});
+    m.qid=nid;m.doneText=`${m.nc.name}を問い合わせに追加しました（担当：${tan?STAFF[tan]:"まだ決まっていない"}）。`;
   }else{
     const c=caseOf(m.cid);
     (THREADS[m.cid]=THREADS[m.cid]||[]).push([m.from,m.time,m.f[1][1],"メール"]);
@@ -870,6 +952,42 @@ function answer(id){
     toast(`${c.name}の案件に${from}から返信が届きました`);
   },4500);
 }
+// 初めて開いたときの案内（一度閉じたら出さない。右上の「使い方」でもう一度出せる）
+const railHidden=()=>getComputedStyle(document.getElementById("rail")).display==="none";
+const TOUR=[
+ {sel:()=>railHidden()?"#mbtn":"#rail",t:"画面の切り替え",p:()=>railHidden()?"右上の「メニュー」から画面を切り替えます。オレンジの数字は、まだ対応していない件数です。":"左のメニューで画面を切り替えます。オレンジの数字は、まだ対応していない件数です。"},
+ {sel:()=>".who",t:"見る人",p:()=>"営業担当・施工管理・社長で、見える範囲が変わります。サンプルでは、ここを切り替えて見比べられます。"},
+ {sel:()=>"#secAlerts",t:"連絡漏れ",p:()=>"やり忘れそうな連絡が、ここに出ます。済んだら「連絡した」を押します。"},
+ {sel:()=>"#secList",t:"お客様",p:()=>"お客様を押すと、やりとり・工事の予定・書類が開きます。そこで書いた会話は、チャットの画面にも出ます。"}];
+let ti=-1;
+function tourStart(){toggleMenu(false);go("top");document.getElementById("tour").hidden=false;tourShow(0);}
+function tourEnd(){document.getElementById("tour").hidden=true;ti=-1;try{localStorage.setItem("ecoPortalTour","1")}catch(e){}}
+function tourShow(i){
+  ti=i;const s=TOUR[i],last=i===TOUR.length-1,c=document.getElementById("tcard");
+  c.innerHTML=`<div class="tn">${i+1} / ${TOUR.length}</div><h3 id="tt">${s.t}</h3><p>${s.p()}</p><div class="tb"><button class="tskip" onclick="tourEnd()">${last?"":"とばす"}</button><span>${i?`<button class="btn ghost" onclick="tourShow(${i-1})">戻る</button> `:""}<button class="btn" id="tnext" onclick="${last?"tourEnd()":`tourShow(${i+1})`}">${last?"使いはじめる":"次へ"}</button></span></div>`;
+  if(last)c.querySelector(".tskip").style.visibility="hidden";
+  const el=document.querySelector(s.sel());
+  if(el.id!=="rail"&&el.id!=="mbtn")el.scrollIntoView({block:"center"});
+  requestAnimationFrame(()=>{tourPlace();document.getElementById("tnext").focus();});
+}
+function tourPlace(){
+  if(ti<0)return;const el=document.querySelector(TOUR[ti].sel()),r=el.getBoundingClientRect(),sp=document.getElementById("spot"),c=document.getElementById("tcard");
+  const pd=6,vw=innerWidth,vh=innerHeight,top=Math.max(r.top,0)-pd,bot=Math.min(r.bottom,vh)+pd;
+  if(el.id==="rail")Object.assign(sp.style,{left:"0px",top:"0px",width:r.right+"px",height:vh+"px"});
+  else Object.assign(sp.style,{left:(r.left-pd)+"px",top:top+"px",width:(r.width+pd*2)+"px",height:(bot-top)+"px"});
+  const cw=c.offsetWidth,ch=c.offsetHeight,cl=(v,a,b)=>Math.min(Math.max(v,a),b);let L,T;
+  if(r.width<240&&r.right+16+cw<=vw){L=r.right+16;T=cl(r.top,16,vh-ch-16);}
+  else if(bot+12+ch<=vh){T=bot+12;L=cl(r.left,16,vw-cw-16);}
+  else if(top-12-ch>=0){T=top-12-ch;L=cl(r.left,16,vw-cw-16);}
+  else if(r.right+16+cw<=vw){L=r.right+16;T=cl(r.top,16,vh-ch-16);}
+  else if(r.left-16-cw>=0){L=r.left-16-cw;T=cl(r.top,16,vh-ch-16);}
+  else{T=vh-ch-16;L=cl(r.left,16,vw-cw-16);}
+  c.style.left=L+"px";c.style.top=T+"px";
+}
+addEventListener("resize",tourPlace);
+addEventListener("keydown",e=>{if(ti<0)return;if(e.key==="Escape")tourEnd();});
+setTimeout(()=>{let seen=false;try{seen=localStorage.getItem("ecoPortalTour")==="1"}catch(e){}if(!seen&&!location.hash)tourStart();},400);
+
 // ナレッジのチャットボット（決まった答えを返すだけ）
 const log=document.getElementById("log");
 function ask(q){
