@@ -335,6 +335,20 @@ td.n,td.tan,.sm{white-space:nowrap}
  .bubble{max-width:92%}
  .toasts{left:16px;right:16px}
 }
+/* 案件の中の書類 */
+.dcard{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:8px;cursor:pointer}
+.dcard:hover{background:#f7f9f8}
+.dcard.on{cursor:default;border-color:var(--accent);background:#fff;box-shadow:0 0 0 2px var(--accentbg)}
+.dct{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dst{font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;line-height:20px}
+.dst-下書き{background:var(--warnbg);color:var(--warn)}.dst-確定{background:#e3edf7;color:#24527f}.dst-送付済み{background:#e4f1e9;color:#1c5a3d}
+.dbtn,.dnew{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dnew{margin:4px 0 16px}
+.dprev .paper{padding:20px;box-shadow:none;max-width:none}
+.pnote{margin:0 0 8px 1.2em;font-size:13px}
+.att{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:13px;background:#f7f9f8}
+.att button{border:0;background:none;padding:0;display:inline-flex;color:var(--muted)}
+.dfrom{display:flex;align-items:center;gap:6px;font-size:13px;background:var(--accentbg);border-radius:6px;padding:8px 12px}
 /* 社内チャット：左に会話の一覧、右に開いた会話 */
 .cbox{display:grid;grid-template-columns:320px minmax(0,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .clist{border-right:1px solid var(--line);background:#f7f9f8;padding:12px 8px}
@@ -465,14 +479,6 @@ td .q{margin-left:0}
     </div>
   </section>
 
-  <!-- 書類 -->
-  <section id="v-docs" class="view hide">
-    <div class="grid2 rev">
-      <div class="sec"><div class="h2">書類を作る</div><div id="docCtl"></div></div>
-      <div class="sec tile" style="padding:32px 24px"><div class="paper" id="paper"></div></div>
-    </div>
-  </section>
-
   <!-- 営業の数字 -->
   <section id="v-sales" class="view hide">
     <div class="sec"><div class="h2">担当者ごとの今月の数字<span class="cnt">2026年12月</span></div>
@@ -489,15 +495,10 @@ td .q{margin-left:0}
 
   <!-- 工事の予定・通知 -->
   <section id="v-cal" class="view hide">
-    <div class="grid2">
-      <div class="sec"><div class="h2">2026年12月の工事・アフターの予定</div><div class="tbl"><div class="cal" id="cal"></div></div>
-        <p class="note" style="margin-top:8px">Googleカレンダーに各自が手で入れている予定を、ここにまとめて表示するイメージです。予定を押すと案件が開きます。</p></div>
-      <div class="sec"><div class="h2">連絡漏れ<span class="cnt" id="calCnt"></span></div><div id="calAlerts"></div>
-        <p class="note" style="margin-top:8px">本番では、担当者のスマホやメールに通知を送れます。</p>
-        <div class="h2" style="margin-top:32px">連絡漏れを出す決まり（日数は仮）</div>
-        <ul class="rules"><li>工事の7日前から、お客様へ未連絡なら知らせる</li><li>点検の連絡日の14日前から知らせる</li><li>提案のあと7日、次の連絡が無ければ知らせる</li><li>書類の期限の14日前から知らせる</li></ul></div>
-    </div>
-    <div class="sec"><div class="h2">工事班ごとの予定</div><div class="bar"><div class="seg" id="wkSeg"></div></div>
+    <div class="ctabs" id="calTabs" role="tablist"></div>
+    <div class="sec" id="calMonth"><div class="h2">2026年12月の工事・点検の予定</div><div class="tbl"><div class="cal" id="cal"></div></div>
+      <p class="note" style="margin-top:8px">予定を押すと案件が開きます。本番では、各自のGoogleカレンダーの予定をここにまとめて出します。</p></div>
+    <div class="sec hide" id="calCrew"><div class="bar"><div class="seg" id="wkSeg"></div></div>
       <div class="wkw"><table class="wk" id="wk"></table></div>
       <p class="note" style="margin-top:8px">案件の工事の予定（現地調査・着工）から作ります。押すと案件が開きます。</p></div>
   </section>
@@ -533,7 +534,7 @@ const CASES=[
  {id:1,name:"A様",area:"春日部市",item:"家庭用蓄電池",st:"工事中",tan:"eigyo1",yen:2180000,cm:"2026-12",koji:"2026-12-21",contacted:false},
  {id:2,name:"B様",area:"越谷市",item:"太陽光＋蓄電池",st:"契約",tan:"eigyo1",yen:3450000,cm:"2026-12",koji:"2027-01-12",contacted:false},
  {id:3,name:"C様",area:"さいたま市",item:"V2H",st:"提案中",tan:"eigyo1",yen:1980000,cm:"",koji:"",contacted:false,touch:"2026-12-16"},
- {id:4,name:"D様",area:"草加市",item:"家庭用蓄電池",st:"提案中",tan:"eigyo1",yen:1650000,cm:"",koji:"",contacted:false,touch:"2026-12-09"},
+ {id:4,name:"D様",area:"草加市",item:"家庭用蓄電池",st:"提案中",tan:"eigyo1",yen:1650000,cm:"",koji:"",contacted:false,touch:"2026-12-17"},
  {id:5,name:"E様",area:"久喜市",item:"住宅用太陽光",st:"アフター",tan:"eigyo1",yen:0,cm:"",koji:"",after:"2026-12-23",setDate:"2025-12-23"},
  {id:6,name:"F様",area:"川口市",item:"家庭用蓄電池",st:"契約",tan:"eigyo2",yen:1890000,cm:"2026-12",koji:"2026-12-24",contacted:true},
  {id:7,name:"G様",area:"上尾市",item:"EV充電設備",st:"完了",tan:"eigyo2",yen:420000,cm:"2026-12",koji:"2026-12-08",contacted:true,setDate:"2026-12-08",after:"2027-12-08"},
@@ -580,7 +581,8 @@ function inqTo(id,st,btn){busy(btn,()=>{const q=INQ.find(x=>x.id===id);
   if(st==="連絡済み"){q.st=st;if(!q.tan)q.tan=who.startsWith("eigyo")?who:"eigyo1";q.log.push([NOW,"お客様へ連絡しました"]);}
   else if(st==="訪問の予定"){q.st=st;q.visit="2026-12-22";q.log.push([NOW,"訪問の予定を入れました（"+md(q.visit)+"）"]);}
   else if(st==="案件にした"){const nid=Math.max(...CASES.map(c=>c.id))+1;CASES.push({id:nid,name:q.name,area:q.area,item:q.item,tel:inqTel(q),st:"提案中",tan:q.tan||"eigyo1",yen:0,cm:"",koji:"",contacted:false,touch:"2026-12-18"});
-    THREADS[nid]=[["問い合わせ",inqDate(q),"問い合わせから案件にしました。経路："+q.src+"／"+q.body.replace(/\n/g,"／"),"パソコン"]];q.st=st;q.cid=nid;q.log.push([NOW,"案件にしました"]);}
+    THREADS[nid]=[["問い合わせ",inqDate(q),"問い合わせから案件にしました。経路："+q.src+"／"+q.body.replace(/\n/g,"／"),"パソコン"]];q.st=st;q.cid=nid;q.log.push([NOW,"案件にしました"]);
+    if(/見積/.test(q.body)){const nc=caseOf(nid);nc.yen=PRICE[q.item]||0;DOCS.push({cid:nid,type:"見積書",ver:1,time:NOW,st:"下書き",src:`問い合わせ（${q.src}）の内容から、自動で作りました`,notes:q.body.split("\n").filter(l=>/^ご相談の内容/.test(l)).map(l=>l.replace(/^ご相談の内容：/,"ご相談："))});}}
   else if(st==="見送り"){q.st=st;q.why="お客様のご都合";q.log.push([NOW,"見送り"]);}
   render();toast(q.name+"を「"+st+"」にしました");});}
 function inqTan(id,v){const q=INQ.find(x=>x.id===id);q.tan=v;q.log.push([NOW,"担当を"+STAFF[v]+"に決めました"]);render();toast(q.name+"の担当を"+STAFF[v]+"にしました");}
@@ -592,10 +594,11 @@ const addrOf=c=>c.addr||"customer"+c.id+"@example.com";
 // 案件ごとのメール（送ったもの・届いたもの）。届いたメールは、お客様のアドレスで案件に自動で入る想定
 const CMAILS={
  1:[{io:"送信",who:"営業担当1",time:"12/16 11:40",subj:"工事当日のご案内",body:"A様\nいつもお世話になっております。\n12月21日（月）の工事は、朝9時ごろに伺います。分電盤の近くを少し空けておいていただけると助かります。\n当日もよろしくお願いいたします。"}],
+ 4:[{io:"受信",who:"D様",time:"12/17 21:10",subj:"お見積りのお願い",body:"先日はご説明いただき、ありがとうございました。\n蓄電池は9.8kWhのもので考えています。置き場所は家の北側の外を希望します。\n補助金を使った場合の金額も知りたいので、お見積りをお願いできますか。"}],
  2:[{io:"送信",who:"営業担当1",time:"12/15 10:30",subj:"補助金の書類について",body:"B様\nいつもお世話になっております。\n補助金の申請書類をお送りしました。ご記入のうえ、同封の封筒でご返送ください。\n工事は1月12日（火）を予定しています。"}],
 };
 function sendMail(id,btn){const s=document.getElementById("mSubj").value.trim(),b=document.getElementById("mBody").value.trim();if(!s||!b){toast("件名と本文を入れてください");return;}
-  busy(btn,()=>{(CMAILS[id]=CMAILS[id]||[]).push({io:"送信",who:STAFF[who]||"社長",time:NOW,subj:s,body:b});render();toast(caseOf(id).name+"へメールを送りました（サンプルのため、実際には送られません）");});}
+  busy(btn,()=>{const md0=mailDraft&&mailDraft.cid===id?mailDraft:null;(CMAILS[id]=CMAILS[id]||[]).push({io:"送信",who:STAFF[who]||"社長",time:NOW,subj:s,body:b,att:md0&&md0.att});if(md0&&md0.doc!=null&&md0.att)DOCS[md0.doc].st="送付済み";mailDraft=null;render();toast(caseOf(id).name+"へメールを送りました（サンプルのため、実際には送られません）");});}
 function callTel(name,tel){toast(name+"（"+tel+"）に電話をかけます。サンプルのため、実際にはかかりません");}
 const telBtn=(name,tel)=>`<a class="btn sm2 call" href="tel:${tel.replace(/-/g,"")}" onclick="event.preventDefault();callTel('${name}','${tel}')">${ico("phone",14)}電話をかける</a>`;
 
@@ -638,7 +641,11 @@ const SCHED=[
  {cid:10,step:"完了報告",date:"2026-12-19",time:"",crew:"施工管理",done:false},
 ];
 // 作った書類
-const DOCS=[{cid:1,type:"見積書",ver:2,time:"12/09"},{cid:3,type:"見積書",ver:1,time:"12/15"}];
+const DOCS=[{cid:1,type:"見積書",ver:2,time:"12/09",st:"送付済み"},{cid:3,type:"見積書",ver:1,time:"12/15",st:"送付済み"},
+ {cid:4,type:"見積書",ver:1,time:"12/17 21:12",st:"下書き",src:"12/17 21:10 に届いたD様のメールから、自動で作りました",notes:["蓄電池の容量：9.8kWh","設置の場所：屋外（家の北側）","補助金：使った場合の金額も知りたい"]}];
+// 商品ごとの目安の金額（架空）。問い合わせから見積の下書きを作るときに使う
+const PRICE={"家庭用蓄電池":1650000,"太陽光＋蓄電池":3120000,"V2H":1980000,"EV充電設備":420000,"住宅用太陽光":1300000};
+let docSel=null,mailDraft=null;
 // 見積書の明細の名前と、工事の報告書の作業の内容（商品ごと）
 const ITEMS={"家庭用蓄電池":["家庭用蓄電池 本体","設置工事（基礎・配線）","申請・諸経費"],"太陽光＋蓄電池":["太陽光パネル・蓄電池 本体","設置工事（架台・配線）","申請・諸経費"],"V2H":["V2H 本体","設置工事（配線・分電盤）","申請・諸経費"],"EV充電設備":["EV充電設備 本体","設置工事（配線）","諸経費"],"住宅用太陽光":["太陽光パネル 本体","設置工事（架台・配線）","申請・諸経費"]};
 const WORK={"家庭用蓄電池":["本体の設置","分電盤との接続","動作の確認","お客様への使い方の説明"],"太陽光＋蓄電池":["パネルの設置","蓄電池の設置","分電盤との接続","発電と充電の確認","お客様への使い方の説明"],"V2H":["本体の設置","分電盤までの配線","車をつないで充電・給電の確認","お客様への使い方の説明"],"EV充電設備":["本体の設置","配線","充電の確認","お客様への使い方の説明"]};
@@ -676,10 +683,10 @@ const IC={
 };
 const ico=(k,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 // メニュー：［画面, アイコン, 帯の短い名前, 正式な名前］。nullは区切り線
-const NAV=[["top","home","トップ","トップ"],["inq","inbox","問い合わせ","問い合わせ"],["cases","users","案件","お客様・案件"],["chat","chat","チャット","社内チャット"],["cal","cal","工事","工事の予定"],null,["sales","chart","数字","営業の数字"],["docs","doc","書類","書類"],["after","tool","点検","点検の連絡"],["bot","book","質問","社内の質問"]];
+const NAV=[["top","home","トップ","トップ"],["inq","inbox","問い合わせ","問い合わせ"],["cases","users","案件","お客様・案件"],["chat","chat","チャット","社内チャット"],["cal","cal","工事","工事の予定"],null,["sales","chart","数字","営業の数字"],["after","tool","点検","点検の連絡"],["bot","book","質問","社内の質問"]];
 
 // ===== 画面の状態 =====
-let who="eigyo1",view="top",filter="すべて",sel=1,mailSel=1,docCase=1,docType="見積書",wk=1,seq=0,lastSeq=-1;
+let calTab="月の予定",who="eigyo1",view="top",filter="すべて",sel=1,mailSel=1,wk=1,seq=0,lastSeq=-1;
 let cOpen=!matchMedia("(max-width:899px)").matches,ctab="会話";
 let open=!matchMedia("(max-width:1199px)").matches,dtab="やりとり",find="",tsel=null,swap=false,prevView="",reading=0;
 const man=v=>(v/10000).toLocaleString()+"万円";
@@ -713,15 +720,17 @@ function alerts(list){
     if(who!=="koji"&&c.st==="提案中"&&c.touch&&-days(c.touch)>=7)out.push({c,id:c.id,kind:"fu",text:`提案のあと${-days(c.touch)}日、次の連絡がまだ`,done:!!c.fuDone});
   });
   inqList().forEach(q=>{const d=-days(q.t.slice(0,10));if(q.st==="新着"&&d>=1)out.push({c:{name:q.name,area:q.area},id:q.id,kind:"inq",text:`問い合わせから${d}日、まだ連絡していない`,done:false});});
+  if(who!=="koji")DOCS.forEach((d,i)=>{const c=list.find(x=>x.id===d.cid);if(c&&d.st==="下書き")out.push({c,id:i,kind:"doc",text:`${d.type}の下書きができています（確かめて送る）`,done:false});});
   TASKS.forEach(t=>{const c=list.find(x=>x.id===t.cid);if(c&&days(t.due)>=0&&days(t.due)<=14)out.push({c,id:t.id,kind:"task",text:`${t.text}（期限 ${md(t.due)}）`,done:t.done});});
   return out;
 }
 function alertHtml(a){
-  return a.map(x=>{const task=x.kind==="task";const lab=x.done?(task?"済み":"連絡済み"):(task?"未対応":"未連絡");
-    return `<div class="alert ${x.done?"done":""}"><span><b>${lab}</b>　<span class="who2">${x.c.name}（${x.c.area}）</span><wbr><span class="nw">${x.text}</span></span>${x.done?"":`<button class="btn ghost sm2" onclick="markDone(${x.id},'${x.kind}')">${task?"済みにする":"連絡した"}</button>`}</div>`}).join("")||`<div class="empty"><b>今は注意することはありません</b>工事・点検・提案のあとの連絡は、近づくとここに出ます。</div>`;
+  return a.map(x=>{const task=x.kind==="task"||x.kind==="doc";const lab=x.done?(task?"済み":"連絡済み"):(task?"未対応":"未連絡");
+    return `<div class="alert ${x.done?"done":""}"><span><b>${lab}</b>　<span class="who2">${x.c.name}（${x.c.area}）</span><wbr><span class="nw">${x.text}</span></span>${x.done?"":`<button class="btn ghost sm2" onclick="markDone(${x.id},'${x.kind}')">${x.kind==="doc"?"書類を開く":task?"済みにする":"連絡した"}</button>`}</div>`}).join("")||`<div class="empty"><b>今は注意することはありません</b>工事・点検・提案のあとの連絡は、近づくとここに出ます。</div>`;
 }
 function markDone(id,kind){
   if(kind==="inq"){inqTo(id,"連絡済み");return;}
+  if(kind==="doc"){makeDoc(DOCS[id].cid);docSel=id;render();return;}
   if(kind==="task"){const t=TASKS.find(t=>t.id===id);t.done=true;render();toast(`${caseOf(t.cid).name}の「${t.text}」を済みにしました`);return;}
   const c=caseOf(id);if(kind==="koji")c.contacted=true;else if(kind==="af")c.afDone=true;else{c.fuDone=true;c.touch="2026-12-18";}render();toast(`${c.name}を「連絡済み」にしました`);
 }
@@ -762,7 +771,7 @@ function chart(people){
 }
 
 // 書類の中身（案件の情報から作る）
-function paper(c,t){
+function paper(c,t,d){
   const head=`<div class="ph"><span>株式会社ECOライフホーム</span><span class="note">サンプル（架空）</span></div>`;
   const foot=`<p class="pf">株式会社ECOライフホーム　埼玉県春日部市中央3-11-12</p>`;
   if(t==="見積書"){
@@ -770,7 +779,8 @@ function paper(c,t){
     return head+`<h3>御見積書</h3><div class="pto"><b>${c.name}</b><span class="note">発行日 2026年12月18日</span></div>
     <dl class="dl"><dt>件名</dt><dd>${c.item} 設置工事</dd><dt>工事の場所</dt><dd>埼玉県${c.area}</dd><dt>担当</dt><dd>${STAFF[c.tan]}</dd></dl>
     <table class="pt"><thead><tr><th>内容</th><th class="n">金額</th></tr></thead><tbody>${[[nm[0],a],[nm[1],b],[nm[2],r]].map(x=>`<tr><td>${x[0]}</td><td class="n">${yen(x[1])}</td></tr>`).join("")}<tr class="sum"><td>合計（税込）</td><td class="n">${yen(c.yen)}</td></tr></tbody></table>
-    <p class="note">うち消費税（10%）${yen(Math.floor(c.yen*10/110))}。内訳の割合は架空です。</p>`+foot;
+    <p class="note">うち消費税（10%）${yen(Math.floor(c.yen*10/110))}。内訳の割合は架空です。</p>
+    ${d&&d.notes?`<h4>ご要望（いただいた内容から）</h4><ul class="pnote">${d.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`:""}`+foot;
   }
   const k=SCHED.find(s=>s.cid===c.id&&s.step==="着工");const fin=c.st==="完了"||c.st==="アフター";
   return head+`<h3>工事の報告書</h3><div class="pto"><b>${c.name}</b><span class="note">工事日 ${md(k.date)}</span></div>
@@ -852,10 +862,22 @@ function render(){
     if(dtab==="やりとり")body=`<div class="msgs" id="msgs">${th.map(msgHtml).join("")+typingHtml(c.id)||`<div class="empty"><b>まだやりとりはありません</b>下の欄に書くと、この案件に関わる人に届きます。</div>`}</div>
       <div class="send"><input id="msgIn" placeholder="この案件について書く" aria-label="この案件について書く" onkeydown="if(event.key==='Enter'&&!event.isComposing)post()"><button class="btn" onclick="post()">送る</button></div>
       <p class="note" style="margin-top:8px">書くと、この案件の担当と施工管理のスマホに通知が届きます（本番）。</p>`;
-    else if(dtab==="メール")body=(cm.length?`<ul class="mails">${cm.slice().reverse().map(m=>`<li><div class="mh"><span class="io ${m.io==="受信"?"in":"out"}">${m.io==="受信"?"届いた":"送った"}</span>${m.who}　${m.time}</div><div class="ms">${esc(m.subj)}</div><div class="mb">${esc(m.body)}</div></li>`).join("")}</ul>`:`<div class="empty"><b>まだメールはありません</b>このお客様とのメールは、送ったものも届いたものもここに入ります。</div>`)+
-      `<div class="mform"><div class="note">宛先：${c.name}（${addrOf(c)}）</div><input id="mSubj" placeholder="件名" aria-label="件名" value="${cm.length?"Re: "+esc(cm[cm.length-1].subj.replace(/^Re: /,"")):""}"><textarea id="mBody" placeholder="本文" aria-label="本文">${c.name}\nいつもお世話になっております。\n</textarea><div><button class="btn" onclick="sendMail(${c.id},this)">メールを送る</button></div></div>`;
+    else if(dtab==="メール")body=(cm.length?`<ul class="mails">${cm.slice().reverse().map(m=>`<li><div class="mh"><span class="io ${m.io==="受信"?"in":"out"}">${m.io==="受信"?"届いた":"送った"}</span>${m.who}　${m.time}</div><div class="ms">${esc(m.subj)}</div><div class="mb">${esc(m.body)}</div>${m.att?`<div style="margin-top:8px"><span class="att">${ico("doc",14)}${m.att}</span></div>`:""}</li>`).join("")}</ul>`:`<div class="empty"><b>まだメールはありません</b>このお客様とのメールは、送ったものも届いたものもここに入ります。</div>`)+
+      `<div class="mform"><div class="note">宛先：${c.name}（${addrOf(c)}）</div>${mailDraft&&mailDraft.cid===c.id?`<div class="dfrom">${ico("doc",14)}「${mailDraft.docName}」から作った下書きです。中身を確かめて送ってください。</div>`:""}<input id="mSubj" placeholder="件名" aria-label="件名" value="${mailDraft&&mailDraft.cid===c.id?esc(mailDraft.subj):cm.length?"Re: "+esc(cm[cm.length-1].subj.replace(/^Re: /,"")):""}"><textarea id="mBody" placeholder="本文" aria-label="本文">${mailDraft&&mailDraft.cid===c.id?esc(mailDraft.body):c.name+"\nいつもお世話になっております。\n"}</textarea>${mailDraft&&mailDraft.cid===c.id&&mailDraft.att?`<div><span class="att">${ico("doc",14)}${mailDraft.att}<button aria-label="添付を外す" onclick="mailDraft.att=null;mailDraft.doc=null;render()">${ico("x",12)}</button></span></div>`:""}<div><button class="btn" onclick="sendMail(${c.id},this)">メールを送る</button></div></div>`;
     else if(dtab==="工事の予定")body=sc.length?`<table class="mini"><tbody>${sc.map(s=>`<tr class="${s.done?"ok":""}"><td>${s.step}</td><td>${s.date?md(s.date):"未定"}${s.time?" "+s.time:""}</td><td>${s.crew||"—"}</td><td>${s.done?`<span class="ck2">${ico("check",14)}済み</span>`:'<span class="note">予定</span>'}</td></tr>`).join("")}</tbody></table>`:`<div class="empty"><b>まだ工事の予定はありません</b>現地調査の日が決まると、ここと工事班の予定に入ります。</div>`;
-    else if(dtab==="書類")body=(dc.length?`<ul class="dlist">${dc.map(d=>`<li><span>${d.type}（第${d.ver}版）</span><span class="note">${d.time} 作成</span></li>`).join("")}</ul>`:`<div class="empty"><b>まだ書類はありません</b>${c.yen?"見積書は、案件の情報から作れます。":"金額が決まると、見積書を作れます。"}</div>`)+(c.yen?`<button class="btn ghost" style="margin-top:16px" onclick="makeDoc(${c.id})">書類を作る</button>`:"");
+    else if(dtab==="書類"){
+      const dcs=DOCS.map((d,i)=>({...d,i})).filter(d=>d.cid===c.id).reverse();
+      if(docSel==null||!dcs.some(d=>d.i===docSel))docSel=dcs[0]?.i??null;
+      const canK=SCHED.some(x=>x.cid===c.id&&x.step==="着工");
+      body=(dcs.length?dcs.map(d=>{const on=d.i===docSel;return `<div class="dcard ${on?"on":""}" ${on?"":`role="button" tabindex="0" onclick="docSel=${d.i};render()" onkeydown="if(event.key==='Enter')this.click()"`}>
+        <div class="dct"><b>${d.type}（第${d.ver}版）</b><span class="dst dst-${d.st}">${d.st}</span><span class="note">${d.time}</span></div>
+        ${d.src?`<p class="note" style="margin-top:4px">${d.src}</p>`:""}
+        ${on&&d.st!=="送付済み"?`<div class="dbtn"><span class="note">この書類をどうしますか</span><button class="btn sm2" onclick="docToMail(${d.i})">メールの下書きにする</button>${d.st==="下書き"?`<button class="btn ghost sm2" onclick="docFix(${d.i},this)">送らずに確定する</button>`:""}</div>`:""}
+        ${on&&d.st==="送付済み"?`<p class="note" style="margin-top:4px">お客様へメールで送りました。</p>`:""}</div>`}).join("")
+        :`<div class="empty"><b>まだ書類はありません</b>メールや問い合わせで見積の依頼が届くと、見積書の下書きが自動でここにできます。</div>`)+
+        `<div class="dnew"><span class="note">新しく作る</span><button class="btn ghost sm2" onclick="newDoc(${c.id},'見積書',this)">見積書</button><button class="btn ghost sm2" ${canK?"":"disabled title='工事の日が決まると作れます'"} onclick="newDoc(${c.id},'工事の報告書',this)">工事の報告書</button></div>`+
+        (docSel!=null?`<div class="dprev"><div class="paper">${paper(c,DOCS[docSel].type,DOCS[docSel])}</div></div>`:"");
+    }
     else body=`<dl class="dl"><dt>お客様</dt><dd>${c.name}</dd><dt>地域</dt><dd>埼玉県${c.area}</dd><dt>電話</dt><dd>${telOf(c)}</dd><dt>メール</dt><dd>${addrOf(c)}</dd><dt>商品</dt><dd>${c.item}</dd><dt>担当</dt><dd>${STAFF[c.tan]}</dd><dt>金額</dt><dd>${c.yen?man(c.yen):"—"}</dd><dt>工事日</dt><dd>${c.koji?md(c.koji):"—"}</dd>${c.setDate?`<dt>設置日</dt><dd>${c.setDate.slice(0,4)}年${md(c.setDate)}</dd>`:""}</dl>`;
     det.innerHTML=`<button class="back" onclick="closeCase()">${ico("left",16)}一覧に戻る</button>
       <div class="dtop"><div class="dname">${c.name}<small>${c.area}・${c.item}</small></div><button class="x" onclick="closeCase()" aria-label="詳細の欄を閉じる" title="閉じる">${ico("x")}</button></div>
@@ -863,7 +885,7 @@ function render(){
       <div class="pgl">今の段階 <b>${c.st}</b>（6段階のうち${ki+1}番目）・担当 ${STAFF[c.tan]}・${c.yen?man(c.yen):"金額未定"}</div>
       <div class="contact"><span class="tel">${telOf(c)}</span>${telBtn(c.name,telOf(c))}<button class="btn ghost sm2" onclick="dtab='メール';swap=true;render()">メールを書く</button></div>
       <div class="dtabs" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${t[0]===dtab}" class="${t[0]===dtab?"on":""}" onclick="dtab='${t[0]}';swap=true;render()">${t[0]}${t[1]!==""?`<span class="c">${t[1]}</span>`:""}</button>`).join("")}</div>
-      ${x.warn&&x.a?`<div class="nextbox"><span><b>次にやること</b>${x.text}</span><button class="btn ghost sm2" onclick="markDone(${x.a.id},'${x.a.kind}')">${x.a.kind==="task"?"済みにする":"連絡した"}</button></div>`:`<div class="nextbox ok"><span><b>次にやること</b>${x.text}</span></div>`}
+      ${x.warn&&x.a?`<div class="nextbox"><span><b>次にやること</b>${x.text}</span><button class="btn ghost sm2" onclick="markDone(${x.a.id},'${x.a.kind}')">${x.a.kind==="doc"?"書類を開く":x.a.kind==="task"?"済みにする":"連絡した"}</button></div>`:`<div class="nextbox ok"><span><b>次にやること</b>${x.text}</span></div>`}
       ${body}`;
     if(swap){det.classList.remove("swap");det.offsetHeight;det.classList.add("swap");swap=false;}
     const ms=document.getElementById("msgs");if(ms)ms.scrollTop=ms.scrollHeight;
@@ -913,20 +935,6 @@ function render(){
     `<dl class="dl">${ml.f.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}${f[2]?"":'<span class="chk">確かめが要る</span>'}</dd>`).join("")}</dl>`+
     (ml.done?`<div class="donemsg"><span>${ml.doneText}</span>${canOpen?`<button class="btn ghost sm2" onclick="openCase(${ml.cid})">案件を開く</button>`:""}${ml.qid&&inqList().some(q=>q.id===ml.qid)?`<button class="btn ghost sm2" onclick="inqSel=${ml.qid};inqFilter='すべて';go('inq')">問い合わせを開く</button>`:""}</div>`:`<div style="margin-top:16px"><button class="btn" onclick="takeMail(${ml.id},this)">${ml.act}</button></div>`));
 
-  // 書類
-  const dl=list.filter(c=>c.yen>0);
-  if(!dl.some(c=>c.id===docCase))docCase=dl[0]?.id;
-  const hasKoji=id=>SCHED.some(s=>s.cid===id&&s.step==="着工");
-  if(docType==="工事の報告書"&&!hasKoji(docCase))docType="見積書";
-  const dcase=caseOf(docCase);
-  document.getElementById("paper").innerHTML=dcase&&dl.length?paper(dcase,docType):`<p class="note">書類を作れる案件がありません。</p>`;
-  const dd=DOCS.filter(d=>d.cid===docCase);
-  document.getElementById("docCtl").innerHTML=dl.length?`<label class="fl">案件<select onchange="docCase=+this.value;render()">${dl.map(x=>`<option value="${x.id}" ${x.id===docCase?"selected":""}>${x.name}（${x.area}）${x.item}</option>`).join("")}</select></label>
-    <div class="seg" style="margin:16px 0;display:inline-flex">${["見積書","工事の報告書"].map(t=>`<button class="${t===docType?"on":""}" ${t==="工事の報告書"&&!hasKoji(docCase)?"disabled":""} onclick="docType='${t}';render()">${t}</button>`).join("")}</div>
-    <div><button class="btn" onclick="saveDoc(this)">この案件に保存</button></div>
-    <p class="note" style="margin-top:12px">お客様の名前・場所・商品・金額・工事日は、案件の情報から入ります。打ち直しはいりません。本番では、PDFにしてお客様へのメールに付けられます。</p>
-    <div class="h2" style="margin-top:32px">この案件の書類<span class="cnt">${dd.length}件</span></div>${dd.length?`<ul class="dlist">${dd.map(d=>`<li><span>${d.type}（第${d.ver}版）</span><span class="note">${d.time} 作成</span></li>`).join("")}</ul>`:`<div class="empty"><b>まだ書類はありません</b>左の内容でよければ「この案件に保存」を押してください。</div>`}`:"";
-
   // 営業の数字（社長はすべて、営業は自分だけ、施工管理は見えない）
   const people=who==="shacho"?["eigyo1","eigyo2"]:who==="koji"?[]:[who];
   const rows=people.map(p=>[STAFF[p],nums(CASES.filter(c=>c.tan===p))]);
@@ -955,8 +963,8 @@ function render(){
   }
   for(let i=(first+31)%7;i>0&&i<7;i++)h+=`<div class="off"></div>`;
   document.getElementById("cal").innerHTML=h;
-  document.getElementById("calCnt").textContent=nb?`未対応 ${nb}件`:"";
-  document.getElementById("calAlerts").innerHTML=alertHtml(al);
+  document.getElementById("calTabs").innerHTML=["月の予定","工事班ごとの予定"].map(t=>`<button role="tab" aria-selected="${calTab===t}" class="${calTab===t?"on":""}" onclick="calTab='${t}';render()">${t}</button>`).join("");
+  document.getElementById("calMonth").classList.toggle("hide",calTab!=="月の予定");document.getElementById("calCrew").classList.toggle("hide",calTab!=="工事班ごとの予定");
 
   // 工事班ごとの予定（月〜土）
   const WEEKS=[["今週","2026-12-14"],["来週","2026-12-21"]];
@@ -1000,8 +1008,13 @@ function takeMail(id,btn){
   m.done=true;render();toast(m.doneText.replace(/。$/,""));
   });
 }
-function makeDoc(id){docCase=id;view="docs";render();window.scrollTo({top:0});}
-function saveDoc(btn){busy(btn,()=>{const ver=DOCS.filter(d=>d.cid===docCase&&d.type===docType).length+1;DOCS.push({cid:docCase,type:docType,ver,time:"12/18"});lastSeq=++seq;(THREADS[docCase]=THREADS[docCase]||[]).push([STAFF[who],NOW,`${docType}（第${ver}版）を作りました。`,"パソコン",seq]);render();toast(`${caseOf(docCase).name}の${docType}（第${ver}版）を保存しました`);});}
+function makeDoc(id){openCase(id);dtab="書類";render();}
+function newDoc(id,type,btn){busy(btn,()=>{const c=caseOf(id);if(!c.yen&&type==="見積書")c.yen=PRICE[c.item]||0;const ver=DOCS.filter(d=>d.cid===id&&d.type===type).length+1;DOCS.push({cid:id,type,ver,time:NOW,st:"下書き",src:"案件の情報から作りました"});docSel=DOCS.length-1;lastSeq=++seq;(THREADS[id]=THREADS[id]||[]).push([STAFF[who]||"社長",NOW,`${type}（第${ver}版）の下書きを作りました。`,"パソコン",seq]);render();toast(`${c.name}の${type}（第${ver}版）の下書きを作りました`);});}
+function docFix(i,btn){busy(btn,()=>{DOCS[i].st="確定";render();toast(`${caseOf(DOCS[i].cid).name}の${DOCS[i].type}を確定しました`);});}
+function docToMail(i){const d=DOCS[i],c=caseOf(d.cid),nm=d.type==="見積書"?"御見積書":"工事の報告書";
+  mailDraft={cid:c.id,doc:i,docName:`${d.type}（第${d.ver}版）`,att:`${nm}_${c.name}_第${d.ver}版.pdf`,subj:`${d.type}をお送りします`,
+    body:`${c.name}\nいつもお世話になっております。株式会社ECOライフホームの${STAFF[c.tan]}です。\n\n${d.type==="見積書"?"ご依頼いただいたお見積書をお送りします。"+(d.notes?"いただいた内容をもとに作っております。":""):"工事の報告書をお送りします。"}\nご確認のほど、よろしくお願いいたします。`};
+  dtab="メール";swap=true;render();toast("メールの下書きを作りました。中身を確かめて送ってください");}
 function toggleMenu(on){const m=document.getElementById("mnav"),b=document.getElementById("mbtn");const o=on??!m.classList.contains("open");m.classList.toggle("open",o);b.setAttribute("aria-expanded",o);b.innerHTML=ico(o?"x":"menu",16)+(o?"閉じる":"メニュー");}
 
 // ===== サンプルの動き：書いた数秒後に、相手（架空）から返事が届く =====
@@ -1034,7 +1047,7 @@ const TOURS={
  top:[
   {sel:()=>railHidden()?"#mbtn":"#rail",t:"画面の切り替え",p:()=>(railHidden()?"右上の「メニュー」":"左のメニュー")+"で画面を切り替えます。オレンジの数字は、まだ対応していない件数です。どの画面も、初めて開いたときに使い方が出ます。"},
   {sel:()=>".who",t:"見る人",p:()=>"営業担当・施工管理・社長で、見える範囲が変わります。サンプルでは、ここを切り替えて見比べられます。"},
-  {sel:()=>"#secAlerts",t:"連絡漏れ",p:()=>"やり忘れそうな連絡が、ここに出ます。済んだら「連絡した」を押します。"},
+  {sel:()=>"#secAlerts",t:"連絡漏れ",p:()=>"やり忘れそうな連絡・書類が、ここに出ます。工事の7日前・点検の連絡日の14日前・提案から7日・書類の期限の14日前から出ます（日数は仮）。済んだら「連絡した」を押します。"},
   {sel:()=>"#secList",t:"お客様",p:()=>"お客様を押すと、電話・メール・やりとり・工事の予定・書類が開きます。"}],
  inq:[
   {sel:()=>"#inqKpi",t:"今月の問い合わせ",p:()=>"今月の件数と、まだ連絡していない件数が一目で分かります。"},
@@ -1047,22 +1060,18 @@ const TOURS={
   {sel:()=>".search",t:"探す",p:()=>"お客様の名前や地域で探せます。"},
   {sel:()=>"#caseList",t:"案件の一覧",pre:()=>{if(narrow()&&open){open=false;render();}},p:()=>"「急ぎ」の札が付いたものから対応します。お客様を押すと、詳細が開きます。"},
   {sel:()=>"#detail .contact",t:"電話とメール",pre:()=>{if(!open)openCase(sel);},p:()=>"「電話をかける」を押すと、スマホからそのまま電話がかかります。「メールを書く」で、このお客様へメールを送れます。"},
-  {sel:()=>"#detail .dtabs",t:"案件の中身",pre:()=>{if(!open)openCase(sel);},p:()=>"やりとり（社内の会話）・メール（お客様とのメール）・工事の予定・書類・お客様の情報を、ここで切り替えます。"}],
+  {sel:()=>"#detail .dtabs",t:"案件の中身",pre:()=>{if(!open)openCase(sel);},p:()=>"やりとり（社内の会話）・メール（お客様とのメール）・工事の予定・書類・お客様の情報を、ここで切り替えます。見積の依頼が届くと、「書類」に見積書の下書きが自動でできます。"}],
  chat:[
   {sel:()=>"#tlist",t:"会話の一覧",pre:()=>{if(ctab!=="会話"){ctab="会話";render();}if(narrow()&&cOpen&&matchMedia("(max-width:899px)").matches){cOpen=false;render();}},p:()=>"社内の会話は、案件ごとにまとまります。いちばん上の「全体の連絡」は、案件に結び付かない連絡です。"},
   {sel:()=>"#thread .msgs",t:"会話を読む・書く",pre:()=>{if(!cOpen||ctab!=="会話"){cOpen=true;ctab="会話";render();}},p:()=>"選んだ会話がここに開きます。書いた内容は、案件の画面の「やりとり」にも出ます。"},
   {sel:()=>"#ctabs",t:"スマホへの通知",p:()=>"上の「スマホへの通知」を押すと、スマホにどう届くかと、通知の設定を見られます。"}],
  cal:[
-  {sel:()=>"#cal",t:"今月の予定",p:()=>"工事・点検の予定を1か所にまとめて出します。予定を押すと案件が開きます。"},
-  {sel:()=>"#calAlerts",t:"連絡漏れ",p:()=>"工事の前にお客様へ連絡したかなど、漏れそうな連絡が出ます。済んだら「連絡した」を押します。"},
-  {sel:()=>".wkw",t:"工事班ごとの予定",p:()=>"班ごとに、だれがいつどこへ行くかが分かります。上で週を切り替えます。"}],
+  {sel:()=>"#cal",t:"今月の予定",pre:()=>{if(calTab!=="月の予定"){calTab="月の予定";render();}},p:()=>"工事・点検の予定を1か所にまとめて出します。予定を押すと案件が開きます。"},
+  {sel:()=>"#calTabs",t:"工事班ごとの予定",p:()=>"上の「工事班ごとの予定」を押すと、班ごとに、だれがいつどこへ行くかが週ごとに分かります。"}],
  sales:[
   {sel:()=>"#salesTb",t:"担当者ごとの数字",p:()=>"今月の契約金額・件数と、提案中の見込みを担当者ごとに出します。"},
   {sel:()=>"#chart",t:"月ごとの契約金額",p:()=>"月ごとの動きをグラフで見られます。"},
   {sel:()=>"#funnel",t:"状況ごとの案件の数",p:()=>"問い合わせから完了まで、どの段階に何件あるかが分かります。"}],
- docs:[
-  {sel:()=>"#docCtl",t:"書類を作る",p:()=>"案件と書類の種類を選ぶと、お客様の名前・商品・金額が案件の情報から入ります。打ち直しはいりません。"},
-  {sel:()=>"#paper",t:"できあがり",p:()=>"できた書類をここで確かめます。保存すると、案件の「書類」にも残ります。"}],
  after:[
   {sel:()=>"#afterTb",t:"点検の連絡",p:()=>"設置したお客様と、次の点検の時期の一覧です。連絡したら「連絡した」を押します。"}],
  bot:[
@@ -1130,8 +1139,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElem
     m.done=true;
   });
 })();
-if(location.hash){const[v,w]=location.hash.slice(1).split(",");if(v)view=v==="mail"?"cases":v;if(w){who=w;document.getElementById("who").value=w;}}
-window.addEventListener("hashchange",()=>{const[v,w]=location.hash.slice(1).split(",");if(v)view=v==="mail"?"cases":v;if(w){who=w;document.getElementById("who").value=w;}render();});
+if(location.hash){const[v,w]=location.hash.slice(1).split(",");if(v)view=v==="mail"||v==="docs"?"cases":v;if(w){who=w;document.getElementById("who").value=w;}}
+window.addEventListener("hashchange",()=>{const[v,w]=location.hash.slice(1).split(",");if(v)view=v==="mail"||v==="docs"?"cases":v;if(w){who=w;document.getElementById("who").value=w;}render();});
 render();
 if(view==="bot"){ask("着工前にお客様へ何を連絡する？");ask("屋根の塗装の保証は何年？");}
 </script>
