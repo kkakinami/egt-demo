@@ -59,7 +59,7 @@ section.view{animation:fadein .2s var(--out)}
 .grid2.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
 .tile{background:var(--soft);border-radius:var(--r);padding:16px 24px}
 .note{font-size:12px;color:var(--muted)}
-.nw{white-space:nowrap}
+.nw{white-space:nowrap}.alert .nw{white-space:normal;word-break:auto-phrase}
 .hide{display:none!important}
 
 /* 大事な数字：左の1つだけ大きく、残りは小さく */
@@ -336,6 +336,16 @@ td.n,td.tan,.sm{white-space:nowrap}
  .toasts{left:16px;right:16px}
 }
 /* 案件の中の書類 */
+.docact{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:#f7f9f8}
+.dal{font-size:13px;font-weight:700;margin-right:4px}
+.dst-引き継ぎ済み{background:#e4f1e9;color:#1c5a3d}
+.ft{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px;table-layout:fixed}
+.ft th{width:38%;text-align:left;font-weight:600;font-size:13px;vertical-align:top;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);color:var(--muted);background:none;white-space:normal}
+#detail .ft,.paper .ft{min-width:0}
+.ft td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.ft .ck{margin:0}
+.auto{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:var(--accent);background:var(--accentbg);border-radius:4px;padding:0 4px;line-height:18px}
+.fin{width:100%;font:inherit;font-size:14px;border:1px solid var(--accent);border-radius:6px;padding:6px 8px;background:#fffef8;resize:vertical}
 .dcard{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:8px;cursor:pointer}
 .dcard:hover{background:#f7f9f8}
 .dcard.on{cursor:default;border-color:var(--accent);background:#fff;box-shadow:0 0 0 2px var(--accentbg)}
@@ -532,7 +542,7 @@ const STAGES=["問い合わせ","提案中","契約","工事中","完了","ア�
 // 契約月：今月の契約に数えるかどうか／touch：提案中のお客様と最後に連絡した日
 const CASES=[
  {id:1,name:"A様",area:"春日部市",item:"家庭用蓄電池",st:"工事中",tan:"eigyo1",yen:2180000,cm:"2026-12",koji:"2026-12-21",contacted:false},
- {id:2,name:"B様",area:"越谷市",item:"太陽光＋蓄電池",st:"契約",tan:"eigyo1",yen:3450000,cm:"2026-12",koji:"2027-01-12",contacted:false},
+ {id:2,name:"B様",area:"越谷市",item:"太陽光＋蓄電池",st:"契約",tan:"eigyo1",yen:3450000,cm:"2026-12",koji:"2027-01-12",contacted:false,memo:"分電盤は家の外（東側）。犬がいるので、伺う前にお電話がほしいとのこと"},
  {id:3,name:"C様",area:"さいたま市",item:"V2H",st:"提案中",tan:"eigyo1",yen:1980000,cm:"",koji:"",contacted:false,touch:"2026-12-16"},
  {id:4,name:"D様",area:"草加市",item:"家庭用蓄電池",st:"提案中",tan:"eigyo1",yen:1650000,cm:"",koji:"",contacted:false,touch:"2026-12-17"},
  {id:5,name:"E様",area:"久喜市",item:"住宅用太陽光",st:"アフター",tan:"eigyo1",yen:0,cm:"",koji:"",after:"2026-12-23",setDate:"2025-12-23"},
@@ -543,6 +553,24 @@ const CASES=[
  {id:10,name:"J様",area:"越谷市",item:"V2H",st:"工事中",tan:"eigyo2",yen:2050000,cm:"2026-11",koji:"2026-12-18",contacted:true},
  {id:11,name:"K様",area:"蓮田市",item:"家庭用蓄電池",st:"アフター",tan:"eigyo1",yen:0,cm:"",koji:"",setDate:"2024-01-08",after:"2027-01-08"},
  {id:12,name:"L様",area:"幸手市",item:"太陽光＋蓄電池",st:"アフター",tan:"eigyo2",yen:0,cm:"",koji:"",setDate:"2025-02-15",after:"2027-02-15"},
+ {id:14,name:"S.K様",area:"春日部市",item:"家庭用蓄電池",st:"問い合わせ",tan:"eigyo1",yen:0,cm:"",koji:"",contacted:false},
+ {id:15,name:"T.M様",area:"越谷市",item:"V2H",st:"問い合わせ",tan:"eigyo2",yen:0,cm:"",koji:"",contacted:false},
+ {id:16,name:"Y.H様",area:"杉戸町",item:"太陽光＋蓄電池",st:"提案中",tan:"eigyo1",yen:2980000,cm:"",koji:"",contacted:false,touch:"2026-12-15"},
+ {id:17,name:"N.A様",area:"松伏町",item:"家庭用蓄電池",st:"提案中",tan:"eigyo1",yen:0,cm:"",koji:"",contacted:false,touch:"2026-12-18"},
+ {id:18,name:"K.O様",area:"吉川市",item:"住宅用太陽光",st:"提案中",tan:"eigyo2",yen:1380000,cm:"",koji:"",contacted:false,touch:"2026-12-14"},
+ {id:19,name:"M.S様",area:"三郷市",item:"V2H",st:"提案中",tan:"eigyo2",yen:2100000,cm:"",koji:"",contacted:false,touch:"2026-12-16"},
+ {id:20,name:"H.T様",area:"宮代町",item:"家庭用蓄電池",st:"提案中",tan:"eigyo1",yen:1720000,cm:"",koji:"",contacted:false,touch:"2026-12-13"},
+ {id:21,name:"R.I様",area:"白岡市",item:"太陽光＋蓄電池",st:"契約",tan:"eigyo1",yen:3280000,cm:"2026-12",koji:"2027-01-19",contacted:false,memo:"屋根は南向き。2階のベランダから足場を組む予定"},
+ {id:22,name:"A.W様",area:"久喜市",item:"家庭用蓄電池",st:"契約",tan:"eigyo2",yen:1690000,cm:"2026-12",koji:"2027-01-14",contacted:false},
+ {id:23,name:"E.N様",area:"さいたま市",item:"EV充電設備",st:"契約",tan:"eigyo2",yen:450000,cm:"2026-11",koji:"2026-12-28",contacted:true},
+ {id:24,name:"U.F様",area:"草加市",item:"住宅用太陽光",st:"工事中",tan:"eigyo1",yen:1420000,cm:"2026-11",koji:"2026-12-16",contacted:true},
+ {id:25,name:"O.Y様",area:"蓮田市",item:"家庭用蓄電池",st:"工事中",tan:"eigyo2",yen:1760000,cm:"2026-11",koji:"2026-12-17",contacted:true},
+ {id:26,name:"I.K様",area:"桶川市",item:"V2H",st:"完了",tan:"eigyo1",yen:1950000,cm:"2026-11",koji:"2026-12-03",contacted:true,setDate:"2026-12-03",after:"2027-12-03"},
+ {id:27,name:"W.S様",area:"八潮市",item:"太陽光＋蓄電池",st:"完了",tan:"eigyo2",yen:3060000,cm:"2026-10",koji:"2026-11-26",contacted:true,setDate:"2026-11-26",after:"2027-11-26"},
+ {id:28,name:"C.H様",area:"春日部市",item:"家庭用蓄電池",st:"アフター",tan:"eigyo1",yen:0,cm:"",koji:"",setDate:"2025-06-20",after:"2027-06-20"},
+ {id:29,name:"G.M様",area:"越谷市",item:"住宅用太陽光",st:"アフター",tan:"eigyo2",yen:0,cm:"",koji:"",setDate:"2024-09-10",after:"2027-09-10"},
+ {id:30,name:"D.T様",area:"加須市",item:"太陽光＋蓄電池",st:"アフター",tan:"eigyo1",yen:0,cm:"",koji:"",setDate:"2025-03-05",after:"2027-03-05"},
+ {id:31,name:"F.Y様",area:"上尾市",item:"V2H",st:"アフター",tan:"eigyo2",yen:0,cm:"",koji:"",setDate:"2025-10-02",after:"2026-12-30"},
 ];
 // 案件ごとのやりとり：［書いた人, 日時, 本文, 書いた機器（パソコン・スマホ・メール）, (書いた順の番号)］
 const THREADS={
@@ -639,16 +667,61 @@ const SCHED=[
  {cid:8,step:"現地調査",date:"2026-12-22",time:"午後",crew:"工事班2",done:false},
  {cid:10,step:"着工",date:"2026-12-18",time:"終日",crew:"工事班2",done:false},
  {cid:10,step:"完了報告",date:"2026-12-19",time:"",crew:"施工管理",done:false},
+ {cid:21,step:"現地調査",date:"2026-12-12",time:"午前",crew:"工事班2",done:true},
+ {cid:21,step:"着工",date:"2027-01-19",time:"終日",crew:"工事班2",done:false},
+ {cid:22,step:"現地調査",date:"2026-12-23",time:"午前",crew:"工事班1",done:false},
+ {cid:22,step:"着工",date:"2027-01-14",time:"終日",crew:"工事班1",done:false},
+ {cid:23,step:"現地調査",date:"2026-12-09",time:"午後",crew:"工事班2",done:true},
+ {cid:23,step:"着工",date:"2026-12-28",time:"午前",crew:"工事班2",done:false},
+ {cid:24,step:"現地調査",date:"2026-12-01",time:"午前",crew:"工事班1",done:true},
+ {cid:24,step:"着工",date:"2026-12-16",time:"終日",crew:"工事班1",done:true},
+ {cid:24,step:"完了報告",date:"2026-12-21",time:"",crew:"施工管理",done:false},
+ {cid:25,step:"現地調査",date:"2026-12-02",time:"午後",crew:"工事班2",done:true},
+ {cid:25,step:"着工",date:"2026-12-17",time:"終日",crew:"工事班2",done:true},
+ {cid:25,step:"完了報告",date:"2026-12-22",time:"",crew:"施工管理",done:false},
+ {cid:26,step:"着工",date:"2026-12-03",time:"終日",crew:"工事班1",done:true},
+ {cid:26,step:"完了報告",date:"2026-12-04",time:"",crew:"施工管理",done:true},
+ {cid:27,step:"着工",date:"2026-11-26",time:"終日",crew:"工事班2",done:true},
+ {cid:27,step:"完了報告",date:"2026-11-27",time:"",crew:"施工管理",done:true},
 ];
 // 作った書類
-const DOCS=[{cid:1,type:"見積書",ver:2,time:"12/09",st:"送付済み"},{cid:3,type:"見積書",ver:1,time:"12/15",st:"送付済み"},
+const DOCS=[{cid:1,type:"見積書",ver:2,time:"12/09",st:"送付済み"},{cid:1,type:"工事への引き継ぎ報告",ver:1,time:"12/10",st:"引き継ぎ済み",seen:true,f:{}},
+ {cid:2,type:"工事への引き継ぎ報告",ver:1,time:"12/18 08:00",st:"下書き",src:"契約の情報・現地調査の予定・やりとりから、自動で作りました",f:{"補助金":"使う（申請書類は営業が準備中。期限 12/25）"}},
+ {cid:6,type:"工事への引き継ぎ報告",ver:1,time:"12/06",st:"引き継ぎ済み",seen:true,f:{"お支払いの方法":"現金（契約時に半金・完了後に残り）","補助金":"使わない"}},
+ {cid:7,type:"工事の完了報告",ver:1,time:"12/08",st:"引き継ぎ済み",seen:true,f:{"お客様に説明したこと":"充電の始め方・止め方、保証の内容","気になった点・次の点検で見ること":"特になし"}},
+ {cid:24,type:"工事の完了報告",ver:1,time:"12/18 17:30",st:"下書き",src:"工事の予定と作業の内容から、自動で作りました",f:{}},
+ {cid:23,type:"工事への引き継ぎ報告",ver:1,time:"12/10",st:"引き継ぎ済み",seen:false,f:{"お支払いの方法":"ローン（審査済み）","補助金":"使わない","工事の前に連絡すること":"駐車場の車を動かしてもらう"}},
+ {cid:26,type:"工事の完了報告",ver:1,time:"12/04",st:"引き継ぎ済み",seen:true,f:{"お客様に説明したこと":"車をつないだときの充電・給電の切り替え","気になった点・次の点検で見ること":"分電盤まで配線が長いので、点検時に固定を確認"}},
+ {cid:16,type:"見積書",ver:1,time:"12/15",st:"送付済み"},{cid:19,type:"見積書",ver:1,time:"12/16",st:"送付済み"},{cid:20,type:"見積書",ver:1,time:"12/13",st:"送付済み"},{cid:18,type:"見積書",ver:1,time:"12/14",st:"送付済み"},{cid:3,type:"見積書",ver:1,time:"12/15",st:"送付済み"},
  {cid:4,type:"見積書",ver:1,time:"12/17 21:12",st:"下書き",src:"12/17 21:10 に届いたD様のメールから、自動で作りました",notes:["蓄電池の容量：9.8kWh","設置の場所：屋外（家の北側）","補助金：使った場合の金額も知りたい"]}];
 // 商品ごとの目安の金額（架空）。問い合わせから見積の下書きを作るときに使う
 const PRICE={"家庭用蓄電池":1650000,"太陽光＋蓄電池":3120000,"V2H":1980000,"EV充電設備":420000,"住宅用太陽光":1300000};
 let docSel=null,mailDraft=null;
+// 書類の種類：だれが作り、どこへ渡すか（mail＝お客様へメール／hand＝社内の人へ引き継ぐ）
+const DOCDEF={
+ "見積書":{by:"営業",to:"お客様",send:"mail"},
+ "工事への引き継ぎ報告":{by:"営業",to:"施工管理",send:"hand"},
+ "工事の完了報告":{by:"施工管理",to:"営業担当",send:"hand"},
+ "点検の報告書":{by:"営業",to:"お客様",send:"mail"}};
+// 段階ごとに作る書類（案件の上にボタンで出す）
+const STAGEDOC={"問い合わせ":"見積書","提案中":"見積書","契約":"工事への引き継ぎ報告","工事中":"工事の完了報告","完了":"工事の完了報告","アフター":"点検の報告書"};
+// 引き継ぎの報告の型（成約案件の報告のように、決まった項目で書く）。a＝案件の情報から自動で入る／i＝人が書く
+const FORMS={
+ "工事への引き継ぎ報告":c=>{const g=SCHED.find(x=>x.cid===c.id&&x.step==="現地調査"),k=SCHED.find(x=>x.cid===c.id&&x.step==="着工");return [
+  ["基本の情報",[["お客様","a",c.name],["工事の場所","a","埼玉県"+c.area],["電話","a",telOf(c)],["商品","a",c.item],["契約金額（税込）","a",c.yen?yen(c.yen):"—"],["契約した月","a",c.cm?c.cm.replace("-","年")+"月":"—"],["担当の営業","a",STAFF[c.tan]]]],
+  ["工事のこと",[["現地調査","a",g?`${md(g.date)} ${g.time}（${g.crew}）${g.done?"・済み":"・予定"}`:"まだ"],["工事の希望日","a",k?`${md(k.date)} ${k.time}`:"未定"],["工事班","a",k?k.crew:"未定"]]],
+  ["お金のこと",[["お支払いの方法","i",""],["補助金","i",""]]],
+  ["お客様のこと",[["ご要望・気をつけること","i",c.memo||""],["工事の前に連絡すること","i",""]]]]},
+ "工事の完了報告":c=>{const k=SCHED.find(x=>x.cid===c.id&&x.step==="着工");return [
+  ["基本の情報",[["お客様","a",c.name],["工事の場所","a","埼玉県"+c.area],["商品","a",c.item],["工事日","a",k?md(k.date):"—"],["作業した人","a",k?k.crew:"—"]]],
+  ["作業の内容",[["作業したこと","c",WORK[c.item]],["写真","p",""]]],
+  ["営業・アフターへの申し送り",[["お客様に説明したこと","i",""],["気になった点・次の点検で見ること","i",""],["次の点検","a",c.after?`${c.after.slice(0,4)}年${md(c.after)}`:k?`${+k.date.slice(0,4)+1}年${md(k.date)}`:"—"]]]]},
+ "点検の報告書":c=>[
+  ["基本の情報",[["お客様","a",c.name],["場所","a","埼玉県"+c.area],["商品","a",c.item],["設置日","a",c.setDate?`${c.setDate.slice(0,4)}年${md(c.setDate)}`:"—"]]],
+  ["点検の内容",[["点検したこと","c",["本体の表示・異音の確認","配線・ブレーカーの確認","発電・充電の記録の確認","お客様のご不明点の確認"]],["結果・お客様へのお知らせ","i",""]]]]};
 // 見積書の明細の名前と、工事の報告書の作業の内容（商品ごと）
 const ITEMS={"家庭用蓄電池":["家庭用蓄電池 本体","設置工事（基礎・配線）","申請・諸経費"],"太陽光＋蓄電池":["太陽光パネル・蓄電池 本体","設置工事（架台・配線）","申請・諸経費"],"V2H":["V2H 本体","設置工事（配線・分電盤）","申請・諸経費"],"EV充電設備":["EV充電設備 本体","設置工事（配線）","諸経費"],"住宅用太陽光":["太陽光パネル 本体","設置工事（架台・配線）","申請・諸経費"]};
-const WORK={"家庭用蓄電池":["本体の設置","分電盤との接続","動作の確認","お客様への使い方の説明"],"太陽光＋蓄電池":["パネルの設置","蓄電池の設置","分電盤との接続","発電と充電の確認","お客様への使い方の説明"],"V2H":["本体の設置","分電盤までの配線","車をつないで充電・給電の確認","お客様への使い方の説明"],"EV充電設備":["本体の設置","配線","充電の確認","お客様への使い方の説明"]};
+const WORK={"家庭用蓄電池":["本体の設置","分電盤との接続","動作の確認","お客様への使い方の説明"],"太陽光＋蓄電池":["パネルの設置","蓄電池の設置","分電盤との接続","発電と充電の確認","お客様への使い方の説明"],"V2H":["本体の設置","分電盤までの配線","車をつないで充電・給電の確認","お客様への使い方の説明"],"EV充電設備":["本体の設置","配線","充電の確認","お客様への使い方の説明"],"住宅用太陽光":["パネルの設置","パワーコンディショナの設置","分電盤との接続","発電の確認","お客様への使い方の説明"]};
 // 月ごとの契約金額（7〜11月は架空。12月は案件から計算）
 const MONTHS=["7月","8月","9月","10月","11月","12月"];
 const HIST={eigyo1:[3800000,2900000,4600000,3300000,4100000],eigyo2:[3100000,3600000,2400000,3950000,4250000]};
@@ -720,7 +793,10 @@ function alerts(list){
     if(who!=="koji"&&c.st==="提案中"&&c.touch&&-days(c.touch)>=7)out.push({c,id:c.id,kind:"fu",text:`提案のあと${-days(c.touch)}日、次の連絡がまだ`,done:!!c.fuDone});
   });
   inqList().forEach(q=>{const d=-days(q.t.slice(0,10));if(q.st==="新着"&&d>=1)out.push({c:{name:q.name,area:q.area},id:q.id,kind:"inq",text:`問い合わせから${d}日、まだ連絡していない`,done:false});});
-  if(who!=="koji")DOCS.forEach((d,i)=>{const c=list.find(x=>x.id===d.cid);if(c&&d.st==="下書き")out.push({c,id:i,kind:"doc",text:`${d.type}の下書きができています（確かめて送る）`,done:false});});
+  DOCS.forEach((d,i)=>{const c=list.find(x=>x.id===d.cid),df=DOCDEF[d.type];if(!c)return;
+    const mine=df.by==="施工管理"?who!=="eigyo1"&&who!=="eigyo2":who!=="koji";
+    if(d.st==="下書き"&&mine)out.push({c,id:i,kind:"doc",text:`${d.type}の下書きができています（確かめて${df.send==="mail"?"送る":"引き継ぐ"}）`,done:false});
+    if(d.st==="引き継ぎ済み"&&!d.seen&&isTo(d))out.push({c,id:i,kind:"doc",text:`${d.type}が届きました（確かめる）`,done:false});});
   TASKS.forEach(t=>{const c=list.find(x=>x.id===t.cid);if(c&&days(t.due)>=0&&days(t.due)<=14)out.push({c,id:t.id,kind:"task",text:`${t.text}（期限 ${md(t.due)}）`,done:t.done});});
   return out;
 }
@@ -730,7 +806,7 @@ function alertHtml(a){
 }
 function markDone(id,kind){
   if(kind==="inq"){inqTo(id,"連絡済み");return;}
-  if(kind==="doc"){makeDoc(DOCS[id].cid);docSel=id;render();return;}
+  if(kind==="doc"){openDoc(id);return;}
   if(kind==="task"){const t=TASKS.find(t=>t.id===id);t.done=true;render();toast(`${caseOf(t.cid).name}の「${t.text}」を済みにしました`);return;}
   const c=caseOf(id);if(kind==="koji")c.contacted=true;else if(kind==="af")c.afDone=true;else{c.fuDone=true;c.touch="2026-12-18";}render();toast(`${c.name}を「連絡済み」にしました`);
 }
@@ -771,7 +847,21 @@ function chart(people){
 }
 
 // 書類の中身（案件の情報から作る）
+function formHtml(c,t,d){
+  const i=DOCS.indexOf(d),edit=d&&d.st==="下書き",f=(d&&d.f)||{},def=DOCDEF[t];
+  const sec=FORMS[t](c).map(([h,rows])=>`<h4>${h}</h4><table class="ft">${rows.map(([k,m,v])=>{
+    let val;
+    if(m==="a")val=esc(v);
+    else if(m==="c")val=`<ul class="ck">${v.map(w=>`<li class="${d&&d.st!=="下書き"?"y":""}">${w}</li>`).join("")}</ul>`;
+    else if(m==="p")val=`<div class="ph3"><div>工事の前</div><div>工事のあと</div><div>分電盤</div></div>`;
+    else{const now=f[k]??v;val=edit?`<textarea class="fin" rows="2" aria-label="${k}" placeholder="ここに書く" oninput="DOCS[${i}].f['${k}']=this.value">${esc(now)}</textarea>`:(now?esc(now):`<span class="note">（未記入）</span>`);}
+    return `<tr><th>${k}${m==="a"?`<span class="auto">自動</span>`:""}</th><td>${val}</td></tr>`}).join("")}</table>`).join("");
+  return `<div class="ph"><span>株式会社ECOライフホーム</span><span class="note">サンプル（架空）</span></div><h3>${t}</h3>
+    <p class="note" style="text-align:center;margin:-8px 0 8px">${def.by} → ${def.to==="営業担当"?STAFF[c.tan]:def.to}</p>${sec}
+    ${edit?`<p class="note" style="margin-top:12px">「自動」の項目は、案件の情報から入っています。空いている所だけ書いてください。</p>`:""}`;
+}
 function paper(c,t,d){
+  if(FORMS[t])return formHtml(c,t,d);
   const head=`<div class="ph"><span>株式会社ECOライフホーム</span><span class="note">サンプル（架空）</span></div>`;
   const foot=`<p class="pf">株式会社ECOライフホーム　埼玉県春日部市中央3-11-12</p>`;
   if(t==="見積書"){
@@ -868,14 +958,14 @@ function render(){
     else if(dtab==="書類"){
       const dcs=DOCS.map((d,i)=>({...d,i})).filter(d=>d.cid===c.id).reverse();
       if(docSel==null||!dcs.some(d=>d.i===docSel))docSel=dcs[0]?.i??null;
-      const canK=SCHED.some(x=>x.cid===c.id&&x.step==="着工");
+      const sendTxt=d=>{const df=DOCDEF[d.type];if(d.st==="送付済み")return "お客様へメールで送りました。";if(d.st==="引き継ぎ済み")return `${df.to==="営業担当"?STAFF[c.tan]:df.to}に引き継ぎました。${d.seen?"相手が確認済みです。":"相手はまだ見ていません。"}`;return "";};
+      const acts=d=>{const df=DOCDEF[d.type];if(d.st==="送付済み"||d.st==="引き継ぎ済み")return "";
+        return `<div class="dbtn"><span class="note">この書類をどうしますか</span>${df.send==="mail"?`<button class="btn sm2" onclick="docToMail(${d.i})">メールの下書きにする</button>${d.st==="下書き"?`<button class="btn ghost sm2" onclick="docFix(${d.i},this)">送らずに確定する</button>`:""}`:`<button class="btn sm2" onclick="handDoc(${d.i},this)">${df.to==="営業担当"?STAFF[c.tan]:df.to}に引き継ぐ</button>`}</div>`;};
       body=(dcs.length?dcs.map(d=>{const on=d.i===docSel;return `<div class="dcard ${on?"on":""}" ${on?"":`role="button" tabindex="0" onclick="docSel=${d.i};render()" onkeydown="if(event.key==='Enter')this.click()"`}>
         <div class="dct"><b>${d.type}（第${d.ver}版）</b><span class="dst dst-${d.st}">${d.st}</span><span class="note">${d.time}</span></div>
         ${d.src?`<p class="note" style="margin-top:4px">${d.src}</p>`:""}
-        ${on&&d.st!=="送付済み"?`<div class="dbtn"><span class="note">この書類をどうしますか</span><button class="btn sm2" onclick="docToMail(${d.i})">メールの下書きにする</button>${d.st==="下書き"?`<button class="btn ghost sm2" onclick="docFix(${d.i},this)">送らずに確定する</button>`:""}</div>`:""}
-        ${on&&d.st==="送付済み"?`<p class="note" style="margin-top:4px">お客様へメールで送りました。</p>`:""}</div>`}).join("")
-        :`<div class="empty"><b>まだ書類はありません</b>メールや問い合わせで見積の依頼が届くと、見積書の下書きが自動でここにできます。</div>`)+
-        `<div class="dnew"><span class="note">新しく作る</span><button class="btn ghost sm2" onclick="newDoc(${c.id},'見積書',this)">見積書</button><button class="btn ghost sm2" ${canK?"":"disabled title='工事の日が決まると作れます'"} onclick="newDoc(${c.id},'工事の報告書',this)">工事の報告書</button></div>`+
+        ${on?acts(d):""}${on&&sendTxt(d)?`<p class="note" style="margin-top:4px">${sendTxt(d)}</p>`:""}</div>`}).join("")
+        :`<div class="empty"><b>まだ書類はありません</b>上の「${STAGEDOC[c.st]}を作る」から作れます。見積の依頼のメールや問い合わせが届いたときは、見積書の下書きが自動でできます。</div>`)+
         (docSel!=null?`<div class="dprev"><div class="paper">${paper(c,DOCS[docSel].type,DOCS[docSel])}</div></div>`:"");
     }
     else body=`<dl class="dl"><dt>お客様</dt><dd>${c.name}</dd><dt>地域</dt><dd>埼玉県${c.area}</dd><dt>電話</dt><dd>${telOf(c)}</dd><dt>メール</dt><dd>${addrOf(c)}</dd><dt>商品</dt><dd>${c.item}</dd><dt>担当</dt><dd>${STAFF[c.tan]}</dd><dt>金額</dt><dd>${c.yen?man(c.yen):"—"}</dd><dt>工事日</dt><dd>${c.koji?md(c.koji):"—"}</dd>${c.setDate?`<dt>設置日</dt><dd>${c.setDate.slice(0,4)}年${md(c.setDate)}</dd>`:""}</dl>`;
@@ -884,8 +974,10 @@ function render(){
       <div class="pg" aria-hidden="true">${STAGES.map((s,i)=>`<span class="${i<ki?"ok":i===ki?"now":""}"></span>`).join("")}</div>
       <div class="pgl">今の段階 <b>${c.st}</b>（6段階のうち${ki+1}番目）・担当 ${STAFF[c.tan]}・${c.yen?man(c.yen):"金額未定"}</div>
       <div class="contact"><span class="tel">${telOf(c)}</span>${telBtn(c.name,telOf(c))}<button class="btn ghost sm2" onclick="dtab='メール';swap=true;render()">メールを書く</button></div>
+      ${(()=>{const t=STAGEDOC[c.st],ex=DOCS.map((d,i)=>({...d,i})).filter(d=>d.cid===c.id&&d.type===t).pop();
+        return `<div class="docact"><span class="dal">${c.st}の段階で作る書類</span>${ex&&ex.st==="下書き"?`<button class="btn sm2" onclick="openDoc(${ex.i})">${t}の下書きを開く</button><span class="note">自動で作ってあります</span>`:ex?`<button class="btn ghost sm2" onclick="openDoc(${ex.i})">${t}を見る</button><span class="dst dst-${ex.st}">${ex.st}</span>`:`<button class="btn sm2" onclick="newDoc(${c.id},'${t}',this)">${t}を作る</button>`}</div>`})()}
       <div class="dtabs" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${t[0]===dtab}" class="${t[0]===dtab?"on":""}" onclick="dtab='${t[0]}';swap=true;render()">${t[0]}${t[1]!==""?`<span class="c">${t[1]}</span>`:""}</button>`).join("")}</div>
-      ${x.warn&&x.a?`<div class="nextbox"><span><b>次にやること</b>${x.text}</span><button class="btn ghost sm2" onclick="markDone(${x.a.id},'${x.a.kind}')">${x.a.kind==="doc"?"書類を開く":x.a.kind==="task"?"済みにする":"連絡した"}</button></div>`:`<div class="nextbox ok"><span><b>次にやること</b>${x.text}</span></div>`}
+      ${x.warn&&x.a&&x.a.kind==="doc"?"":x.warn&&x.a?`<div class="nextbox"><span><b>次にやること</b>${x.text}</span><button class="btn ghost sm2" onclick="markDone(${x.a.id},'${x.a.kind}')">${x.a.kind==="doc"?"書類を開く":x.a.kind==="task"?"済みにする":"連絡した"}</button></div>`:`<div class="nextbox ok"><span><b>次にやること</b>${x.text}</span></div>`}
       ${body}`;
     if(swap){det.classList.remove("swap");det.offsetHeight;det.classList.add("swap");swap=false;}
     const ms=document.getElementById("msgs");if(ms)ms.scrollTop=ms.scrollHeight;
@@ -1009,11 +1101,14 @@ function takeMail(id,btn){
   });
 }
 function makeDoc(id){openCase(id);dtab="書類";render();}
-function newDoc(id,type,btn){busy(btn,()=>{const c=caseOf(id);if(!c.yen&&type==="見積書")c.yen=PRICE[c.item]||0;const ver=DOCS.filter(d=>d.cid===id&&d.type===type).length+1;DOCS.push({cid:id,type,ver,time:NOW,st:"下書き",src:"案件の情報から作りました"});docSel=DOCS.length-1;lastSeq=++seq;(THREADS[id]=THREADS[id]||[]).push([STAFF[who]||"社長",NOW,`${type}（第${ver}版）の下書きを作りました。`,"パソコン",seq]);render();toast(`${c.name}の${type}（第${ver}版）の下書きを作りました`);});}
+function openDoc(i){const d=DOCS[i];if(d.st==="引き継ぎ済み"&&isTo(d))d.seen=true;openCase(d.cid);dtab="書類";docSel=i;render();}
+function isTo(d){const df=DOCDEF[d.type];return df.to==="施工管理"?who==="koji":df.to==="営業担当"?who===caseOf(d.cid).tan:false;}
+function handDoc(i,btn){busy(btn,()=>{const d=DOCS[i],c=caseOf(d.cid),df=DOCDEF[d.type],to=df.to==="営業担当"?STAFF[c.tan]:df.to;d.st="引き継ぎ済み";d.seen=false;lastSeq=++seq;(THREADS[c.id]=THREADS[c.id]||[]).push([STAFF[who]||"社長",NOW,`${d.type}を${to}に引き継ぎました。書類の札から見られます。`,"パソコン",seq]);render();toast(`${c.name}の${d.type}を${to}に引き継ぎました。${to}のスマホに通知が届きます`);});}
+function newDoc(id,type,btn){busy(btn,()=>{const c=caseOf(id);if(!c.yen&&type==="見積書")c.yen=PRICE[c.item]||0;const ver=DOCS.filter(d=>d.cid===id&&d.type===type).length+1;DOCS.push({cid:id,type,ver,time:NOW,st:"下書き",src:FORMS[type]?"案件の情報から、わかる項目を自動で入れました":"案件の情報から作りました",f:{}});dtab="書類";docSel=DOCS.length-1;lastSeq=++seq;(THREADS[id]=THREADS[id]||[]).push([STAFF[who]||"社長",NOW,`${type}（第${ver}版）の下書きを作りました。`,"パソコン",seq]);render();toast(`${c.name}の${type}（第${ver}版）の下書きを作りました`);});}
 function docFix(i,btn){busy(btn,()=>{DOCS[i].st="確定";render();toast(`${caseOf(DOCS[i].cid).name}の${DOCS[i].type}を確定しました`);});}
-function docToMail(i){const d=DOCS[i],c=caseOf(d.cid),nm=d.type==="見積書"?"御見積書":"工事の報告書";
+function docToMail(i){const d=DOCS[i],c=caseOf(d.cid),nm=d.type==="見積書"?"御見積書":d.type;
   mailDraft={cid:c.id,doc:i,docName:`${d.type}（第${d.ver}版）`,att:`${nm}_${c.name}_第${d.ver}版.pdf`,subj:`${d.type}をお送りします`,
-    body:`${c.name}\nいつもお世話になっております。株式会社ECOライフホームの${STAFF[c.tan]}です。\n\n${d.type==="見積書"?"ご依頼いただいたお見積書をお送りします。"+(d.notes?"いただいた内容をもとに作っております。":""):"工事の報告書をお送りします。"}\nご確認のほど、よろしくお願いいたします。`};
+    body:`${c.name}\nいつもお世話になっております。株式会社ECOライフホームの${STAFF[c.tan]}です。\n\n${d.type==="見積書"?"ご依頼いただいたお見積書をお送りします。"+(d.notes?"いただいた内容をもとに作っております。":""):d.type+"をお送りします。"}\nご確認のほど、よろしくお願いいたします。`};
   dtab="メール";swap=true;render();toast("メールの下書きを作りました。中身を確かめて送ってください");}
 function toggleMenu(on){const m=document.getElementById("mnav"),b=document.getElementById("mbtn");const o=on??!m.classList.contains("open");m.classList.toggle("open",o);b.setAttribute("aria-expanded",o);b.innerHTML=ico(o?"x":"menu",16)+(o?"閉じる":"メニュー");}
 
@@ -1060,7 +1155,8 @@ const TOURS={
   {sel:()=>".search",t:"探す",p:()=>"お客様の名前や地域で探せます。"},
   {sel:()=>"#caseList",t:"案件の一覧",pre:()=>{if(narrow()&&open){open=false;render();}},p:()=>"「急ぎ」の札が付いたものから対応します。お客様を押すと、詳細が開きます。"},
   {sel:()=>"#detail .contact",t:"電話とメール",pre:()=>{if(!open)openCase(sel);},p:()=>"「電話をかける」を押すと、スマホからそのまま電話がかかります。「メールを書く」で、このお客様へメールを送れます。"},
-  {sel:()=>"#detail .dtabs",t:"案件の中身",pre:()=>{if(!open)openCase(sel);},p:()=>"やりとり（社内の会話）・メール（お客様とのメール）・工事の予定・書類・お客様の情報を、ここで切り替えます。見積の依頼が届くと、「書類」に見積書の下書きが自動でできます。"}],
+  {sel:()=>"#detail .dtabs",t:"案件の中身",pre:()=>{if(!open)openCase(sel);},p:()=>"やりとり（社内の会話）・メール（お客様とのメール）・工事の予定・書類・お客様の情報を、ここで切り替えます。見積の依頼が届くと、「書類」に見積書の下書きが自動でできます。"},
+  {sel:()=>"#detail .docact",t:"この段階の書類",pre:()=>{if(!open)openCase(sel);},p:()=>"案件の段階に合わせて、作る書類のボタンが出ます。提案中は見積書、契約は工事への引き継ぎ報告、工事中は工事の完了報告です。わかる項目は自動で入ります。"}],
  chat:[
   {sel:()=>"#tlist",t:"会話の一覧",pre:()=>{if(ctab!=="会話"){ctab="会話";render();}if(narrow()&&cOpen&&matchMedia("(max-width:899px)").matches){cOpen=false;render();}},p:()=>"社内の会話は、案件ごとにまとまります。いちばん上の「全体の連絡」は、案件に結び付かない連絡です。"},
   {sel:()=>"#thread .msgs",t:"会話を読む・書く",pre:()=>{if(!cOpen||ctab!=="会話"){cOpen=true;ctab="会話";render();}},p:()=>"選んだ会話がここに開きます。書いた内容は、案件の画面の「やりとり」にも出ます。"},
