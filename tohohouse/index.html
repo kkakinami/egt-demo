@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* 色は貴社ホームページの紺（#00306D）を土台にする */
+/* 色は貴社ホームページと同じ使い方：白地を中心に、紺（#00306D）はボタン・選んでいる所・数字だけに使う。橙は「確かめてほしい」所だけ */
 :root{
  --navy:#00306D;--navy2:#0B3F82;--navybg:#E8EEF6;--navyln:#C6D3E6;
  --ink:#1B2430;--sub:#56606D;--line:#DDE2E8;--soft:#F5F7FA;--white:#fff;
@@ -28,13 +28,13 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 
 /* 全体の組み立て：左の細いメニュー＋本文 */
 .app{display:grid;grid-template-columns:80px minmax(0,1fr);min-height:100vh}
-.rail{background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:4px;position:sticky;top:0;height:100vh}
-.rail .logo{font-family:inherit;font-weight:700;font-size:12px;line-height:1.35;text-align:center;margin:0 0 16px;color:#fff}
-.rail button{width:68px;border:0;background:none;border-radius:8px;padding:8px 0 6px;color:#C9D6EA;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;transition:background .15s var(--std),color .15s var(--std)}
-.rail button:hover{background:rgba(255,255,255,.08);color:#fff}
-.rail button[aria-current="page"]{background:rgba(255,255,255,.14);color:#fff;font-weight:700}
-.rail .bd{position:absolute;top:2px;right:6px;min-width:18px;height:18px;border-radius:9px;background:#fff;color:var(--navy);font-size:11px;font-weight:700;line-height:18px;padding:0 5px}
-.rail .foot{margin-top:auto;font-size:11px;color:#AFC0DA;text-align:center;line-height:1.5}
+.rail{background:#fff;color:var(--ink);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:4px;position:sticky;top:0;height:100vh}
+.rail .logo{font-family:inherit;font-weight:700;font-size:12px;line-height:1.35;text-align:center;margin:0 0 16px;color:var(--navy)}
+.rail button{width:68px;border:0;background:none;border-radius:8px;padding:8px 0 6px;color:var(--sub);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;transition:background .15s var(--std),color .15s var(--std)}
+.rail button:hover{background:var(--soft);color:var(--ink)}
+.rail button[aria-current="page"]{background:var(--navybg);color:var(--navy);font-weight:700}
+.rail .bd{position:absolute;top:2px;right:6px;min-width:18px;height:18px;border-radius:9px;background:var(--navy);color:#fff;font-size:11px;font-weight:700;line-height:18px;padding:0 5px}
+.rail .foot{margin-top:auto;font-size:11px;color:#6B7684;text-align:center;line-height:1.5}
 
 main{padding:32px 40px 64px;min-width:0}
 .top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}
@@ -68,13 +68,13 @@ main{padding:32px 40px 64px;min-width:0}
 .sec>h2 small{font-family:inherit;font-weight:400;font-size:13px;color:var(--sub)}
 
 /* 今日の画面 */
-.now{display:flex;align-items:center;gap:24px;background:var(--navy);color:#fff;border-radius:12px;padding:24px 32px;margin-bottom:48px;flex-wrap:wrap}
-.now b{font-family:inherit;font-size:40px;line-height:1.1}
-.now p{margin:0;font-size:15px;color:#DCE5F2;max-width:28em}
-.now .ai{margin-left:auto;background:rgba(255,255,255,.1);border-radius:8px;padding:12px 16px;font-size:13px;min-width:260px}
-.now .ai span{display:block;color:#C9D6EA}
-.bar{height:6px;background:rgba(255,255,255,.18);border-radius:3px;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;background:#fff;border-radius:3px;transition:width .3s var(--std)}
+.now{display:flex;align-items:center;gap:24px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:24px 32px;margin-bottom:48px;flex-wrap:wrap}
+.now b{font-family:inherit;font-size:40px;line-height:1.1;color:var(--navy)}
+.now p{margin:0;font-size:15px;color:var(--sub);max-width:28em}
+.now .ai{margin-left:auto;background:var(--soft);border-radius:8px;padding:12px 16px;font-size:13px;min-width:260px}
+.now .ai span{display:block;color:var(--sub)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--navy);border-radius:3px;transition:width .3s var(--std)}
 .bar.lt{background:var(--line)}.bar.lt i{background:var(--navy2)}
 .todo{list-style:none;margin:0;padding:0;background:#fff;border-radius:8px}
 .todo li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -115,7 +115,7 @@ tbody tr.sel td{background:var(--navybg)}
 .steps i.g{background:var(--green)}
 .stl{font-size:12px;color:var(--sub);margin-top:4px;white-space:nowrap}
 .next{font-size:13px}
-.next.me{color:var(--warn);font-weight:700}
+.next.me{color:var(--navy);font-weight:700}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:0 8px;line-height:22px;white-space:nowrap}
 .pill.warn{background:var(--warnbg);color:var(--warn)}
 .pill.ok{background:var(--greenbg);color:var(--green)}
@@ -141,7 +141,7 @@ tbody tr.sel td{background:var(--navybg)}
 .tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
 .tabs button{border:0;background:none;padding:8px 0;font-size:14px;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;display:flex;gap:6px;align-items:center}
 .tabs button[aria-selected="true"]{color:var(--navy);font-weight:700;border-color:var(--navy)}
-.tabs .n{background:var(--warn);color:#fff;border-radius:8px;font-size:11px;line-height:16px;padding:0 5px;font-weight:700}
+.tabs .n{background:var(--navy);color:#fff;border-radius:8px;font-size:11px;line-height:16px;padding:0 5px;font-weight:700}
 .say{background:var(--soft);border-radius:8px;padding:12px 16px;font-size:14px;margin-bottom:16px}
 .say b{display:block}
 .say span{font-size:13px;color:var(--sub)}
@@ -264,7 +264,7 @@ details.rule summary{cursor:pointer;color:var(--navy2)}
 /* スマホの幅：メニューは下に固定 */
 @media (max-width:760px){
  .app{grid-template-columns:minmax(0,1fr)}
- .rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:40}
+ .rail{border-right:0;border-top:1px solid var(--line);position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:40}
  .rail .logo,.rail .foot{display:none}
  .rail button{width:auto;flex:1}
  main{padding:20px 16px 104px}
