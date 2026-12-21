@@ -335,21 +335,28 @@ td.n,td.tan,.sm{white-space:nowrap}
  .toasts{left:16px;right:16px}
 }
 /* 案件の中の書類 */
-/* 書類の画面：種類ごとの欄 */
-.dcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
-.dcol{border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.dcol h2{font-size:16px;font-weight:700;line-height:1.5;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dcol h2 .cnt{font-size:12px;font-weight:500;color:var(--muted)}
-.dmk{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--soft);border-radius:6px}
-.dmk select{width:100%;margin:0;appearance:none;-webkit-appearance:none;font-size:14px;color:var(--ink);padding:8px 32px 8px 12px;border:1px solid var(--line);border-radius:6px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235d6b63' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;cursor:pointer}
-.dmk .btn{align-self:flex-start}
-.dlist{display:flex;flex-direction:column;max-height:420px;overflow:auto}
-.dli{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;font:inherit;color:inherit}
-.dli:hover{background:var(--soft)}
-.dli b{font-size:14px;min-width:0}
-.dli .note{grid-column:1/-1}
-@media (max-width:1439px){.dcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:699px){.dcols{grid-template-columns:minmax(0,1fr)}}
+/* 書類の札：4種類の欄と、入力の画面 */
+.dslots{display:flex;flex-direction:column;gap:8px}
+.dslot{border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.dslot.now{border-color:var(--accent)}
+.dsh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dsh b{font-size:14px}
+.dnow{font-size:11px;font-weight:700;color:var(--accent);background:var(--accentbg);border-radius:4px;padding:0 6px;line-height:18px}
+.dvers{display:flex;gap:6px;flex-wrap:wrap}
+.dver{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:#fff;cursor:pointer;color:var(--ink)}
+.dver:hover{background:var(--soft)}
+.dver.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accentbg)}
+.dsel{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);scroll-margin-top:16px}
+.dclose{margin-left:auto;border:0;background:none;color:var(--muted);cursor:pointer;padding:4px;border-radius:4px;display:inline-flex}
+.dclose:hover{background:var(--soft)}
+.qrows{display:flex;flex-direction:column;gap:8px}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px;align-items:center}
+.qy{display:flex;align-items:center;gap:4px;font-size:13px}
+.fin.n{text-align:right;font-variant-numeric:tabular-nums}
+.qtot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--ink);margin-top:12px;padding-top:8px;font-size:14px}
+.qtot b{font-size:18px;font-variant-numeric:tabular-nums}
+@media (max-width:599px){.qrow{grid-template-columns:minmax(0,1fr)}.qy input{flex:1}}
+.dst-確定{background:#e3edf7;color:#24527f}
 .docact{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:#f7f9f8}
 .dal{font-size:13px;font-weight:700;margin-right:4px}
 .dst-引き継ぎ済み{background:#e4f1e9;color:#1c5a3d}
@@ -528,9 +535,6 @@ td .q{margin-left:0}
   </section>
 
   <!-- アフター -->
-  <section id="v-docs" class="view hide">
-    <div class="dcols" id="docCols"></div>
-  </section>
   <section id="v-after" class="view hide">
     <div class="sec"><div class="h2">設置したお客様と点検の連絡</div>
       <div class="tbl"><table><thead><tr><th>お客様</th><th>商品</th><th>設置日</th><th>設置から</th><th>次の点検の連絡</th><th>連絡</th><th>担当</th></tr></thead><tbody id="afterTb"></tbody></table></div>
@@ -909,7 +913,7 @@ const IC={
 };
 const ico=(k,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 // メニュー：［画面, アイコン, 帯の短い名前, 正式な名前］。nullは区切り線
-const NAV=[["top","home","トップ","トップ"],["inq","inbox","問い合わせ","問い合わせ"],["cases","users","案件","お客様・案件"],["chat","chat","チャット","社内チャット"],["cal","cal","工事","工事の予定"],["docs","doc","書類","書類"],null,["sales","chart","数字","営業の数字"],["after","tool","点検","点検の連絡"],["bot","book","質問","社内の質問"]];
+const NAV=[["top","home","トップ","トップ"],["inq","inbox","問い合わせ","問い合わせ"],["cases","users","案件","お客様・案件"],["chat","chat","チャット","社内チャット"],["cal","cal","工事","工事の予定"],null,["sales","chart","数字","営業の数字"],["after","tool","点検","点検の連絡"],["bot","book","質問","社内の質問"]];
 
 // ===== 画面の状態 =====
 let calTab="月の予定",who="eigyo1",view="top",filter="すべて",sel=1,mailSel=1,wk=1,seq=0,lastSeq=-1;
@@ -1018,7 +1022,19 @@ function paper(c,t,d){
   const head=`<div class="ph"><span>株式会社ECOライフホーム</span><span class="note">サンプル（架空）</span></div>`;
   const foot=`<p class="pf">株式会社ECOライフホーム　埼玉県春日部市中央3-11-12</p>`;
   if(t==="見積書"){
-    const a=Math.round(c.yen*0.7/1000)*1000,b=Math.round(c.yen*0.22/1000)*1000,r=c.yen-a-b,nm=ITEMS[c.item];
+    const base=c.yen||PRICE[c.item]||0,a=Math.round(base*0.7/1000)*1000,b=Math.round(base*0.22/1000)*1000,r=base-a-b,nm=ITEMS[c.item];
+    if(d){const i=DOCS.indexOf(d);d.f=d.f||{};if(!d.f.rows)d.f.rows=[[nm[0],a],[nm[1],b],[nm[2],r]];if(d.f.note==null)d.f.note=d.notes?d.notes.join("\n"):"";
+      if(d.st==="下書き")return head+`<h3>御見積書</h3><div class="pto"><b>${c.name}</b><span class="note">発行日 2026年12月18日</span></div>
+      <table class="ft"><tr><th>件名<span class="auto">自動</span></th><td>${c.item} 設置工事</td></tr><tr><th>工事の場所<span class="auto">自動</span></th><td>埼玉県${c.area}</td></tr><tr><th>担当<span class="auto">自動</span></th><td>${STAFF[c.tan]}</td></tr></table>
+      <h4>明細（税込）</h4><div class="qrows">${d.f.rows.map((x,r)=>`<div class="qrow"><input class="fin" aria-label="明細${r+1}の内容" value="${esc(x[0])}" oninput="DOCS[${i}].f.rows[${r}][0]=this.value"><span class="qy"><input class="fin n" inputmode="numeric" aria-label="明細${r+1}の金額" value="${x[1]}" oninput="DOCS[${i}].f.rows[${r}][1]=+this.value.replace(/[^0-9]/g,'')||0;qSum(${i})">円</span></div>`).join("")}</div>
+      <div class="qtot">合計（税込）<b id="qtot">${yen(d.f.rows.reduce((s,x)=>s+(+x[1]||0),0))}</b></div>
+      <h4>ご要望・備考</h4><textarea class="fin" rows="3" aria-label="ご要望・備考" placeholder="ここに書く" oninput="DOCS[${i}].f.note=this.value">${esc(d.f.note)}</textarea>`+foot;
+      const tot=d.f.rows.reduce((s,x)=>s+(+x[1]||0),0);
+      return head+`<h3>御見積書</h3><div class="pto"><b>${c.name}</b><span class="note">発行日 2026年12月18日</span></div>
+      <dl class="dl"><dt>件名</dt><dd>${c.item} 設置工事</dd><dt>工事の場所</dt><dd>埼玉県${c.area}</dd><dt>担当</dt><dd>${STAFF[c.tan]}</dd></dl>
+      <table class="pt"><thead><tr><th>内容</th><th class="n">金額</th></tr></thead><tbody>${d.f.rows.map(x=>`<tr><td>${esc(x[0])}</td><td class="n">${yen(+x[1]||0)}</td></tr>`).join("")}<tr class="sum"><td>合計（税込）</td><td class="n">${yen(tot)}</td></tr></tbody></table>
+      <p class="note">うち消費税（10%）${yen(Math.floor(tot*10/110))}。金額は架空です。</p>
+      ${d.f.note?`<h4>ご要望・備考</h4><p class="pnote" style="white-space:pre-wrap">${esc(d.f.note)}</p>`:""}`+foot;}
     return head+`<h3>御見積書</h3><div class="pto"><b>${c.name}</b><span class="note">発行日 2026年12月18日</span></div>
     <dl class="dl"><dt>件名</dt><dd>${c.item} 設置工事</dd><dt>工事の場所</dt><dd>埼玉県${c.area}</dd><dt>担当</dt><dd>${STAFF[c.tan]}</dd></dl>
     <table class="pt"><thead><tr><th>内容</th><th class="n">金額</th></tr></thead><tbody>${[[nm[0],a],[nm[1],b],[nm[2],r]].map(x=>`<tr><td>${x[0]}</td><td class="n">${yen(x[1])}</td></tr>`).join("")}<tr class="sum"><td>合計（税込）</td><td class="n">${yen(c.yen)}</td></tr></tbody></table>
@@ -1043,7 +1059,7 @@ function render(){
   if(view==="chat"&&tsel)unread[tsel]=0;
   if(view==="cases"&&open&&dtab==="やりとり"&&sel)unread[sel]=0;
   const ub=list.reduce((a,c)=>a+(unread[c.id]||0),0);
-  const badge={docs:DOCS.filter(d=>list.some(c=>c.id===d.cid)&&(d.st==="下書き"||(d.st==="引き継ぎ済み"&&!d.seen&&isTo(d)))).length,mail:mb,cal:nb,chat:ub,inq:inqList().filter(q=>q.st==="新着").length};
+  const badge={mail:mb,cal:nb,chat:ub,inq:inqList().filter(q=>q.st==="新着").length};
   // メニュー（左の帯とスマホのメニュー）
   document.getElementById("rail").innerHTML=`<div class="mark" title="ECOライフホーム 社内ポータル">${ico("leaf",24)}</div>`+NAV.map(n=>n?`<button class="${n[0]===view?"on":""}" aria-current="${n[0]===view?"page":"false"}" title="${n[3]}" onclick="go('${n[0]}')">${ico(n[1],20)}${n[2]}${badge[n[0]]?`<span class="bd">${badge[n[0]]}</span>`:""}</button>`:`<div class="sep"></div>`).join("");
   document.getElementById("mnav").innerHTML=NAV.filter(Boolean).map(n=>`<button class="${n[0]===view?"on":""}" onclick="go('${n[0]}');toggleMenu(false)">${ico(n[1],20)}${n[3]}${badge[n[0]]?`<span class="bd">${badge[n[0]]}</span>`:""}</button>`).join("");
@@ -1110,16 +1126,23 @@ function render(){
     else if(dtab==="工事の予定")body=sc.length?`<table class="mini"><tbody>${sc.map(s=>`<tr class="${s.done?"ok":""}"><td>${s.step}</td><td>${s.date?md(s.date):"未定"}${s.time?" "+s.time:""}</td><td>${s.crew||"—"}</td><td>${s.done?`<span class="ck2">${ico("check",14)}済み</span>`:'<span class="note">予定</span>'}</td></tr>`).join("")}</tbody></table>`:`<div class="empty"><b>まだ工事の予定はありません</b>現地調査の日が決まると、ここと工事班の予定に入ります。</div>`;
     else if(dtab==="書類"){
       const dcs=DOCS.map((d,i)=>({...d,i})).filter(d=>d.cid===c.id).reverse();
-      if(docSel==null||!dcs.some(d=>d.i===docSel))docSel=dcs[0]?.i??null;
-      const sendTxt=d=>{const df=DOCDEF[d.type];if(d.st==="送付済み")return "お客様へメールで送りました。";if(d.st==="引き継ぎ済み")return `${df.to==="営業担当"?STAFF[c.tan]:df.to}に引き継ぎました。${d.seen?"相手が確認済みです。":"相手はまだ見ていません。"}`;return "";};
-      const acts=d=>{const df=DOCDEF[d.type];if(d.st==="送付済み"||d.st==="引き継ぎ済み")return "";
-        return `<div class="dbtn"><span class="note">この書類をどうしますか</span>${df.send==="mail"?`<button class="btn sm2" onclick="docToMail(${d.i})">メールの下書きにする</button>${d.st==="下書き"?`<button class="btn ghost sm2" onclick="docFix(${d.i},this)">送らずに確定する</button>`:""}`:`<button class="btn sm2" onclick="handDoc(${d.i},this)">${df.to==="営業担当"?STAFF[c.tan]:df.to}に引き継ぐ</button>`}</div>`;};
-      body=(dcs.length?dcs.map(d=>{const on=d.i===docSel;return `<div class="dcard ${on?"on":""}" ${on?"":`role="button" tabindex="0" onclick="docSel=${d.i};render()" onkeydown="if(event.key==='Enter')this.click()"`}>
-        <div class="dct"><b>${d.type}（第${d.ver}版）</b><span class="dst dst-${d.st}">${d.st}</span><span class="note">${d.time}</span></div>
-        ${d.src?`<p class="note" style="margin-top:4px">${d.src}</p>`:""}
-        ${on?acts(d):""}${on&&sendTxt(d)?`<p class="note" style="margin-top:4px">${sendTxt(d)}</p>`:""}</div>`}).join("")
-        :`<div class="empty"><b>まだ書類はありません</b>上の「${STAGEDOC[c.st]}を作る」から作れます。見積の依頼のメールや問い合わせが届いたときは、見積書の下書きが自動でできます。</div>`)+
-        (docSel!=null?`<div class="dprev"><div class="paper">${paper(c,DOCS[docSel].type,DOCS[docSel])}</div></div>`:"");
+      if(docSel!=null&&!dcs.some(d=>d.i===docSel))docSel=null;
+      const toNm=d=>{const df=DOCDEF[d.type];return df.to==="営業担当"?STAFF[c.tan]:df.to;};
+      const sendTxt=d=>{if(d.st==="送付済み")return "お客様へメールで送りました。";if(d.st==="引き継ぎ済み")return `${toNm(d)}に引き継ぎました。${d.seen?"相手が確認済みです。":"相手はまだ見ていません。"}`;return "";};
+      const acts=d=>{const df=DOCDEF[d.type];
+        if(d.st==="下書き")return `<div class="dbtn"><button class="btn" onclick="docFix(${d.i},this)">入力を終えて${d.type}を作る</button><span class="note">途中でやめても、書いた所は残ります</span></div>`;
+        if(d.st==="確定")return `<div class="dbtn"><span class="note">できた書類をどうしますか</span>${df.send==="mail"?`<button class="btn sm2" onclick="docToMail(${d.i})">メールの下書きにする</button>`:`<button class="btn sm2" onclick="handDoc(${d.i},this)">${toNm(d)}に引き継ぐ</button>`}</div>`;
+        return "";};
+      // 書類の欄（4種類）
+      body=`<div class="dslots">${Object.keys(DOCDEF).map(t=>{const df=DOCDEF[t],ds=dcs.filter(d=>d.type===t),dr=ds.find(d=>d.st==="下書き"),now=STAGEDOC[c.st]===t;
+        return `<div class="dslot ${now?"now":""}"><div class="dsh"><b>${t}</b>${now?`<span class="dnow">今の段階</span>`:""}<span class="note">${df.by} → ${df.to==="営業担当"?STAFF[c.tan]:df.to}</span></div>
+          ${ds.length?`<div class="dvers">${ds.map(d=>`<button class="dver ${d.i===docSel?"on":""}" onclick="docSel=${d.i};render()" aria-pressed="${d.i===docSel}">第${d.ver}版<span class="dst dst-${d.st}">${d.st==="確定"?"作成済み":d.st}</span><span class="note">${d.time}</span></button>`).join("")}</div>`:""}
+          ${dr?`<button class="btn sm2" onclick="docSel=${dr.i};render()">下書きの続きを書く</button>`:`<button class="btn ${now&&!ds.length?"":"ghost "}sm2" onclick="newDoc(${c.id},'${t}',this)">${ds.length?"新しい版を作成する":t+"を作成する"}</button>`}</div>`}).join("")}</div>`;
+      // 選んだ書類（下書きなら入力の画面、できたら書類の形）
+      if(docSel!=null){const d={...DOCS[docSel],i:docSel};
+        body+=`<div class="dsel" id="dsel"><div class="dct"><b>${d.type}（第${d.ver}版）</b><span class="dst dst-${d.st}">${d.st==="確定"?"作成済み":d.st}</span><span class="note">${d.time}</span><button class="dclose" onclick="docSel=null;render()" aria-label="閉じる">${ico("x",16)}</button></div>
+          ${d.st==="下書き"?`<p class="note" style="margin-top:4px">${d.src||"案件の情報から、わかる項目を自動で入れました"}。空いている所を入れて、いちばん下の「${d.type}を作る」を押してください。</p>`:""}
+          <div class="dprev"><div class="paper">${paper(c,d.type,DOCS[docSel])}</div></div>${acts(d)}${sendTxt(d)?`<p class="note" style="margin-top:8px">${sendTxt(d)}</p>`:""}</div>`;}
     }
     else body=`<dl class="dl"><dt>お客様</dt><dd>${c.name}</dd><dt>地域</dt><dd>埼玉県${c.area}</dd><dt>電話</dt><dd>${telOf(c)}</dd><dt>メール</dt><dd>${addrOf(c)}</dd><dt>商品</dt><dd>${c.item}</dd><dt>担当</dt><dd>${STAFF[c.tan]}</dd><dt>金額</dt><dd>${c.yen?man(c.yen):"—"}</dd><dt>工事日</dt><dd>${c.koji?md(c.koji):"—"}</dd>${c.setDate?`<dt>設置日</dt><dd>${c.setDate.slice(0,4)}年${md(c.setDate)}</dd>`:""}</dl>`;
     det.innerHTML=`<button class="back" onclick="closeCase()">${ico("left",16)}一覧に戻る</button>
@@ -1128,7 +1151,7 @@ function render(){
       <div class="pgl">今の段階 <b>${c.st}</b>（6段階のうち${ki+1}番目）・担当 ${STAFF[c.tan]}・${c.yen?man(c.yen):"金額未定"}</div>
       <div class="contact"><span class="tel">${telOf(c)}</span>${telBtn(c.name,telOf(c))}<button class="btn ghost sm2" onclick="dtab='メール';swap=true;render()">メールを書く</button></div>
       ${(()=>{const t=STAGEDOC[c.st],ex=DOCS.map((d,i)=>({...d,i})).filter(d=>d.cid===c.id&&d.type===t).pop();
-        return `<div class="docact"><span class="dal">${c.st}の段階で作る書類</span>${ex&&ex.st==="下書き"?`<button class="btn sm2" onclick="openDoc(${ex.i})">${t}の下書きを開く</button><span class="note">自動で作ってあります</span>`:ex?`<button class="btn ghost sm2" onclick="openDoc(${ex.i})">${t}を見る</button><span class="dst dst-${ex.st}">${ex.st}</span>`:`<button class="btn sm2" onclick="newDoc(${c.id},'${t}',this)">${t}を作る</button>`}</div>`})()}
+        return `<div class="docact"><span class="dal">${c.st}の段階で作る書類</span>${ex&&ex.st==="下書き"?`<button class="btn sm2" onclick="openDoc(${ex.i})">${t}の下書きを開く</button><span class="note">わかる項目は入れてあります</span>`:ex?`<button class="btn ghost sm2" onclick="openDoc(${ex.i})">${t}を見る</button><span class="dst dst-${ex.st}">${ex.st}</span>`:`<button class="btn sm2" onclick="newDoc(${c.id},'${t}',this)">${t}を作成する</button>`}</div>`})()}
       <div class="dtabs" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${t[0]===dtab}" class="${t[0]===dtab?"on":""}" onclick="dtab='${t[0]}';swap=true;render()">${t[0]}${t[1]!==""?`<span class="c">${t[1]}</span>`:""}</button>`).join("")}</div>
       ${x.warn&&x.a&&x.a.kind==="doc"?"":x.warn&&x.a?`<div class="nextbox"><span><b>次にやること</b>${x.text}</span><button class="btn ghost sm2" onclick="markDone(${x.a.id},'${x.a.kind}')">${x.a.kind==="doc"?"書類を開く":x.a.kind==="task"?"済みにする":"連絡した"}</button></div>`:`<div class="nextbox ok"><span><b>次にやること</b>${x.text}</span></div>`}
       ${body}`;
@@ -1221,19 +1244,6 @@ function render(){
   const af=list.filter(c=>c.setDate).sort((a,b)=>a.after<b.after?-1:1);
   const since=s=>{const m=(TODAY.getFullYear()-ymd(s).getFullYear())*12+TODAY.getMonth()-ymd(s).getMonth()-(TODAY.getDate()<ymd(s).getDate()?1:0);return m<1?"1か月未満":m<12?m+"か月":Math.floor(m/12)+"年"+(m%12?m%12+"か月":"")};
   document.getElementById("afterTb").innerHTML=af.map(c=>`<tr class="row" onclick="openCase(${c.id})"><td><b>${c.name}</b><span class="sm">${c.area}</span></td><td>${c.item}</td><td>${md(c.setDate)}<span class="sm">${c.setDate.slice(0,4)}年</span></td><td>${since(c.setDate)}</td><td>${md(c.after)}<span class="sm">${c.after.slice(0,4)}年・あと${days(c.after)}日</span></td><td>${c.afDone?'<span class="st st-完了">連絡済み</span>':days(c.after)<=14?'<span class="st st-工事中">要連絡</span>':'<span class="note">予定</span>'}</td><td>${STAFF[c.tan]}</td></tr>`).join("")||`<tr><td colspan="7"><div class="empty"><b>見られるお客様がいません</b></div></td></tr>`;
-
-  // 書類（種類ごとの欄）
-  const ids=new Set(list.map(c=>c.id));
-  document.getElementById("docCols").innerHTML=Object.keys(DOCDEF).map((t,k)=>{const df=DOCDEF[t];
-    const ds=DOCS.map((d,i)=>({...d,i})).filter(d=>d.type===t&&ids.has(d.cid)).reverse();
-    const fit=list.filter(c=>STAGEDOC[c.st]===t),oth=list.filter(c=>STAGEDOC[c.st]!==t);
-    const opt=c=>`<option value="${c.id}">${c.name}（${c.st}）</option>`;
-    const nd=ds.filter(d=>d.st==="下書き").length;
-    return `<div class="dcol"><h2>${ico("doc",18)}${t}<span class="cnt">${ds.length}件${nd?`・下書き${nd}件`:""}</span></h2>
-      <p class="note">${df.by}が作り、${df.to}に${df.send==="mail"?"メールで送ります":"引き継ぎます"}。</p>
-      <div class="dmk"><label class="note" for="dsel${k}">お客様を選ぶ</label><select id="dsel${k}">${fit.length?`<optgroup label="${t}を作る段階のお客様">${fit.map(opt).join("")}</optgroup>`:""}${oth.length?`<optgroup label="そのほかのお客様">${oth.map(opt).join("")}</optgroup>`:""}</select>
-      <button class="btn sm2" onclick="docMake('${t}',this)" ${list.length?"":"disabled"}>${t}を作る</button></div>
-      <div class="dlist">${ds.map(d=>{const c=caseOf(d.cid);return `<button class="dli" onclick="openDoc(${d.i})"><b>${c.name}</b><span class="dst dst-${d.st}">${d.st}</span><span class="note">第${d.ver}版・${d.time}・${STAFF[c.tan]}</span></button>`}).join("")||`<div class="empty"><b>まだありません</b>上のボタンから作れます。</div>`}</div></div>`}).join("");
 }
 
 // ===== 操作 =====
@@ -1270,9 +1280,9 @@ function makeDoc(id){openCase(id);dtab="書類";render();}
 function openDoc(i){const d=DOCS[i];if(d.st==="引き継ぎ済み"&&isTo(d))d.seen=true;openCase(d.cid);dtab="書類";docSel=i;render();}
 function isTo(d){const df=DOCDEF[d.type];return df.to==="施工管理"?who==="koji":df.to==="営業担当"?who===caseOf(d.cid).tan:false;}
 function handDoc(i,btn){busy(btn,()=>{const d=DOCS[i],c=caseOf(d.cid),df=DOCDEF[d.type],to=df.to==="営業担当"?STAFF[c.tan]:df.to;d.st="引き継ぎ済み";d.seen=false;lastSeq=++seq;(THREADS[c.id]=THREADS[c.id]||[]).push([STAFF[who]||"社長",NOW,`${d.type}を${to}に引き継ぎました。書類の札から見られます。`,"パソコン",seq]);render();toast(`${c.name}の${d.type}を${to}に引き継ぎました。${to}のスマホに通知が届きます`);});}
-function docMake(t,btn){const v=+btn.parentNode.querySelector("select").value;if(v)newDoc(v,t,btn);}
-function newDoc(id,type,btn){const fromDocs=view==="docs";busy(btn,()=>{const c=caseOf(id);if(!c.yen&&type==="見積書")c.yen=PRICE[c.item]||0;const ver=DOCS.filter(d=>d.cid===id&&d.type===type).length+1;DOCS.push({cid:id,type,ver,time:NOW,st:"下書き",src:FORMS[type]?"案件の情報から、わかる項目を自動で入れました":"案件の情報から作りました",f:{}});dtab="書類";docSel=DOCS.length-1;if(fromDocs){sel=id;open=true;view="cases";swap=true;}lastSeq=++seq;(THREADS[id]=THREADS[id]||[]).push([STAFF[who]||"社長",NOW,`${type}（第${ver}版）の下書きを作りました。`,"パソコン",seq]);render();if(fromDocs)window.scrollTo({top:0});toast(`${c.name}の${type}（第${ver}版）の下書きを作りました`);});}
-function docFix(i,btn){busy(btn,()=>{DOCS[i].st="確定";render();toast(`${caseOf(DOCS[i].cid).name}の${DOCS[i].type}を確定しました`);});}
+function newDoc(id,type,btn){busy(btn,()=>{const c=caseOf(id);if(!c.yen&&type==="見積書")c.yen=PRICE[c.item]||0;const ver=DOCS.filter(d=>d.cid===id&&d.type===type).length+1;DOCS.push({cid:id,type,ver,time:NOW,st:"下書き",src:FORMS[type]?"案件の情報から、わかる項目を自動で入れました":"案件の情報から作りました",f:{}});dtab="書類";docSel=DOCS.length-1;lastSeq=++seq;(THREADS[id]=THREADS[id]||[]).push([STAFF[who]||"社長",NOW,`${type}（第${ver}版）の下書きを作りました。`,"パソコン",seq]);render();toast(`${c.name}の${type}（第${ver}版）を作成しています。空いている所を入れてください`);const e=document.getElementById("dsel");if(e)e.scrollIntoView({block:"start",behavior:"smooth"});});}
+function docFix(i,btn){busy(btn,()=>{const d=DOCS[i],c=caseOf(d.cid);if(d.type==="見積書"&&d.f&&d.f.rows)c.yen=d.f.rows.reduce((s,x)=>s+(+x[1]||0),0);d.st="確定";render();toast(`${c.name}の${d.type}（第${d.ver}版）を作りました`);});}
+function qSum(i){const e=document.getElementById("qtot");if(e)e.textContent=yen(DOCS[i].f.rows.reduce((s,x)=>s+(+x[1]||0),0));}
 function docToMail(i){const d=DOCS[i],c=caseOf(d.cid),nm=d.type==="見積書"?"御見積書":d.type;
   mailDraft={cid:c.id,doc:i,docName:`${d.type}（第${d.ver}版）`,att:`${nm}_${c.name}_第${d.ver}版.pdf`,subj:`${d.type}をお送りします`,
     body:`${c.name}\nいつもお世話になっております。株式会社ECOライフホームの${STAFF[c.tan]}です。\n\n${d.type==="見積書"?"ご依頼いただいたお見積書をお送りします。"+(d.notes?"いただいた内容をもとに作っております。":""):d.type+"をお送りします。"}\nご確認のほど、よろしくお願いいたします。`};
@@ -1323,7 +1333,7 @@ const TOURS={
   {sel:()=>"#caseList",t:"案件の一覧",pre:()=>{if(narrow()&&open){open=false;render();}},p:()=>"「急ぎ」の札が付いたものから対応します。お客様を押すと、詳細が開きます。"},
   {sel:()=>"#detail .contact",t:"電話とメール",pre:()=>{if(!open)openCase(sel);},p:()=>"「電話をかける」を押すと、スマホからそのまま電話がかかります。「メールを書く」で、このお客様へメールを送れます。"},
   {sel:()=>"#detail .dtabs",t:"案件の中身",pre:()=>{if(!open)openCase(sel);},p:()=>"やりとり（社内の会話）・メール（お客様とのメール）・工事の予定・書類・お客様の情報を、ここで切り替えます。見積の依頼が届くと、「書類」に見積書の下書きが自動でできます。"},
-  {sel:()=>"#detail .docact",t:"この段階の書類",pre:()=>{if(!open)openCase(sel);},p:()=>"案件の段階に合わせて、作る書類のボタンが出ます。提案中は見積書、契約は工事への引き継ぎ報告、工事中は工事の完了報告です。わかる項目は自動で入ります。"}],
+  {sel:()=>"#detail .docact",t:"この段階の書類",pre:()=>{if(!open)openCase(sel);},p:()=>"案件の段階に合わせて、今作る書類のボタンが出ます。「書類」の札には、見積書・工事への引き継ぎ報告・工事の完了報告・点検の報告書の欄があり、どれでも「作成する」から作れます。押すと入力の画面が開き、わかる項目は自動で入ります。"}],
  chat:[
   {sel:()=>"#tlist",t:"会話の一覧",pre:()=>{if(ctab!=="会話"){ctab="会話";render();}if(narrow()&&cOpen&&matchMedia("(max-width:899px)").matches){cOpen=false;render();}},p:()=>"社内の会話は、案件ごとにまとまります。いちばん上の「全体の連絡」は、案件に結び付かない連絡です。"},
   {sel:()=>"#thread .msgs",t:"会話を読む・書く",pre:()=>{if(!cOpen||ctab!=="会話"){cOpen=true;ctab="会話";render();}},p:()=>"選んだ会話がここに開きます。書いた内容は、案件の画面の「やりとり」にも出ます。"},
@@ -1337,9 +1347,6 @@ const TOURS={
   {sel:()=>"#funnel",t:"状況ごとの案件の数",p:()=>"問い合わせから完了まで、どの段階に何件あるかが分かります。"}],
  after:[
   {sel:()=>"#afterTb",t:"点検の連絡",p:()=>"設置したお客様と、次の点検の時期の一覧です。連絡したら「連絡した」を押します。"}],
- docs:[
-  {sel:()=>"#docCols .dcol",t:"書類の種類ごとの欄",p:()=>"見積書・工事への引き継ぎ報告・工事の完了報告・点検の報告書の欄があります。お客様を選んで「◯◯を作る」を押すと、そのお客様の案件の中に下書きができ、わかる項目は自動で入ります。"},
-  {sel:()=>"#docCols .dlist",t:"作った書類",p:()=>"作った書類が新しい順に並びます。押すと、その書類を開きます。"}],
  bot:[
   {sel:()=>"#asks",t:"よくある質問",p:()=>"押すと、すぐに答えが出ます。"},
   {sel:()=>"#v-bot .send",t:"質問を入れる",p:()=>"社内の決まりや商品カタログをもとに答えます。記録に無いことは、担当者に確かめてください。"}],
@@ -1405,8 +1412,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElem
     m.done=true;
   });
 })();
-if(location.hash){const[v,w]=location.hash.slice(1).split(",");if(v)view=v==="mail"?"cases":v;if(w){who=w;document.getElementById("who").value=w;}}
-window.addEventListener("hashchange",()=>{const[v,w]=location.hash.slice(1).split(",");if(v)view=v==="mail"?"cases":v;if(w){who=w;document.getElementById("who").value=w;}render();});
+if(location.hash){const[v,w]=location.hash.slice(1).split(",");if(v)view=v==="mail"||v==="docs"?"cases":v;if(w){who=w;document.getElementById("who").value=w;}}
+window.addEventListener("hashchange",()=>{const[v,w]=location.hash.slice(1).split(",");if(v)view=v==="mail"||v==="docs"?"cases":v;if(w){who=w;document.getElementById("who").value=w;}render();});
 render();
 if(view==="bot"){ask("着工前にお客様へ何を連絡する？");ask("屋根の塗装の保証は何年？");}
 </script>
