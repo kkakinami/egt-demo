@@ -335,6 +335,32 @@ td.n,td.tan,.sm{white-space:nowrap}
  .bubble{max-width:92%}
  .toasts{left:16px;right:16px}
 }
+/* 社内チャット：左に会話の一覧、右に開いた会話 */
+.cbox{display:grid;grid-template-columns:320px minmax(0,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.clist{border-right:1px solid var(--line);background:#f7f9f8;padding:12px 8px}
+.clh{font-size:14px;font-weight:700;padding:4px 8px 8px;display:flex;align-items:center;gap:8px}
+.clist .trow{padding:12px}
+.clist .trow.on{background:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+.clist .trow.all .t1{display:flex;align-items:center;gap:6px}
+.cmain{padding:16px 24px 24px;min-width:0;min-height:520px}
+.chead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.chead .ttl{font-weight:700;font-size:16px}
+.chead .sp{flex:1}
+.ctabs{display:flex;gap:24px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.cbox.nt{grid-template-columns:minmax(0,1fr)}.cbox.nt .clist{display:none}.cbox.nt .cmain{display:block;min-height:0}
+.ctabs button{border:0;background:none;padding:8px 0;font-size:15px;color:var(--muted);position:relative}
+.ctabs button.on{color:var(--ink);font-weight:700}
+.ctabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--accent)}
+.cmain .msgs{max-height:440px}
+.cback{display:none}
+@media(max-width:899px){
+ .cbox{grid-template-columns:minmax(0,1fr)}
+ .clist{border-right:0}
+ .cbox:not(.open) .cmain{display:none}
+ .cbox.open .clist{display:none}
+ .cback{display:inline-flex}
+ .cmain{padding:12px 16px 16px;min-height:0}
+}
 /* 電話・メール */
 .contact{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px;font-size:14px}
 .contact .tel{font-weight:700;letter-spacing:.02em}
@@ -423,12 +449,10 @@ td .q{margin-left:0}
 
   <!-- 社内チャット -->
   <section id="v-chat" class="view hide">
-    <div class="grid2 rev">
-      <div>
-        <div class="sec"><div class="h2">案件ごとのスレッド<span class="cnt" id="tCnt"></span></div><p class="note" style="margin-bottom:12px">案件ごとの会話です。案件の画面で書いた内容もここに出ます。パソコンとスマホのどちらからでも書けます。</p><div class="tlist" id="tlist"></div></div>
-        <div class="sec"><div class="h2">全体の連絡</div><p class="note">案件に結び付かない連絡です。案件の話らしい投稿は、どの案件の話かを読み取って案件に移せます。</p><div id="loose"></div></div>
-      </div>
-      <div><div class="sec" id="thread"></div><div class="sec" id="phone"></div></div>
+    <div class="ctabs" id="ctabs" role="tablist"></div>
+    <div class="cbox" id="cbox">
+      <div class="clist"><div class="clh">会話の一覧<span class="cnt" id="tCnt"></span></div><div class="tlist" id="tlist"></div></div>
+      <div class="cmain" id="thread"></div>
     </div>
   </section>
 
@@ -656,6 +680,7 @@ const NAV=[["top","home","トップ","トップ"],["inq","inbox","問い合わ�
 
 // ===== 画面の状態 =====
 let who="eigyo1",view="top",filter="すべて",sel=1,mailSel=1,docCase=1,docType="見積書",wk=1,seq=0,lastSeq=-1;
+let cOpen=!matchMedia("(max-width:899px)").matches,ctab="会話";
 let open=!matchMedia("(max-width:1199px)").matches,dtab="やりとり",find="",tsel=null,swap=false,prevView="",reading=0;
 const man=v=>(v/10000).toLocaleString()+"万円";
 const yen=v=>v.toLocaleString()+"円";
@@ -844,26 +869,40 @@ function render(){
     const ms=document.getElementById("msgs");if(ms)ms.scrollTop=ms.scrollHeight;
   }else det.innerHTML=`<div class="empty"><b>見られる案件がありません</b></div>`;
 
-  // 社内チャット：左にスレッドの一覧、右で開く
+  // 社内チャット：左に会話の一覧（いちばん上に全体の連絡）、右に開いた会話
   const tl=list.filter(c=>THREADS[c.id]&&THREADS[c.id].length).sort((a,b)=>lastKey(b.id)-lastKey(a.id));
-  if(!tl.some(c=>c.id===tsel))tsel=tl[0]?.id;
-  document.getElementById("tCnt").textContent=tl.length+"件";
-  document.getElementById("tlist").innerHTML=tl.map(c=>{const t=THREADS[c.id],m=t[t.length-1];return `<button class="trow ${c.id===tsel?"on":""}" onclick="tsel=${c.id};render();if(matchMedia('(max-width:899px)').matches)document.getElementById('thread').scrollIntoView({block:'start'})"><span class="t1">${c.name}（${c.area}）${c.item}</span><span class="t3">${unread[c.id]?`<span class="unr">未読 ${unread[c.id]}</span>`:""}<span class="st st-${c.st}">${c.st}</span></span><span class="t2">${m[0]}：${esc(m[2])}</span></button>`}).join("")||`<div class="empty"><b>見られるスレッドがありません</b></div>`;
-  const tc=caseOf(tsel);
-  document.getElementById("thread").innerHTML=tc?`<div class="h2" style="flex-wrap:wrap"><span class="nw">案件：</span><button class="lnk" onclick="openCase(${tc.id})">${tc.name}（${tc.area}）${tc.item}</button><span class="st st-${tc.st}">${tc.st}</span><span class="cnt">${THREADS[tc.id].length}件</span></div>
-    <div class="msgs" id="tmsgs">${THREADS[tc.id].map(msgHtml).join("")+typingHtml(tc.id)}</div>
-    <div class="send"><input id="rp" placeholder="このスレッドに返信" aria-label="このスレッドに返信" onkeydown="if(event.key==='Enter'&&!event.isComposing)reply(${tc.id})"><button class="btn" onclick="reply(${tc.id})">返信</button></div>
-    <p class="note" style="margin-top:8px">返信は案件のやりとりと同じものです。どちらで書いても両方に出ます。</p>`:"";
-  const tm=document.getElementById("tmsgs");if(tm)tm.scrollTop=tm.scrollHeight;
-  const nl=notifs.filter(n=>list.some(c=>c.id===n.id)).slice(0,3);
-  const sample=nl.length?nl:[{id:1,from:"施工管理",text:"了解です。分電盤の位置を現地調査の写真で確認しました。",old:1}];
-  document.getElementById("phone").innerHTML=`<div class="h2">スマホへの通知<span class="cnt">本番のイメージ</span></div>
-    <div class="pwrap"><div class="phone" aria-label="スマホのロック画面の見本"><div class="ptime">8:30</div><div class="pdate">12月18日 金曜日</div>
+  if(tsel!=="all"&&!tl.some(c=>c.id===tsel))tsel=tl[0]?.id;
+  const waitN=LOOSE.filter(l=>!l.done&&l.guess).length,lastL=LOOSE[0];
+  document.getElementById("tCnt").textContent=(tl.length+1)+"件";
+  document.getElementById("cbox").classList.toggle("open",cOpen);
+  const pickT=v=>`tsel=${v};ctab='会話';cOpen=true;render();if(matchMedia('(max-width:899px)').matches)window.scrollTo({top:0})`;
+  document.getElementById("tlist").innerHTML=`<button class="trow all ${tsel==="all"?"on":""}" onclick="${pickT("'all'")}"><span class="t1">全体の連絡</span><span class="t3">${waitN?`<span class="unr">振り分け待ち ${waitN}</span>`:""}</span><span class="t2">${lastL?lastL.who+"："+esc(lastL.text):""}</span></button>`+
+    tl.map(c=>{const t=THREADS[c.id],m=t[t.length-1];return `<button class="trow ${c.id===tsel?"on":""}" onclick="${pickT(c.id)}"><span class="t1">${c.name}（${c.area}）${c.item}</span><span class="t3">${unread[c.id]?`<span class="unr">未読 ${unread[c.id]}</span>`:""}<span class="st st-${c.st}">${c.st}</span></span><span class="t2">${m[0]}：${esc(m[2])}</span></button>`}).join("");
+  const tc=tsel==="all"?null:caseOf(tsel);
+  const back=`<button class="back cback" onclick="cOpen=false;render()">${ico("left",16)}会話の一覧に戻る</button>`;
+  const head=tc?`<div class="chead"><span class="ttl">${tc.name}（${tc.area}）${tc.item}</span><span class="st st-${tc.st}">${tc.st}</span><span class="sp"></span><button class="btn ghost sm2" onclick="openCase(${tc.id})">案件を開く</button></div>`
+    :`<div class="chead"><span class="ttl">全体の連絡</span><span class="note">案件に結び付かない連絡</span></div>`;
+  document.getElementById("ctabs").innerHTML=["会話","スマホへの通知"].map(t=>`<button role="tab" aria-selected="${ctab===t}" class="${ctab===t?"on":""}" onclick="ctab='${t}';render()">${t}</button>`).join("");
+  document.getElementById("cbox").classList.toggle("nt",ctab==="スマホへの通知");
+  let cbody="";
+  if(ctab==="スマホへの通知"){
+    const nl=notifs.filter(n=>list.some(c=>c.id===n.id)).slice(0,3);
+    const sample=nl.length?nl:[{id:1,from:"施工管理",text:"了解です。分電盤の位置を現地調査の写真で確認しました。",old:1}];
+    cbody=`<div class="chead"><span class="ttl">スマホへの通知</span><span class="note">本番のイメージ</span></div><div class="pwrap"><div class="phone" aria-label="スマホのロック画面の見本"><div class="ptime">8:30</div><div class="pdate">12月18日 金曜日</div>
     ${sample.map(n=>{const c=caseOf(n.id);return `<div class="pn ${n.old?"":"fresh"}"><div class="pnh"><span class="pic">${ico("leaf",12)}</span>社内ポータル<span>${n.old?"12/10":"いま"}</span></div><b>${c.name}（${c.area}）${n.from}</b><div class="pnb">${esc(n.text)}</div></div>`}).join("")}
     </div><div class="pset"><div class="h2" style="font-size:14px">通知するとき</div>${NSET.map(x=>`<label class="sw"><input type="checkbox" ${nset[x[0]]?"checked":""} onchange="nset['${x[0]}']=this.checked;toast(this.checked?'「${x[1]}」の通知をオンにしました':'「${x[1]}」の通知をオフにしました')"><span>${x[1]}</span></label>`).join("")}
-    <p class="note" style="margin-top:12px">通知を押すと、その案件のやりとりが開きます。設定は一人ずつ変えられます。iPhone は、ポータルをホーム画面に追加すると通知が届きます。</p></div></div>`;
-  document.getElementById("loose").innerHTML=LOOSE.map(l=>{const g=l.guess?caseOf(l.guess):null;
-    return `<div class="loose"><b>${l.who}</b><span class="note">　${l.time}</span><div>${l.text}</div>${l.done?`<p class="note">${g.name}の案件のやりとりに移しました。</p>`:g?`<div class="sug"><span>${g.name}（${g.area}）の案件の話のようです</span><button class="btn ghost sm2" onclick="pick(${l.id},this)">この案件に追加</button></div>`:`<p class="note">案件の話ではないので、そのままにします。</p>`}</div>`}).join("");
+    <p class="note" style="margin-top:12px">本番のイメージです。通知を押すと、その案件の会話が開きます。設定は一人ずつ変えられます。</p></div></div>`;
+  }else if(tc){
+    cbody=`<div class="msgs" id="tmsgs">${THREADS[tc.id].map(msgHtml).join("")+typingHtml(tc.id)}</div>
+    <div class="send"><input id="rp" placeholder="この案件の会話に書く" aria-label="この案件の会話に書く" onkeydown="if(event.key==='Enter'&&!event.isComposing)reply(${tc.id})"><button class="btn" onclick="reply(${tc.id})">送る</button></div>
+    <p class="note" style="margin-top:8px">案件の画面の「やりとり」と同じ会話です。書くと、関わる人のスマホに通知が届きます。</p>`;
+  }else{
+    cbody=`<div class="msgs">${LOOSE.map(l=>{const g=l.guess?caseOf(l.guess):null;
+      return `<div class="msg"><div class="av">${av(l.who)}</div><div><div class="h"><b>${l.who}</b>${l.time}</div>${esc(l.text)}${l.done?`<p class="note" style="margin-top:4px">${g.name}の案件の会話に移しました。</p>`:g?`<div class="sug"><span>${g.name}（${g.area}）の案件の話のようです</span><button class="btn ghost sm2" onclick="pick(${l.id},this)">この案件に移す</button></div>`:""}</div></div>`}).join("")}</div>
+    <p class="note" style="margin-top:8px">案件の話らしい投稿は、どの案件の話かを読み取って、その案件の会話に移せます。</p>`;
+  }
+  document.getElementById("thread").innerHTML=ctab==="スマホへの通知"?cbody:back+head+cbody;
+  const tm=document.getElementById("tmsgs");if(tm)tm.scrollTop=tm.scrollHeight;
 
   // メールの受付
   document.getElementById("inbox").innerHTML=MAILS.map(m=>`<button class="mrow ${m.id===mailSel?"on":""} ${m.done||m.kind==="none"?"":"un"}" onclick="mailSel=${m.id};reading=0;render();if(matchMedia('(max-width:899px)').matches)document.getElementById('mailView').scrollIntoView({block:'start'})"><span class="mf">${m.from}</span><span class="note">${m.time}</span><span class="ms">${m.subj}</span></button>`).join("");
@@ -944,7 +983,7 @@ function toast(t){
 function busy(btn,fn){if(!btn||btn.disabled)return fn();btn.disabled=true;btn.classList.add("busy");setTimeout(fn,700);}
 function post(){const i=document.getElementById("msgIn"),v=i.value.trim();if(!v)return;lastSeq=++seq;(THREADS[sel]=THREADS[sel]||[]).push([STAFF[who],NOW,v,"パソコン",seq]);render();toast(`${caseOf(sel).name}のやりとりに書き込みました（関わる人に通知します）`);document.getElementById("msgIn")?.focus();answer(sel);}
 function reply(id){const i=document.getElementById("rp"),v=i.value.trim();if(!v)return;lastSeq=++seq;THREADS[id].push([STAFF[who],NOW,v,"スマホ",seq]);render();toast(`${caseOf(id).name}のやりとりに返信しました（関わる人に通知します）`);document.getElementById("rp")?.focus();answer(id);}
-function pick(id,btn){busy(btn,()=>{const l=LOOSE.find(x=>x.id===id);lastSeq=++seq;(THREADS[l.guess]=THREADS[l.guess]||[]).push([l.who,l.time,l.text,"スマホ",seq]);l.done=true;tsel=l.guess;render();toast(`${caseOf(l.guess).name}の案件のやりとりに移しました`);});}
+function pick(id,btn){busy(btn,()=>{const l=LOOSE.find(x=>x.id===id);lastSeq=++seq;(THREADS[l.guess]=THREADS[l.guess]||[]).push([l.who,l.time,l.text,"スマホ",seq]);l.done=true;render();toast(`${caseOf(l.guess).name}の案件のやりとりに移しました`);});}
 function takeMail(id,btn){
   busy(btn,()=>{
   const m=MAILS.find(x=>x.id===id);
@@ -1010,10 +1049,9 @@ const TOURS={
   {sel:()=>"#detail .contact",t:"電話とメール",pre:()=>{if(!open)openCase(sel);},p:()=>"「電話をかける」を押すと、スマホからそのまま電話がかかります。「メールを書く」で、このお客様へメールを送れます。"},
   {sel:()=>"#detail .dtabs",t:"案件の中身",pre:()=>{if(!open)openCase(sel);},p:()=>"やりとり（社内の会話）・メール（お客様とのメール）・工事の予定・書類・お客様の情報を、ここで切り替えます。"}],
  chat:[
-  {sel:()=>"#tlist",t:"案件ごとの会話",p:()=>"社内の会話は、案件ごとにまとまります。新しく書かれたものが上に来ます。"},
-  {sel:()=>"#thread",t:"会話を読む・書く",p:()=>"選んだ案件の会話です。ここで書いた内容は、案件の画面の「やりとり」にも出ます。"},
-  {sel:()=>"#loose",t:"全体の連絡",p:()=>"案件に結び付かない連絡です。案件の話らしいものは、その案件に移せます。"},
-  {sel:()=>"#phone",t:"スマホへの通知",p:()=>"書くと、関係する人のスマホに通知が届きます（本番のイメージ）。"}],
+  {sel:()=>"#tlist",t:"会話の一覧",pre:()=>{if(ctab!=="会話"){ctab="会話";render();}if(narrow()&&cOpen&&matchMedia("(max-width:899px)").matches){cOpen=false;render();}},p:()=>"社内の会話は、案件ごとにまとまります。いちばん上の「全体の連絡」は、案件に結び付かない連絡です。"},
+  {sel:()=>"#thread .msgs",t:"会話を読む・書く",pre:()=>{if(!cOpen||ctab!=="会話"){cOpen=true;ctab="会話";render();}},p:()=>"選んだ会話がここに開きます。書いた内容は、案件の画面の「やりとり」にも出ます。"},
+  {sel:()=>"#ctabs",t:"スマホへの通知",p:()=>"上の「スマホへの通知」を押すと、スマホにどう届くかと、通知の設定を見られます。"}],
  cal:[
   {sel:()=>"#cal",t:"今月の予定",p:()=>"工事・点検の予定を1か所にまとめて出します。予定を押すと案件が開きます。"},
   {sel:()=>"#calAlerts",t:"連絡漏れ",p:()=>"工事の前にお客様へ連絡したかなど、漏れそうな連絡が出ます。済んだら「連絡した」を押します。"},
