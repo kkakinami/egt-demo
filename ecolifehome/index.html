@@ -1183,7 +1183,7 @@ function tourStart(v){v=v||view;toggleMenu(false);if(view!==v){view=v;render();w
 function tourEnd(){document.getElementById("tour").hidden=true;ti=-1;try{localStorage.setItem(tKey(tv),"1")}catch(e){}}
 function tourShow(i){
   ti=i;const s=TL[i],last=i===TL.length-1,c=document.getElementById("tcard");
-  c.innerHTML=`<div class="tn">${i+1} / ${TL.length}</div><h3 id="tt">${s.t}</h3><p>${s.p()}</p><div class="tb"><button class="tskip" onclick="tourEnd()">${last?"":"とばす"}</button><span>${i?`<button class="btn ghost" onclick="tourShow(${i-1})">戻る</button> `:""}<button class="btn" id="tnext" onclick="${last?"tourEnd()":`tourShow(${i+1})`}">${last?"使いはじめる":"次へ"}</button></span></div>`;
+  c.innerHTML=`<div class="tn">${i+1} / ${TL.length}</div><h3 id="tt">${s.t}</h3><p>${s.p()}</p><div class="tb"><button class="tskip" onclick="tourEnd()">${last?"":"スキップ"}</button><span>${i?`<button class="btn ghost" onclick="tourShow(${i-1})">戻る</button> `:""}<button class="btn" id="tnext" onclick="${last?"tourEnd()":`tourShow(${i+1})`}">${last?"使いはじめる":"次へ"}</button></span></div>`;
   if(last)c.querySelector(".tskip").style.visibility="hidden";
   if(s.pre)s.pre();
   const el=document.querySelector(s.sel());
