@@ -362,6 +362,27 @@ td.n,td.tan,.sm{white-space:nowrap}
 .qtot b{font-size:18px;font-variant-numeric:tabular-nums}
 @media (max-width:599px){.qrow{grid-template-columns:minmax(0,1fr)}.qy input{flex:1}}
 .dst-確定{background:#e3edf7;color:#24527f}
+/* 編集の窓 */
+.emask{position:fixed;inset:0;background:rgba(24,61,45,.35);display:grid;place-items:center;z-index:80;padding:16px}
+.emask[hidden]{display:none}
+.ebox{background:#fff;border-radius:8px;width:min(600px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;box-shadow:0 16px 40px -16px rgba(24,61,45,.45)}
+.eh{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.eh h3{font-size:16px;font-weight:700;line-height:1.5}
+.ef{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.ef .wide{grid-column:1/-1}
+.ef input:not([type=checkbox]),.ef textarea{display:block;width:100%;margin-top:4px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:14px;color:var(--ink);background:#fff}
+.ef textarea{resize:vertical}
+.ef label.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);align-self:end;padding-bottom:8px}
+.eb{display:flex;gap:8px;margin-top:24px;align-items:center;flex-wrap:wrap}
+.eb .sp{flex:1}
+.ebtn{border:1px solid var(--line);background:#fff;color:var(--accent);border-radius:6px;font:inherit;font-size:12px;font-weight:700;padding:2px 10px;cursor:pointer;white-space:nowrap}
+.ebtn:hover{border-color:var(--accent)}
+.mx{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:0 4px;margin-left:4px}
+.mx:hover{color:var(--accent);text-decoration:underline}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dtop .dedit{margin-right:auto;margin-left:12px;align-self:center}
+.edited{font-size:11px;color:var(--muted);margin-left:4px}
+@media (max-width:599px){.ef{grid-template-columns:minmax(0,1fr)}.ebox{padding:20px 16px}}
 .docact{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:#f7f9f8}
 .dal{font-size:13px;font-weight:700;margin-right:4px}
 .dst-引き継ぎ済み{background:#e4f1e9;color:#1c5a3d}
@@ -542,7 +563,7 @@ td .q{margin-left:0}
   <!-- アフター -->
   <section id="v-after" class="view hide">
     <div class="sec"><div class="h2">設置したお客様と点検の連絡</div>
-      <div class="tbl"><table><thead><tr><th>お客様</th><th>商品</th><th>設置日</th><th>設置から</th><th>次の点検の連絡</th><th>連絡</th><th>担当</th></tr></thead><tbody id="afterTb"></tbody></table></div>
+      <div class="tbl"><table><thead><tr><th>お客様</th><th>商品</th><th>設置日</th><th>設置から</th><th>次の点検の連絡</th><th>連絡</th><th>担当</th><th aria-label="編集"></th></tr></thead><tbody id="afterTb"></tbody></table></div>
       <p class="note" style="margin-top:8px">本番では、設置日から点検の時期を出し、近づいたら担当者に通知します。</p>
     </div>
   </section>
@@ -559,6 +580,7 @@ td .q{margin-left:0}
 </main>
 </div>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="emask" id="emask" hidden onclick="if(event.target===this)edClose()"><form class="ebox" id="ebox" role="dialog" aria-modal="true" aria-labelledby="eht" onsubmit="return edSave(event)"></form></div>
 <div class="tour" id="tour" hidden><div class="spot" id="spot"></div><div class="tcard" id="tcard" role="dialog" aria-modal="true" aria-labelledby="tt"></div></div>
 <script>
 // ===== 架空のデータ（すべてサンプル。実在のお客様・金額ではない） =====
@@ -1055,7 +1077,7 @@ function paper(c,t,d){
   ${fin&&c.after?`<p style="margin-top:16px">次の点検：${c.after.slice(0,4)}年${md(c.after)}</p>`:""}`+foot;
 }
 const typingHtml=id=>typing&&typing.id===id?`<div class="msg typing"><div class="av">${av(typing.from)}</div><div><div class="h"><b>${typing.from}</b></div><span class="dots" aria-label="入力中"><i></i><i></i><i></i></span><span class="note">入力中</span></div></div>`:"";
-const msgHtml=m=>`<div class="msg ${m[4]&&m[4]===lastSeq?"new":""}"><div class="av">${av(m[0])}</div><div><div class="h"><b>${m[0]}</b>${m[1]}<span class="org">${m[3]}</span></div>${esc(m[2])}</div></div>`;
+const msgHtml=(m,k,id)=>`<div class="msg ${m[4]&&m[4]===lastSeq?"new":""}"><div class="av">${av(m[0])}</div><div><div class="h"><b>${m[0]}</b>${m[1]}<span class="org">${m[3]}</span>${m[5]?`<span class="edited">（直しました）</span>`:""}${id!=null&&m[0]===STAFF[who]?`<button class="mx" onclick="editMsg(${id},${k})">直す</button>`:""}</div>${esc(m[2])}</div></div>`;
 
 function render(){
   const list=visible();
@@ -1099,7 +1121,7 @@ function render(){
   document.getElementById("inqEmpty").innerHTML=qf.length?"":`<div class="empty" style="margin-top:16px"><b>${who==="koji"?"問い合わせは、営業担当と社長の画面に出ます":"当てはまる問い合わせはありません"}</b>${who==="koji"?"上の「だれの画面で見るか」で切り替えて見られます。":"上の絞り込みを「すべて」に戻してください。"}</div>`;
   document.getElementById("inqSrc").innerHTML=["ホームページ","電話","メール","紹介","FAX"].map(src=>{const a=ql.filter(q=>q.src===src),b=a.filter(q=>q.st==="案件にした").length;return `<tr><td>${src}</td><td class="n">${a.length}件</td><td class="n">${b}件</td><td class="n">${a.length?Math.round(b/a.length*100)+"%":"—"}</td></tr>`}).join("");
   const q=ql.find(x=>x.id===inqSel);
-  document.getElementById("inqView").innerHTML=!q?"":`<div class="h2">${q.name}（${q.area}）<span class="q q-${q.st}">${q.st}</span></div><p class="note" style="margin:-8px 0 12px">${q.src}　${inqDate(q)}　${q.item}</p><div class="contact" style="margin:0 0 12px"><span class="tel">${inqTel(q)}</span>${telBtn(q.name,inqTel(q))}</div><div class="mbody">${esc(q.body)}</div>
+  document.getElementById("inqView").innerHTML=!q?"":`<div class="h2">${q.name}（${q.area}）<span class="q q-${q.st}">${q.st}</span><button class="ebtn" style="margin-left:auto" onclick="editInq(${q.id})">編集</button></div><p class="note" style="margin:-8px 0 12px">${q.src}　${inqDate(q)}　${q.item}</p><div class="contact" style="margin:0 0 12px"><span class="tel">${inqTel(q)}</span>${telBtn(q.name,inqTel(q))}</div><div class="mbody">${esc(q.body)}</div>
     <label class="fl" style="margin-top:16px">担当<select onchange="inqTan(${q.id},this.value)" ${q.st==="案件にした"||q.st==="見送り"?"disabled":""}>${q.tan?"":`<option value="">まだ決まっていない</option>`}${["eigyo1","eigyo2"].map(k=>`<option value="${k}" ${q.tan===k?"selected":""}>${STAFF[k]}</option>`).join("")}</select></label>
     ${q.st==="訪問の予定"?`<p class="note" style="margin-top:12px">訪問：${md(q.visit)}</p>`:""}${q.st==="見送り"?`<p class="note" style="margin-top:12px">見送りの理由：${q.why}</p>`:""}
     <div class="qact">${q.st==="新着"?`<button class="btn" onclick="inqTo(${q.id},'連絡済み',this)">連絡した</button>`:""}${q.st==="連絡済み"?`<button class="btn" onclick="inqTo(${q.id},'訪問の予定',this)">訪問の予定を入れる</button>`:""}${q.st==="連絡済み"||q.st==="訪問の予定"?`<button class="btn ${q.st==="連絡済み"?"ghost":""}" onclick="inqTo(${q.id},'案件にした',this)">案件にする</button><button class="btn ghost" onclick="inqTo(${q.id},'見送り',this)">見送り</button>`:""}${q.st==="案件にした"&&list.some(c=>c.id===q.cid)?`<button class="btn ghost" onclick="openCase(${q.cid})">案件を開く</button>`:""}</div>
@@ -1123,12 +1145,12 @@ function render(){
     const cm=CMAILS[c.id]||[];
     const tabs=[["やりとり",th.length],["メール",cm.length],["工事の予定",sc.length],["書類",dc.length],["お客様の情報",""]];
     let body="";
-    if(dtab==="やりとり")body=`<div class="msgs" id="msgs">${th.map(msgHtml).join("")+typingHtml(c.id)||`<div class="empty"><b>まだやりとりはありません</b>下の欄に書くと、この案件に関わる人に届きます。</div>`}</div>
+    if(dtab==="やりとり")body=`<div class="msgs" id="msgs">${th.map((m,k)=>msgHtml(m,k,c.id)).join("")+typingHtml(c.id)||`<div class="empty"><b>まだやりとりはありません</b>下の欄に書くと、この案件に関わる人に届きます。</div>`}</div>
       <div class="send"><input id="msgIn" placeholder="この案件について書く" aria-label="この案件について書く" onkeydown="if(event.key==='Enter'&&!event.isComposing)post()"><button class="btn" onclick="post()">送る</button></div>
       <p class="note" style="margin-top:8px">書くと、この案件の担当と施工管理のスマホに通知が届きます（本番）。</p>`;
     else if(dtab==="メール")body=(cm.length?`<ul class="mails">${cm.slice().reverse().map(m=>`<li><div class="mh"><span class="io ${m.io==="受信"?"in":"out"}">${m.io==="受信"?"届いた":"送った"}</span>${m.who}　${m.time}</div><div class="ms">${esc(m.subj)}</div><div class="mb">${esc(m.body)}</div>${m.att?`<div style="margin-top:8px"><span class="att">${ico("doc",14)}${m.att}</span></div>`:""}</li>`).join("")}</ul>`:`<div class="empty"><b>まだメールはありません</b>このお客様とのメールは、送ったものも届いたものもここに入ります。</div>`)+
       `<div class="mform"><div class="note">宛先：${c.name}（${addrOf(c)}）</div>${mailDraft&&mailDraft.cid===c.id?`<div class="dfrom">${ico("doc",14)}「${mailDraft.docName}」から作った下書きです。中身を確かめて送ってください。</div>`:""}<input id="mSubj" placeholder="件名" aria-label="件名" value="${mailDraft&&mailDraft.cid===c.id?esc(mailDraft.subj):cm.length?"Re: "+esc(cm[cm.length-1].subj.replace(/^Re: /,"")):""}"><textarea id="mBody" placeholder="本文" aria-label="本文">${mailDraft&&mailDraft.cid===c.id?esc(mailDraft.body):c.name+"\nいつもお世話になっております。\n"}</textarea>${mailDraft&&mailDraft.cid===c.id&&mailDraft.att?`<div><span class="att">${ico("doc",14)}${mailDraft.att}<button aria-label="添付を外す" onclick="mailDraft.att=null;mailDraft.doc=null;render()">${ico("x",12)}</button></span></div>`:""}<div><button class="btn" onclick="sendMail(${c.id},this)">メールを送る</button></div></div>`;
-    else if(dtab==="工事の予定")body=sc.length?`<table class="mini"><tbody>${sc.map(s=>`<tr class="${s.done?"ok":""}"><td>${s.step}</td><td>${s.date?md(s.date):"未定"}${s.time?" "+s.time:""}</td><td>${s.crew||"—"}</td><td>${s.done?`<span class="ck2">${ico("check",14)}済み</span>`:'<span class="note">予定</span>'}</td></tr>`).join("")}</tbody></table>`:`<div class="empty"><b>まだ工事の予定はありません</b>現地調査の日が決まると、ここと工事班の予定に入ります。</div>`;
+    else if(dtab==="工事の予定")body=(sc.length?`<table class="mini"><tbody>${sc.map(s=>`<tr class="${s.done?"ok":""}"><td>${s.step}</td><td>${s.date?md(s.date):"未定"}${s.time?" "+esc(s.time):""}</td><td>${s.crew||"—"}</td><td>${s.done?`<span class="ck2">${ico("check",14)}済み</span>`:'<span class="note">予定</span>'}</td><td class="n"><button class="ebtn" onclick="editSched(${SCHED.indexOf(s)})">編集</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty"><b>まだ工事の予定はありません</b>下の「予定を足す」から入れると、工事班の予定にも入ります。</div>`)+`<div class="dbtn"><button class="btn ghost sm2" onclick="editSched(null,${c.id})">予定を足す</button></div>`;
     else if(dtab==="書類"){
       const dcs=DOCS.map((d,i)=>({...d,i})).filter(d=>d.cid===c.id).reverse();
       if(docSel!=null&&!dcs.some(d=>d.i===docSel))docSel=null;
@@ -1136,7 +1158,7 @@ function render(){
       const sendTxt=d=>{if(d.st==="送付済み")return "お客様へメールで送りました。";if(d.st==="引き継ぎ済み")return `${toNm(d)}に引き継ぎました。${d.seen?"相手が確認済みです。":"相手はまだ見ていません。"}`;return "";};
       const acts=d=>{const df=DOCDEF[d.type];
         if(d.st==="下書き")return `<div class="dbtn"><button class="btn" onclick="docFix(${d.i},this)">入力を終えて${d.type}を作る</button><span class="note">途中でやめても、書いた所は残ります</span></div>`;
-        if(d.st==="確定")return `<div class="dbtn"><span class="note">できた書類をどうしますか</span>${df.send==="mail"?`<button class="btn sm2" onclick="docToMail(${d.i})">メールの下書きにする</button>`:`<button class="btn sm2" onclick="handDoc(${d.i},this)">${toNm(d)}に引き継ぐ</button>`}</div>`;
+        if(d.st==="確定")return `<div class="dbtn"><span class="note">できた書類をどうしますか</span>${df.send==="mail"?`<button class="btn sm2" onclick="docToMail(${d.i})">メールの下書きにする</button>`:`<button class="btn sm2" onclick="handDoc(${d.i},this)">${toNm(d)}に引き継ぐ</button>`}<button class="btn ghost sm2" onclick="docEdit(${d.i})">直す</button></div>`;
         return "";};
       // 書類の欄（4種類）
       body=`<div class="dslots">${Object.keys(DOCDEF).map(t=>{const df=DOCDEF[t],ds=dcs.filter(d=>d.type===t),dr=ds.find(d=>d.st==="下書き"),now=STAGEDOC[c.st]===t;
@@ -1149,9 +1171,9 @@ function render(){
           ${d.st==="下書き"?`<p class="note" style="margin-top:4px">${d.src||"案件の情報から、わかる項目を自動で入れました"}。空いている所を入れて、いちばん下の「${d.type}を作る」を押してください。</p>`:""}
           <div class="dprev"><div class="paper">${paper(c,d.type,DOCS[docSel])}</div></div>${acts(d)}${sendTxt(d)?`<p class="note" style="margin-top:8px">${sendTxt(d)}</p>`:""}</div>`;}
     }
-    else body=`<dl class="dl"><dt>お客様</dt><dd>${c.name}</dd><dt>地域</dt><dd>埼玉県${c.area}</dd><dt>電話</dt><dd>${telOf(c)}</dd><dt>メール</dt><dd>${addrOf(c)}</dd><dt>商品</dt><dd>${c.item}</dd><dt>担当</dt><dd>${STAFF[c.tan]}</dd><dt>金額</dt><dd>${c.yen?man(c.yen):"—"}</dd><dt>工事日</dt><dd>${c.koji?md(c.koji):"—"}</dd>${c.setDate?`<dt>設置日</dt><dd>${c.setDate.slice(0,4)}年${md(c.setDate)}</dd>`:""}</dl>`;
+    else body=`<div class="dbtn" style="margin:0 0 12px"><button class="btn sm2" onclick="editCase(${c.id})">お客様の情報を編集</button></div><dl class="dl"><dt>お客様</dt><dd>${c.name}</dd><dt>地域</dt><dd>埼玉県${c.area}</dd><dt>電話</dt><dd>${telOf(c)}</dd><dt>メール</dt><dd>${addrOf(c)}</dd><dt>商品</dt><dd>${c.item}</dd><dt>担当</dt><dd>${STAFF[c.tan]}</dd><dt>金額</dt><dd>${c.yen?man(c.yen):"—"}</dd><dt>工事日</dt><dd>${c.koji?md(c.koji):"—"}</dd>${c.setDate?`<dt>設置日</dt><dd>${c.setDate.slice(0,4)}年${md(c.setDate)}</dd>`:""}${c.after?`<dt>次の点検</dt><dd>${c.after.slice(0,4)}年${md(c.after)}</dd>`:""}<dt>ご要望・気をつけること</dt><dd>${c.memo?esc(c.memo):"—"}</dd></dl>`;
     det.innerHTML=`<button class="back" onclick="closeCase()">${ico("left",16)}一覧に戻る</button>
-      <div class="dtop"><div class="dname">${c.name}<small>${c.area}・${c.item}</small></div><button class="x" onclick="closeCase()" aria-label="詳細の欄を閉じる" title="閉じる">${ico("x")}</button></div>
+      <div class="dtop"><div class="dname">${c.name}<small>${c.area}・${c.item}</small></div><button class="ebtn dedit" onclick="editCase(${c.id})">編集</button><button class="x" onclick="closeCase()" aria-label="詳細の欄を閉じる" title="閉じる">${ico("x")}</button></div>
       <div class="pg" aria-hidden="true">${STAGES.map((s,i)=>`<span class="${i<ki?"ok":i===ki?"now":""}"></span>`).join("")}</div>
       <div class="pgl">今の段階 <b>${c.st}</b>（6段階のうち${ki+1}番目）・担当 ${STAFF[c.tan]}・${c.yen?man(c.yen):"金額未定"}</div>
       <div class="contact"><span class="tel">${telOf(c)}</span>${telBtn(c.name,telOf(c))}<button class="btn ghost sm2" onclick="dtab='メール';swap=true;render()">メールを書く</button></div>
@@ -1188,7 +1210,7 @@ function render(){
     </div><div class="pset"><div class="h2" style="font-size:14px">通知するとき</div>${NSET.map(x=>`<label class="sw"><input type="checkbox" ${nset[x[0]]?"checked":""} onchange="nset['${x[0]}']=this.checked;toast(this.checked?'「${x[1]}」の通知をオンにしました':'「${x[1]}」の通知をオフにしました')"><span>${x[1]}</span></label>`).join("")}
     <p class="note" style="margin-top:12px">本番のイメージです。通知を押すと、その案件の会話が開きます。設定は一人ずつ変えられます。</p></div></div>`;
   }else if(tc){
-    cbody=`<div class="msgs" id="tmsgs">${THREADS[tc.id].map(msgHtml).join("")+typingHtml(tc.id)}</div>
+    cbody=`<div class="msgs" id="tmsgs">${THREADS[tc.id].map((m,k)=>msgHtml(m,k,tc.id)).join("")+typingHtml(tc.id)}</div>
     <div class="send"><input id="rp" placeholder="この案件の会話に書く" aria-label="この案件の会話に書く" onkeydown="if(event.key==='Enter'&&!event.isComposing)reply(${tc.id})"><button class="btn" onclick="reply(${tc.id})">送る</button></div>
     <p class="note" style="margin-top:8px">案件の画面の「やりとり」と同じ会話です。書くと、関わる人のスマホに通知が届きます。</p>`;
   }else{
@@ -1248,10 +1270,73 @@ function render(){
   // アフター：設置済みのお客様（完了・アフター）
   const af=list.filter(c=>c.setDate).sort((a,b)=>a.after<b.after?-1:1);
   const since=s=>{const m=(TODAY.getFullYear()-ymd(s).getFullYear())*12+TODAY.getMonth()-ymd(s).getMonth()-(TODAY.getDate()<ymd(s).getDate()?1:0);return m<1?"1か月未満":m<12?m+"か月":Math.floor(m/12)+"年"+(m%12?m%12+"か月":"")};
-  document.getElementById("afterTb").innerHTML=af.map(c=>`<tr class="row" onclick="openCase(${c.id})"><td><b>${c.name}</b><span class="sm">${c.area}</span></td><td>${c.item}</td><td>${md(c.setDate)}<span class="sm">${c.setDate.slice(0,4)}年</span></td><td>${since(c.setDate)}</td><td>${md(c.after)}<span class="sm">${c.after.slice(0,4)}年・あと${days(c.after)}日</span></td><td>${c.afDone?'<span class="st st-完了">連絡済み</span>':days(c.after)<=14?'<span class="st st-工事中">要連絡</span>':'<span class="note">予定</span>'}</td><td>${STAFF[c.tan]}</td></tr>`).join("")||`<tr><td colspan="7"><div class="empty"><b>見られるお客様がいません</b></div></td></tr>`;
+  document.getElementById("afterTb").innerHTML=af.map(c=>`<tr class="row" onclick="openCase(${c.id})"><td><b>${c.name}</b><span class="sm">${c.area}</span></td><td>${c.item}</td><td>${md(c.setDate)}<span class="sm">${c.setDate.slice(0,4)}年</span></td><td>${since(c.setDate)}</td><td>${md(c.after)}<span class="sm">${c.after.slice(0,4)}年・あと${days(c.after)}日</span></td><td>${c.afDone?'<span class="st st-完了">連絡済み</span>':days(c.after)<=14?'<span class="st st-工事中">要連絡</span>':'<span class="note">予定</span>'}</td><td>${STAFF[c.tan]}</td><td class="n"><button class="ebtn" onclick="event.stopPropagation();editAfter(${c.id})">編集</button></td></tr>`).join("")||`<tr><td colspan="8"><div class="empty"><b>見られるお客様がいません</b></div></td></tr>`;
 }
 
 // ===== 操作 =====
+// ===== 編集の窓 =====
+// fields：{l:名前, v:今の値, t:種類（text/tel/email/date/number/sel/area/chk）, o:選択肢, w:横いっぱい}
+let ED=null;
+function edOpen(title,fields,save,del){ED={fields,save,del};const b=document.getElementById("ebox");
+  b.innerHTML=`<div class="eh"><h3 id="eht">${esc(title)}</h3><button type="button" class="dclose" onclick="edClose()" aria-label="閉じる">${ico("x",16)}</button></div>
+  <div class="ef">${fields.map((f,k)=>{const n="f"+k,w=f.w||f.t==="area"?"wide":"";
+    if(f.t==="chk")return `<label class="fl chk ${w}"><input type="checkbox" name="${n}" ${f.v?"checked":""}>${f.l}</label>`;
+    if(f.t==="sel")return `<label class="fl ${w}">${f.l}<select name="${n}">${f.o.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${String(f.v??"")===String(v)?"selected":""}>${esc(t)}</option>`}).join("")}</select></label>`;
+    if(f.t==="area")return `<label class="fl ${w}">${f.l}<textarea name="${n}" rows="3">${esc(f.v??"")}</textarea></label>`;
+    return `<label class="fl ${w}">${f.l}<input name="${n}" type="${f.t==="number"?"text":f.t||"text"}" ${f.t==="number"?'inputmode="numeric"':""} value="${esc(f.v??"")}"></label>`}).join("")}</div>
+  <div class="eb">${del?`<button type="button" class="btn ghost" onclick="edDel()">${del[0]}</button>`:""}<span class="sp"></span><button type="button" class="btn ghost" onclick="edClose()">やめる</button><button class="btn">保存する</button></div>`;
+  document.getElementById("emask").hidden=false;const f=b.querySelector("input,select,textarea");if(f)f.focus();}
+function edClose(){document.getElementById("emask").hidden=true;ED=null;}
+function edSave(e){e.preventDefault();const b=document.getElementById("ebox");
+  const v=ED.fields.map((f,k)=>{const el=b.elements["f"+k];return f.t==="chk"?el.checked:f.t==="number"?(+String(el.value).replace(/[^0-9]/g,"")||0):el.value.trim();});
+  const msg=ED.save(v);edClose();render();toast(msg||"保存しました");return false;}
+function edDel(){const msg=ED.del[1]();edClose();render();toast(msg);}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&ED){e.stopImmediatePropagation();edClose();}},true);
+const plusYear=d=>d?(+d.slice(0,4)+1)+d.slice(4):"";
+
+// 案件・お客様の情報
+function editCase(id){const c=caseOf(id);
+  edOpen(`${c.name}の情報を編集`,[
+    {l:"お客様の名前",v:c.name},{l:"地域（市町村）",v:c.area},
+    {l:"電話",v:telOf(c),t:"tel"},{l:"メール",v:addrOf(c),t:"email"},
+    {l:"商品",t:"sel",o:Object.keys(ITEMS),v:c.item},{l:"段階",t:"sel",o:STAGES,v:c.st},
+    {l:"担当の営業",t:"sel",o:[["eigyo1",STAFF.eigyo1],["eigyo2",STAFF.eigyo2]],v:c.tan},{l:"金額（税込・円）",t:"number",v:c.yen||""},
+    {l:"工事日",t:"date",v:c.koji||""},{l:"設置日",t:"date",v:c.setDate||""},
+    {l:"次の点検",t:"date",v:c.after||""},{l:"ご要望・気をつけること",t:"area",v:c.memo||""}],
+  v=>{c.name=v[0]||c.name;c.area=v[1]||c.area;c.tel=v[2];c.addr=v[3];c.item=v[4];c.st=v[5];c.tan=v[6];c.yen=v[7];c.koji=v[8];
+    if(v[9]){c.setDate=v[9];c.after=v[10]||plusYear(v[9]);}else{delete c.setDate;if(v[10])c.after=v[10];else delete c.after;}
+    c.memo=v[11];const k=SCHED.find(x=>x.cid===c.id&&x.step==="着工");if(k&&c.koji)k.date=c.koji;
+    if(!visible().some(x=>x.id===c.id)){open=false;return `${c.name}の情報を保存しました。担当を変えたので、この画面には出なくなりました`;}
+    return `${c.name}の情報を保存しました`;});}
+// 工事の予定（足す・直す・消す）
+const STEPS=["現地調査","部材の到着","着工","完了報告","1年点検"];
+const crews=()=>[["","—"],...[...new Set(SCHED.map(x=>x.crew).filter(Boolean))].map(x=>[x,x])];
+function editSched(k,cid){const s=k==null?{cid,step:"現地調査",date:"",time:"",crew:"",done:false}:SCHED[k],c=caseOf(s.cid);
+  edOpen(k==null?`${c.name}の予定を足す`:`${c.name}の予定を編集`,[
+    {l:"工程",t:"sel",o:[...new Set([...STEPS,s.step])],v:s.step},{l:"日",t:"date",v:s.date||""},
+    {l:"時間（午前・午後・13:00 など）",v:s.time||""},{l:"だれが行くか",t:"sel",o:crews(),v:s.crew||""},
+    {l:"済み",t:"chk",v:s.done}],
+  v=>{Object.assign(s,{step:v[0],date:v[1],time:v[2],crew:v[3],done:v[4]});if(k==null)SCHED.push(s);if(s.step==="着工"&&s.date)c.koji=s.date;
+    return `${c.name}の${s.step}の予定を保存しました。工事班の予定にも入ります`;},
+  k==null?null:["この予定を消す",()=>{SCHED.splice(k,1);return `${c.name}の${s.step}の予定を消しました`;}]);}
+// 問い合わせ
+function editInq(id){const q=INQ.find(x=>x.id===id);
+  edOpen(`${q.name}の問い合わせを編集`,[
+    {l:"お名前",v:q.name},{l:"地域（市町村）",v:q.area},{l:"電話",v:inqTel(q),t:"tel"},{l:"ご相談の商品",t:"sel",o:[...new Set([...Object.keys(ITEMS),q.item])],v:q.item},
+    ...(q.st==="訪問の予定"?[{l:"訪問の日",t:"date",v:q.visit||""}]:[]),
+    {l:"問い合わせの内容",t:"area",v:q.body}],
+  v=>{q.name=v[0]||q.name;q.area=v[1]||q.area;q.tel=v[2];q.item=v[3];if(q.st==="訪問の予定"){q.visit=v[4];q.body=v[5];}else q.body=v[4];
+    q.log.push([NOW,"内容を直しました"]);return `${q.name}の問い合わせを保存しました`;});}
+// 点検の日
+function editAfter(id){const c=caseOf(id);
+  edOpen(`${c.name}の点検を編集`,[{l:"次の点検",t:"date",v:c.after||""},{l:"連絡した",t:"chk",v:!!c.afDone},{l:"メモ",t:"area",v:c.memo||""}],
+  v=>{if(v[0])c.after=v[0];c.afDone=v[1];c.memo=v[2];return `${c.name}の点検を保存しました`;});}
+// 自分の書いた会話を直す
+function editMsg(id,k){const m=THREADS[id][k];
+  edOpen("書いた内容を直す",[{l:"内容",t:"area",v:m[2]}],v=>{if(v[0]){m[2]=v[0];m[5]=1;}return "直しました。関わる人の画面にも反映されます";});}
+// 作成済みの書類を直す（送る・引き継ぐ前だけ）
+function docEdit(i){DOCS[i].st="下書き";docSel=i;render();toast(`${DOCS[i].type}を直せるようにしました。直したら、もう一度「作る」を押してください`);}
+
 function go(v){view=v;if(v==="cases")open=false;render();window.scrollTo({top:0});if(!tSeen(v)&&document.getElementById("tour").hidden)setTimeout(()=>{if(view===v&&!tSeen(v)&&document.getElementById("tour").hidden)tourStart(v);},300);}
 function openCase(id){if(sel!==id||!open)swap=true;sel=id;open=true;dtab="やりとり";view="cases";render();window.scrollTo({top:0});}
 function closeCase(){open=false;swap=true;render();window.scrollTo({top:0});}
@@ -1337,6 +1422,7 @@ const TOURS={
   {sel:()=>".search",t:"探す",pre:()=>{if(open){open=false;render();}},p:()=>"お客様の名前や地域で探せます。"},
   {sel:()=>"#caseList",t:"案件の一覧",pre:()=>{if(open){open=false;render();}},p:()=>"「急ぎ」の札が付いたものから対応します。お客様を押すと、その案件のページに切り替わります。「一覧に戻る」で、ここに戻ります。"},
   {sel:()=>"#detail .contact",t:"電話とメール",pre:()=>{if(!open)openCase(sel);},p:()=>"「電話をかける」を押すと、スマホからそのまま電話がかかります。「メールを書く」で、このお客様へメールを送れます。"},
+  {sel:()=>"#detail .dedit",t:"情報の編集",pre:()=>{if(!open)openCase(sel);},p:()=>"お客様の名前・電話・段階・担当・金額・工事日などは「編集」から直せます。工事の予定・問い合わせ・点検の日・書類・自分の書いた会話も、それぞれの場所で直せます。"},
   {sel:()=>"#detail .dtabs",t:"案件の中身",pre:()=>{if(!open)openCase(sel);},p:()=>"やりとり（社内の会話）・メール（お客様とのメール）・工事の予定・書類・お客様の情報を、ここで切り替えます。見積の依頼が届くと、「書類」に見積書の下書きが自動でできます。"},
   {sel:()=>"#detail .docact",t:"この段階の書類",pre:()=>{if(!open)openCase(sel);},p:()=>"案件の段階に合わせて、今作る書類のボタンが出ます。「書類」の札には、見積書・工事への引き継ぎ報告・工事の完了報告・点検の報告書の欄があり、どれでも「作成する」から作れます。押すと入力の画面が開き、わかる項目は自動で入ります。"}],
  chat:[
@@ -1351,7 +1437,7 @@ const TOURS={
   {sel:()=>"#chart",t:"月ごとの契約金額",p:()=>"月ごとの動きをグラフで見られます。"},
   {sel:()=>"#funnel",t:"状況ごとの案件の数",p:()=>"問い合わせから完了まで、どの段階に何件あるかが分かります。"}],
  after:[
-  {sel:()=>"#afterTb",t:"点検の連絡",p:()=>"設置したお客様と、次の点検の時期の一覧です。連絡したら「連絡した」を押します。"}],
+  {sel:()=>"#afterTb",t:"点検の連絡",p:()=>"設置したお客様と、次の点検の時期の一覧です。連絡したら「連絡した」を押します。点検の日を変えるときは「編集」を押します。"}],
  bot:[
   {sel:()=>"#asks",t:"よくある質問",p:()=>"押すと、すぐに答えが出ます。"},
   {sel:()=>"#v-bot .send",t:"質問を入れる",p:()=>"社内の決まりや商品カタログをもとに答えます。記録に無いことは、担当者に確かめてください。"}],
