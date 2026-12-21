@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>物件業務アシスタント（見本）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 色は貴社ホームページの紺（#00306D）を土台にする */
+:root{
+ --navy:#00306D;--navy2:#0B3F82;--navybg:#E8EEF6;--navyln:#C6D3E6;
+ --ink:#1B2430;--sub:#56606D;--line:#DDE2E8;--soft:#F5F7FA;--white:#fff;
+ --green:#00704F;--greenbg:#E3F2EC;--warn:#9A4B00;--warnbg:#FFF4E5;
+ --out:cubic-bezier(0,0,0,1);--std:cubic-bezier(.2,0,0,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Noto Sans JP",sans-serif;font-size:15px;line-height:1.7;color:var(--ink);background:var(--soft);letter-spacing:.02em}
+h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;font-weight:700;line-height:1.4;word-break:auto-phrase;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--navy2);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* 全体の組み立て：左の細いメニュー＋本文 */
+.app{display:grid;grid-template-columns:80px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:4px;position:sticky;top:0;height:100vh}
+.rail .logo{font-family:"Zen Kaku Gothic New";font-weight:700;font-size:12px;line-height:1.35;text-align:center;margin:0 0 16px;color:#fff}
+.rail button{width:68px;border:0;background:none;border-radius:8px;padding:8px 0 6px;color:#C9D6EA;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;transition:background .15s var(--std),color .15s var(--std)}
+.rail button:hover{background:rgba(255,255,255,.08);color:#fff}
+.rail button[aria-current="page"]{background:rgba(255,255,255,.14);color:#fff;font-weight:700}
+.rail .bd{position:absolute;top:2px;right:6px;min-width:18px;height:18px;border-radius:9px;background:#fff;color:var(--navy);font-size:11px;font-weight:700;line-height:18px;padding:0 5px}
+.rail .foot{margin-top:auto;font-size:11px;color:#AFC0DA;text-align:center;line-height:1.5}
+
+main{padding:32px 40px 64px;min-width:0}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.top h1{font-size:24px}
+.tag{font-size:12px;color:var(--sub);border:1px solid var(--line);background:#fff;border-radius:4px;padding:0 8px;line-height:22px}
+.tools{margin-left:auto;display:flex;align-items:center;gap:12px}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
+.who select{border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px 8px;font-size:14px;color:var(--ink)}
+.lead{color:var(--sub);font-size:14px;margin:0 0 32px;max-width:46em}
+
+/* ボタン */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:6px;padding:8px 16px;font-weight:700;font-size:14px;line-height:1.5;transition:background .15s var(--std),transform .15s var(--std);position:relative}
+.btn:hover{background:var(--navy2)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;color:var(--navy)}
+.btn.ghost:hover{background:var(--navybg)}
+.btn.small{padding:4px 12px;font-size:13px}
+.btn:disabled{background:#C5CCD6;border-color:#C5CCD6;color:#fff;cursor:not-allowed;transform:none}
+.btn.ghost:disabled{background:#fff;color:#9AA3AF;border-color:var(--line)}
+.btn.busy{color:transparent!important}
+.btn.busy::after{content:"";position:absolute;inset:0;margin:auto;width:28px;height:6px;background:radial-gradient(circle,#fff 2.5px,transparent 3px) 0 0/10px 6px repeat-x;animation:dots .7s steps(3) infinite}
+.btn.ghost.busy::after{background-image:radial-gradient(circle,var(--navy) 2.5px,transparent 3px)}
+@keyframes dots{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -10% 0 0)}}
+.link{border:0;background:none;color:var(--navy2);text-decoration:underline;text-underline-offset:3px;padding:0;font-size:inherit}
+.iconbtn{border:0;background:none;border-radius:6px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;color:var(--sub)}
+.iconbtn:hover{background:var(--soft);color:var(--ink)}
+
+/* 区画：箱で囲わず、余白で区切る */
+.sec{margin-bottom:48px}
+.sec>h2{font-size:18px;margin-bottom:16px;display:flex;align-items:baseline;gap:12px}
+.sec>h2 small{font-family:"Noto Sans JP";font-weight:400;font-size:13px;color:var(--sub)}
+
+/* 今日の画面 */
+.now{display:flex;align-items:center;gap:24px;background:var(--navy);color:#fff;border-radius:12px;padding:24px 32px;margin-bottom:48px;flex-wrap:wrap}
+.now b{font-family:"Zen Kaku Gothic New";font-size:40px;line-height:1.1}
+.now p{margin:0;font-size:15px;color:#DCE5F2;max-width:28em}
+.now .ai{margin-left:auto;background:rgba(255,255,255,.1);border-radius:8px;padding:12px 16px;font-size:13px;min-width:260px}
+.now .ai span{display:block;color:#C9D6EA}
+.bar{height:6px;background:rgba(255,255,255,.18);border-radius:3px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:#fff;border-radius:3px;transition:width .3s var(--std)}
+.bar.lt{background:var(--line)}.bar.lt i{background:var(--navy2)}
+.todo{list-style:none;margin:0;padding:0;background:#fff;border-radius:8px}
+.todo li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.todo li:last-child{border-bottom:0}
+.todo .th{width:56px;height:42px}
+.todo b{display:block;font-size:15px}
+.todo span{font-size:13px;color:var(--sub)}
+.empty{background:#fff;border-radius:8px;padding:24px;color:var(--sub);font-size:14px}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+
+/* 絞り込みの札 */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:2px 14px;font-size:13px;color:var(--sub);transition:background .15s var(--std),color .15s var(--std)}
+.chips button:hover{border-color:var(--navyln);color:var(--ink)}
+.chips button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+
+/* 一覧と右の欄 */
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;align-items:start}
+.split.open{grid-template-columns:minmax(0,1fr) 460px}
+.list{background:#fff;border-radius:8px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--sub);font-weight:500;text-align:left;padding:8px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:14px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer;transition:background .15s var(--std)}
+tbody tr:hover td{background:#F8FAFC}
+tbody tr.sel td{background:var(--navybg)}
+.th{width:64px;height:48px;border-radius:4px;overflow:hidden;flex:none}
+.th svg,.ph svg{width:100%;height:100%;display:block}
+.nm b{display:block;font-size:15px;line-height:1.5;word-break:auto-phrase}
+.nm span{word-break:auto-phrase}
+.split.open .hs{display:none}
+.split.open .next.me .pre{display:none}
+.nm span{font-size:12px;color:var(--sub)}
+.steps{display:flex;gap:3px}
+.steps i{width:14px;height:4px;border-radius:2px;background:var(--line)}
+.steps i.d{background:var(--navy2)}
+.steps i.g{background:var(--green)}
+.stl{font-size:12px;color:var(--sub);margin-top:4px;white-space:nowrap}
+.next{font-size:13px}
+.next.me{color:var(--warn);font-weight:700}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:0 8px;line-height:22px;white-space:nowrap}
+.pill.warn{background:var(--warnbg);color:var(--warn)}
+.pill.ok{background:var(--greenbg);color:var(--green)}
+.pill.navy{background:var(--navybg);color:var(--navy)}
+.pill.gray{background:#ECEFF3;color:var(--sub)}
+
+/* 右の詳しい欄 */
+.panel{background:#fff;border-radius:12px;padding:24px;position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto;overscroll-behavior:contain}
+.panel.in{animation:slidein .3s var(--out)}
+.panel.leave{animation:slideout .2s var(--std) forwards}
+@keyframes slidein{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes slideout{to{opacity:0;transform:translateX(16px)}}
+.ph-head{display:flex;align-items:flex-start;gap:8px}
+.ph-head h2{font-size:19px}
+.ph-head .iconbtn{margin-left:auto;margin-top:-6px;margin-right:-8px}
+.meta{font-size:13px;color:var(--sub);margin:4px 0 16px}
+.back{display:none}
+.flow{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:.9fr 1fr 1fr 1.3fr .8fr;gap:6px}
+.flow li{font-size:11px;letter-spacing:0;color:var(--sub);border-top:3px solid var(--line);padding-top:4px;line-height:1.4}
+.flow li.d{border-color:var(--navy2);color:var(--ink)}
+.flow li.c{border-color:var(--navy2);color:var(--navy);font-weight:700}
+.flow li.g{border-color:var(--green);color:var(--green);font-weight:700}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:8px 0;font-size:14px;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.tabs button[aria-selected="true"]{color:var(--navy);font-weight:700;border-color:var(--navy)}
+.tabs .n{background:var(--warn);color:#fff;border-radius:8px;font-size:11px;line-height:16px;padding:0 5px;font-weight:700}
+.say{background:var(--soft);border-radius:8px;padding:12px 16px;font-size:14px;margin-bottom:16px}
+.say b{display:block}
+.say span{font-size:13px;color:var(--sub)}
+.say.warn{background:var(--warnbg)}
+.act{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
+.act label{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:12px;cursor:pointer}
+.act input[type=checkbox]{width:18px;height:18px;margin:3px 0 0;accent-color:var(--navy)}
+.act .btn{width:100%;padding:12px}
+.waiting{font-size:14px;color:var(--sub);text-align:center;padding:8px}
+
+/* 写真 */
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ph{position:relative;aspect-ratio:4/3;border-radius:4px;overflow:hidden;border:0;padding:0;background:var(--soft);outline-offset:1px}
+.ph .no{position:absolute;top:4px;left:4px;background:var(--navy);color:#fff;font-size:11px;font-weight:700;border-radius:3px;padding:0 5px;line-height:18px}
+.ph .rm{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);font-size:11px;line-height:20px;padding:0 5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph .rm.q{background:var(--warnbg);color:var(--warn);font-weight:700}
+.ph.out{opacity:.45}
+.ph.on{outline:3px solid var(--navy2)}
+.ph.miss{word-break:auto-phrase;border:1.5px dashed #AEB7C3;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--sub);text-align:center;line-height:1.4;padding:4px}
+.gl{font-size:13px;font-weight:700;margin:16px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.gl span{font-weight:400;color:var(--sub)}
+.edit{background:var(--soft);border-radius:8px;padding:12px;margin-top:12px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center}
+.edit .th{width:72px;height:54px}
+.edit .f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
+.edit select{border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fff;font-size:13px}
+.skel{border-radius:4px;aspect-ratio:4/3;background:linear-gradient(90deg,#EDF0F4 25%,#F6F8FA 50%,#EDF0F4 75%) 0 0/200% 100%;animation:shim 1.2s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+
+/* 紹介文 */
+textarea,.inp{width:100%;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:14px;line-height:1.7;background:#fff;resize:vertical}
+textarea{min-height:168px}
+.cnt{font-size:12px;color:var(--sub);text-align:right;margin-top:4px}
+.eq{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
+.eq button{border:1px solid var(--navyln);background:var(--navybg);color:var(--navy);border-radius:14px;padding:0 12px;font-size:13px;line-height:26px}
+.eq button.q{background:#fff;border-style:dashed;border-color:#C9A67A;color:var(--warn)}
+.sub{font-size:13px;color:var(--sub);margin:0 0 8px}
+
+/* やりとり */
+.msgs{list-style:none;margin:0;padding:0}
+.msgs li{padding:12px 0;border-bottom:1px solid var(--line)}
+.msgs li.new{animation:fadein .3s var(--out)}
+.msgs .mh{font-size:12px;color:var(--sub);display:flex;gap:8px}
+.msgs .mh b{color:var(--ink);font-size:13px}
+.msgs p{margin:2px 0 0;font-size:14px;white-space:pre-wrap}
+.typing{font-size:13px;color:var(--sub);padding:8px 0}
+.typing i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--sub);margin-left:3px;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.25}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.post{display:flex;gap:8px;margin-top:12px}
+.post .inp{min-height:0;resize:none}
+
+/* 管理規約 */
+.kl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.kl button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;text-align:left;min-width:190px;transition:border-color .15s var(--std)}
+.kl button:hover{border-color:var(--navyln)}
+.kl button[aria-pressed="true"]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.kl b{display:block;font-size:14px}
+.kl span{font-size:12px;color:var(--sub)}
+.kgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:start}
+.doc{background:#fff;border-radius:8px;padding:8px;max-height:640px;overflow:auto;position:relative}
+.art{padding:10px 12px;border-radius:6px;transition:background .3s var(--std)}
+.art.hit{background:#FFF1C9}
+.art h3{font-size:14px;font-family:"Noto Sans JP";margin-bottom:2px}
+.art p{margin:0;font-size:14px}
+.kt td{vertical-align:top}
+.kt td:first-child{font-weight:700;white-space:nowrap}
+.src{border:0;background:none;color:var(--navy2);text-decoration:underline;text-underline-offset:3px;padding:0;font-size:13px;white-space:nowrap;text-align:left}
+.nf{color:var(--warn);font-size:13px;font-weight:700}
+.kact{display:flex;gap:16px;align-items:center;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.kact span{font-size:14px;color:var(--sub)}
+.ktabs{display:none}
+.kt input{width:18px;height:18px;accent-color:var(--navy)}
+
+/* お客様 */
+.why{font-size:13px;color:var(--ink)}
+.rank{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#ECEFF3;color:var(--sub)}
+.rank.top{background:var(--navy);color:#fff}
+.tl{list-style:none;margin:0 0 16px;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.tl li{font-size:13px;padding:4px 0;position:relative}
+.tl li::before{content:"";position:absolute;left:-19px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--navy2)}
+.tl li.m::before{background:var(--green)}
+.tl time{color:var(--sub);margin-right:8px}
+details.rule{font-size:13px;color:var(--sub);margin-top:16px}
+details.rule summary{cursor:pointer;color:var(--navy2)}
+
+/* 知らせ */
+.toasts{position:fixed;top:16px;right:16px;z-index:60;display:flex;flex-direction:column;gap:8px;width:min(380px,calc(100vw - 32px))}
+.toast{display:flex;gap:10px;align-items:flex-start;background:var(--ink);color:#fff;border-radius:8px;padding:12px 16px;font-size:14px;box-shadow:0 8px 24px rgba(17,24,39,.2);animation:tin .2s var(--out)}
+.toast svg{margin-top:2px;color:#8FE0C0}
+.toast.out{animation:tout .2s var(--std) forwards}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateY(-8px)}}
+
+/* 初めて開いたときの案内 */
+.tour{position:fixed;inset:0;z-index:50}
+.tour .spot{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px rgba(10,22,40,.55);transition:all .3s var(--std);pointer-events:none}
+.tcard{position:fixed;width:min(340px,calc(100vw - 32px));background:#fff;border-radius:12px;padding:20px;box-shadow:0 12px 32px rgba(10,22,40,.3);transition:top .3s var(--std),left .3s var(--std)}
+.tcard .tn{font-size:12px;color:var(--sub)}
+.tcard h3{font-size:17px;margin:4px 0 8px}
+.tcard p{font-size:14px;margin:0 0 16px}
+.tcard .tb{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tskip{background:none;border:0;color:var(--sub);font-size:13px;text-decoration:underline;padding:4px}
+
+/* 少し狭い幅：右の欄は一覧に替わって出る */
+@media (max-width:1279px){
+ .split.open{grid-template-columns:minmax(0,1fr)}
+ .split.open .list,.split.open .chips,main:has(.split.open) .hidewhenopen{display:none}
+ .panel{position:static;max-height:none}
+ .back{display:inline-flex;margin-bottom:16px}
+ .ph-head .iconbtn{display:none}
+}
+@media (max-width:1023px){
+ .kgrid{grid-template-columns:minmax(0,1fr)}
+ .ktabs{display:flex}
+ .kgrid .pane{display:none}
+ .kgrid .pane.on{display:block}
+ .now .ai{margin-left:0;width:100%}
+}
+/* スマホの幅：メニューは下に固定 */
+@media (max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:40}
+ .rail .logo,.rail .foot{display:none}
+ .rail button{width:auto;flex:1}
+ main{padding:20px 16px 104px}
+ .top h1{font-size:21px}
+ .tools{margin-left:0;width:100%;justify-content:space-between}
+ .now{padding:20px;gap:12px}
+ .now b{font-size:32px}
+ .list table thead{display:none}
+ .list tr{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+ .list td{padding:0;border:0;background:none!important}
+ .list td.hs{display:none}
+ .list td.c2{grid-column:2}
+ .list tbody tr.sel{background:var(--navybg)}
+ .todo li{grid-template-columns:48px minmax(0,1fr);gap:4px 12px}
+ .todo .th{width:48px;height:36px}
+ .todo li .btn{grid-column:2;justify-self:start}
+ .panel{padding:16px;border-radius:8px}
+ .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .kl button{min-width:0;flex:1 1 140px}
+ .kt td{padding:10px 8px}
+ .toasts{top:auto;bottom:88px}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important}
+ .btn.busy::after{background:radial-gradient(circle,#fff 2.5px,transparent 3px) 0 0/10px 6px repeat-x}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <nav class="rail" id="rail" aria-label="画面の切り替え"></nav>
+ <main id="main"></main>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="tour" id="tour" hidden><div class="spot" id="spot"></div><div class="tcard" id="tcard" role="dialog" aria-modal="true" aria-labelledby="tt"></div></div>
+
+<script>
+// ───────── 見本のデータ（物件・お客様・規約はすべて架空） ─────────
+const TODAY="12月21日（月）";
+const STAFF={e1:"営業担当1",e2:"営業担当2",e3:"営業担当3",k:"管理職"};
+const STAGES=["撮影済み","AIが下準備","営業の確認","管理職の仕上げ","掲載中"];
+const ORDER=["外観","玄関","リビング","キッチン","浴室","洗面所","トイレ","洋室","バルコニー","眺望"];
+const PROPS=[
+ {id:1,name:"本町4丁目 中古マンション",kind:"マンション",lay:"3LDK",size:"72.40㎡",price:"3,480万円",st:3,tan:"e1",n:24,since:"12月19日",days:2,kiyaku:"honcho",miss:["眺望"],feat:["南向きのバルコニー","食器洗い乾燥機","浴室乾燥機","追い焚き"],ask:["床暖房"]},
+ {id:2,name:"前原西2丁目 中古戸建",kind:"戸建",lay:"4LDK",size:"土地120.5㎡",price:"4,280万円",st:2,tan:"e2",n:31,since:"12月20日",days:1,feat:["駐車2台","対面キッチン","浴室乾燥機"],ask:["太陽光発電"]},
+ {id:3,name:"習志野台5丁目 新築戸建 2号棟",kind:"戸建",lay:"4LDK",size:"延床98.2㎡",price:"4,590万円",st:0,tan:"e1",n:38,since:"今日",days:0,feat:["食器洗い乾燥機","床暖房","浴室乾燥機"],ask:["宅配ボックス"]},
+ {id:4,name:"夏見3丁目 中古マンション",kind:"マンション",lay:"3LDK",size:"68.10㎡",price:"2,980万円",st:3,tan:"e3",n:22,since:"12月18日",days:3,kiyaku:"natsumi",miss:["洗面所"],feat:["角部屋","リフォーム済みのキッチン","追い焚き"],ask:["ペット可"]},
+ {id:5,name:"高根台1丁目 中古戸建",kind:"戸建",lay:"3LDK",size:"土地98.0㎡",price:"2,650万円",st:1,tan:"e2",n:27,since:"今日",days:0,feat:["駐車1台","南側の庭"],ask:[]},
+ {id:6,name:"西船4丁目 中古マンション",kind:"マンション",lay:"2LDK",size:"55.30㎡",price:"3,180万円",st:2,tan:"e1",n:19,since:"12月20日",days:1,kiyaku:"nishifuna",feat:["オートロック","浴室乾燥機","宅配ボックス"],ask:["食器洗い乾燥機"]},
+ {id:7,name:"薬円台6丁目 新築戸建 1号棟",kind:"戸建",lay:"4LDK",size:"延床101.4㎡",price:"4,380万円",st:4,tan:"e3",n:35,since:"12月17日",days:4,feat:["食器洗い乾燥機","床暖房","駐車2台"],ask:[]},
+ {id:8,name:"海神2丁目 中古マンション",kind:"マンション",lay:"3LDK",size:"70.05㎡",price:"3,650万円",st:4,tan:"e2",n:23,since:"12月16日",days:5,kiyaku:"kaijin",feat:["眺望の良い高層階","追い焚き"],ask:[]},
+];
+// 部屋の絵（実際は撮影した写真が入る）
+const ROOM={
+ 外観:["#C7D3E6","#9FB3D1","M14 78 V46 L50 22 L86 46 V78 Z M40 78 V58 H60 V78 M22 52 H34 V62 H22 Z M66 52 H78 V62 H66 Z"],
+ 玄関:["#E7DED0","#CBB89C","M34 16 H66 V84 H34 Z M58 50 a2 2 0 1 0 0.1 0 M20 84 H80"],
+ リビング:["#DDE7D8","#B4C9AA","M10 84 L28 64 H72 L90 84 Z M22 60 H78 V40 H22 Z M30 40 V30 H46 V40"],
+ キッチン:["#E3E4EA","#B9BCCB","M12 56 H88 V84 H12 Z M12 56 L22 46 H78 L88 56 M26 22 H48 V38 H26 Z M60 66 H76"],
+ 浴室:["#D4E6EC","#A3C7D3","M14 56 H86 Q86 84 50 84 Q14 84 14 56 Z M72 18 V40 M66 18 H78"],
+ 洗面所:["#E4EDF1","#B5CBD6","M28 22 H72 V50 H28 Z M22 58 H78 V86 H22 Z M50 58 V52"],
+ トイレ:["#ECECEC","#C4C4C4","M38 20 H62 V46 H38 Z M32 52 H68 Q68 80 50 80 Q32 80 32 52 Z"],
+ 洋室:["#EEE5D9","#D2BFA4","M12 84 L26 70 H74 L88 84 Z M18 66 H58 V50 H18 Z M70 20 H86 V70 H70 Z"],
+ バルコニー:["#D9E5F3","#AFC4DE","M8 58 H92 M8 58 V86 M24 58 V86 M40 58 V86 M56 58 V86 M72 58 V86 M92 58 V86 M8 86 H92"],
+ 眺望:["#CFE0F7","#9DBBE3","M0 80 L22 56 L40 70 L64 40 L100 76 V100 H0 Z"],
+};
+function pic(room){const [bg,fg,d]=ROOM[room]||ROOM["洋室"];return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><path d="${d}" fill="${fg}" fill-opacity=".35" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>`;}
+// 写真をつくる（撮った順はばらばら。AIは部屋の種類の候補と、外す候補を出す）
+function rng(seed){let s=seed;return()=>{s=(s*9301+49297)%233280;return s/233280;}}
+function makePhotos(p){
+ const r=rng(p.id*97+11);
+ let base=p.kind==="マンション"
+  ?["外観","玄関","リビング","リビング","リビング","キッチン","キッチン","浴室","洗面所","トイレ","洋室","洋室","洋室","バルコニー","眺望"]
+  :["外観","外観","玄関","リビング","リビング","リビング","キッチン","キッチン","浴室","洗面所","トイレ","洋室","洋室","洋室","洋室","バルコニー"];
+ base=base.filter(x=>!(p.miss||[]).includes(x));
+ const arr=[];
+ for(let i=0;i<p.n;i++){const room=i<base.length?base[i]:base[Math.floor(r()*base.length)];arr.push({i,file:"IMG_"+String(1000+p.id*100+i+1),room,ai:room,out:false,why:"",sure:true});}
+ for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+ // 外す候補：同じ種類が多すぎるもの・暗い・ブレ・人の写り込み
+ const cap={外観:2,リビング:3,キッチン:2,洋室:4},cnt={};
+ arr.forEach(x=>{cnt[x.room]=(cnt[x.room]||0)+1;if(cnt[x.room]>(cap[x.room]||1)){x.out=true;x.why="似た構図";}});
+ const reasons=["暗い","ブレ","人が写り込み"];let k=0;
+ arr.forEach(x=>{if(!x.out&&r()<0.1){x.out=true;x.why=reasons[k++%3];}});
+ // 種類に自信がない写真を1枚（洗面所を浴室と迷う、など）
+ const unsure=arr.find(x=>!x.out&&(x.room==="洗面所"||x.room==="トイレ"));
+ if(unsure){unsure.sure=false;unsure.ai=unsure.room==="洗面所"?"浴室":"洗面所";}
+ return arr;
+}
+PROPS.forEach(p=>{p.ph=makePhotos(p);p.order=null;p.prog=0;p.intro=introOf(p);p.eq=[...p.feat.map(x=>({t:x,q:false})),...p.ask.map(x=>({t:x,q:true}))];p.ok=false;
+ if(p.st>=2)aiDone(p);if(p.st>=3)p.ph.forEach(x=>{x.sure=true;x.ai=x.room;});
+ if(p.st===1)p.prog=Math.round(p.n*0.55);});
+function introOf(p){
+ const t=p.kind==="マンション"?"マンション":"一戸建て";
+ return `${p.lay}の${t}です。${p.feat.slice(0,2).join("や")}があり、毎日の暮らしが快適です。${p.feat[2]?p.feat[2]+"も付いています。":""}内覧のご予約は、お電話かメールでお気軽にお問い合わせください。`;
+}
+// AIが並べた順：使う写真を掲載の順に、外す写真は別に
+function aiDone(p){p.order=p.ph.filter(x=>!x.out).sort((a,b)=>ORDER.indexOf(a.ai)-ORDER.indexOf(b.ai)||a.i-b.i).map(x=>x.i);}
+const phOf=(p,i)=>p.ph.find(x=>x.i===i);
+
+// やりとり（物件ごと）
+const THREADS={
+ 1:[["営業担当1","12月19日 18:02","写真の確認が終わりました。キッチンの2枚目は明るい方に差し替えています。"],["管理職","12月20日 09:15","ありがとうございます。今日中に仕上げます。"]],
+ 2:[["営業担当2","12月20日 17:40","AIの下準備が終わったので、明日の朝に確認します。"]],
+ 4:[["営業担当3","12月18日 19:20","洗面所の写真が撮れていません。次の内覧のときに撮ります。"]],
+ 6:[["営業担当1","12月20日 16:05","オートロックの写真を足したいので、明日撮り直します。"]],
+};
+
+// 管理規約（架空の規約・抜粋）
+const KIYAKU={
+ honcho:{name:"本町4丁目のマンション",pid:1,pet:"小型の犬又は猫（成長時の体高おおむね40cm以内）を1住戸につき2頭まで",music:"午前9時から午後8時まで",park:"12,000",kanri:"14,800",shuzen:"11,200",area:"72.40",state:"確認中"},
+ natsumi:{name:"夏見3丁目のマンション",pid:4,pet:null,music:"午前10時から午後7時まで",park:"9,000",kanri:"12,300",shuzen:"13,600",area:"68.10",state:"確認中"},
+ nishifuna:{name:"西船4丁目のマンション",pid:6,pet:"小型の犬又は猫を1住戸につき1頭まで",music:"午前9時から午後9時まで",park:"15,000",kanri:"11,000",shuzen:"8,900",area:"55.30",state:"未読み込み"},
+ kaijin:{name:"海神2丁目のマンション",pid:8,pet:"小型の犬又は猫を1住戸につき2頭まで",music:"午前9時から午後8時まで",park:"13,500",kanri:"15,200",shuzen:"12,800",area:"70.05",state:"確認済み"},
+};
+function artsOf(k){return [
+ ["a12","第12条（専有部分の用途）","区分所有者は、その専有部分を専ら住宅として使用するものとし、他の用途に供してはならない。"],
+ ["a12b","第12条第2項","区分所有者は、その専有部分を住宅宿泊事業に使用してはならない。"],
+ ["a14","第14条（バルコニー等の専用使用権）","区分所有者は、バルコニーについて専用使用権を有する。ただし、避難の妨げとなる物を置いてはならない。"],
+ ["a17","第17条（専有部分の修繕等）","区分所有者は、専有部分の修繕、模様替えを行おうとするときは、あらかじめ理事長にその旨を申請し、書面による承認を受けなければならない。"],
+ ["a25","第25条（管理費等）","区分所有者は、管理費及び修繕積立金を管理組合に納入しなければならない。額は別表第3のとおりとする。"],
+ ["s5","使用細則 第5条（動物の飼育）",k.pet?`${k.pet}飼育することができる。飼育する者は、事前に理事長へ届け出なければならない。`:"専有部分及び共用部分において、犬、猫その他の動物を飼育してはならない。ただし、観賞用の魚類及び小鳥はこの限りでない。"],
+ ["s7","使用細則 第7条（楽器の演奏）",`ピアノその他の楽器の演奏は、${k.music}とする。`],
+ ["s9","使用細則 第9条（駐車場）",`駐車場の使用者は抽選により決定し、使用料は月額${k.park}円とする。`],
+ ["b3","別表第3（管理費等の額）",`本住戸（専有面積${k.area}㎡）の管理費は月額${k.kanri}円、修繕積立金は月額${k.shuzen}円とする。`],
+];}
+function itemsOf(k){return [
+ ["用途の制限","住宅のみ（事務所などには使えない）","a12"],
+ ["民泊","できない","a12b"],
+ ["ペット",k.pet?k.pet.replace("1住戸につき","")+"。事前の届け出が必要":"飼えない（観賞用の魚・小鳥は可）","s5"],
+ ["楽器の演奏",k.music.replace("から","〜").replace("まで",""),"s7"],
+ ["リフォーム","事前に申請し、書面の承認が必要","a17"],
+ ["管理費",`月額${k.kanri}円`,"b3"],
+ ["修繕積立金",`月額${k.shuzen}円`,"b3"],
+ ["駐車場",`抽選・月額${k.park}円`,"s9"],
+ ["バルコニー","専用に使える。避難の妨げになる物は置けない","a14"],
+ ["管理費の滞納",null,null],
+ ["駐車場の空き",null,null],
+];}
+Object.values(KIYAKU).forEach(k=>{k.ck=itemsOf(k).map(()=>k.state==="確認済み");});
+
+// お客様（KASIKAの顧客データを想定・架空）
+const CUST=[
+ {id:"A",prop:1,last:19,view:7,open:2,pages:["本町4丁目の間取り","本町4丁目の写真","住宅ローンの試算"],tan:"e1"},
+ {id:"B",prop:3,last:3,view:1,open:0,pages:["物件の一覧"],tan:"e1"},
+ {id:"C",prop:2,last:31,view:6,open:1,pages:["近い価格の一戸建て3件"],tan:"e2"},
+ {id:"D",prop:1,last:6,view:3,open:3,pages:["周りの学校の案内"],tan:"e1"},
+ {id:"E",prop:7,last:52,view:0,open:0,pages:[],tan:"e3"},
+ {id:"F",prop:7,last:11,view:5,open:1,pages:["薬円台6丁目の写真","内覧の予約ページ"],tan:"e3"},
+ {id:"G",prop:4,last:23,view:2,open:0,pages:["売却の査定"],tan:"e3"},
+ {id:"H",prop:6,last:2,view:0,open:1,pages:[],tan:"e1"},
+];
+// 見本用の仮の並べ方：閲覧1回6点（最大48点）＋メール開封1回8点（最大24点）＋最後の連絡から7日を超えた日数1日1点（最大28点）
+function score(c){if(c.done)return -1;return Math.min(48,c.view*6)+Math.min(24,c.open*8)+Math.min(28,Math.max(0,c.last-7));}
+CUST.forEach(c=>{c.log=[];c.ev=events(c);});
+function events(c){const r=rng(c.id.charCodeAt(0)*31),ev=[];const days=["12月14日","12月15日","12月16日","12月17日","12月18日","12月19日","12月20日"];
+ for(let i=0;i<c.view;i++){const d=Math.min(6,Math.floor(r()*7));ev.push({d,t:days[d]+" "+(19+Math.floor(r()*4))+":"+String(Math.floor(r()*60)).padStart(2,"0"),x:(c.pages[i%Math.max(1,c.pages.length)]||"物件のページ")+"を見ました",m:false});}
+ for(let i=0;i<c.open;i++){const d=Math.floor(r()*7);ev.push({d,t:days[d]+" "+(7+Math.floor(r()*3))+":"+String(Math.floor(r()*60)).padStart(2,"0"),x:"新着物件のご案内メールを開きました",m:true});}
+ return ev.sort((a,b)=>b.t.localeCompare(a.t,"ja",{numeric:true}));}
+const propOf=id=>PROPS.find(p=>p.id===id);
+
+// ───────── 画面の状態 ─────────
+let view="today",who="k",sel=null,open=false,swap=false,dtab="写真",chip="me",phSel=null,kSel="honcho",kPane="doc",kHit=null,cSel=null,cOpen=false,cSeg="today",typing=null,unread={};
+const VIEWS={today:"今日",prop:"物件の掲載",kiyaku:"管理規約",cust:"お客様"};
+
+// ───────── 小さな道具 ─────────
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ICON={
+ home:'<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
+ photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/>',
+ doc:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ back:'<path d="M15 6l-6 6 6 6"/>',
+ check:'<path d="m5 12 5 5 9-10"/>',
+ up:'<path d="M15 18l-6-6 6-6"/>',down:'<path d="M9 6l6 6-6 6"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/>',
+};
+const ico=(n,s=20)=>`<svg class="i" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${ICON[n]}</svg>`;
+function toast(t){const box=$("toasts"),el=document.createElement("div");el.className="toast";el.innerHTML=ico("check",18)+`<span>${esc(t)}</span>`;box.appendChild(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),200);},4000);}
+// 少し時間がかかる操作：ボタンの中に点を出し、0.7秒後に反映する
+function busy(btn,fn){if(!btn||btn.disabled)return fn();btn.disabled=true;btn.classList.add("busy");setTimeout(fn,700);}
+const narrow=()=>matchMedia("(max-width:1279px)").matches;
+
+// だれの番か
+function turnOf(p){if(p.st===0||p.st===2)return p.tan;if(p.st===3)return "k";return null;}
+function nextText(p){return ["写真をAIにかける","（AIが整理しています）","写真と紹介文を確かめる","並びを仕上げて掲載に回す","—"][p.st];}
+const myProps=()=>PROPS.filter(p=>turnOf(p)===who);
+const myKiyaku=()=>who==="k"?[]:Object.values(KIYAKU).filter(k=>k.state!=="確認済み"&&propOf(k.pid).tan===who);
+const kiyakuTodo=()=>Object.values(KIYAKU).filter(k=>k.state!=="確認済み");
+const custSorted=()=>[...CUST].sort((a,b)=>score(b)-score(a));
+const myCust=()=>who==="k"?custSorted().slice(0,3):custSorted().filter(c=>c.tan===who).slice(0,3);
+function reasonOf(c){if(c.done)return "今日電話しました。次は電話でお話しした内容に合わせて連絡します";const r=[];if(c.view)r.push(`この7日間に${c.view}回、物件のページを見ています`);if(c.open)r.push(`メールを${c.open}回開きました`);r.push(`最後の連絡から${c.last}日`);if(!c.view&&!c.open)r[0]="最近の動きはありません。"+r[0];return r.join("。");}
+function actOf(c){if(c.done)return "電話のあとのメールを送る";return c.view>=5?"今日のうちに電話する":c.last>30?"新着物件のご案内メールで様子を見る":"近い条件の物件をメールで案内する";}
+
+// ───────── 画面を描く ─────────
+function render(){
+ const counts={today:myProps().length+myKiyaku().length+myCust().length,prop:myProps().length,kiyaku:kiyakuTodo().length,cust:myCust().length};
+ $("rail").innerHTML=`<div class="logo">物件業務<br>アシスタント</div>`+
+  [["today","home"],["prop","photo"],["kiyaku","doc"],["cust","user"]].map(([v,ic])=>`<button onclick="go('${v}')" ${view===v?'aria-current="page"':""}>${ico(ic,22)}${VIEWS[v]==="物件の掲載"?"物件":VIEWS[v]}${counts[v]?`<span class="bd" aria-label="未対応${counts[v]}件">${counts[v]}</span>`:""}</button>`).join("")+
+  `<div class="foot">見本<br>架空の<br>データ</div>`;
+ const top=`<div class="top"><h1>${view==="today"?"今日のあなたの番":VIEWS[view]}</h1><span class="tag" title="物件・お客様・規約はすべて架空で、AIの結果はあらかじめ用意したものです">見本・架空のデータ</span>
+  <div class="tools"><label class="who">見ている人<select onchange="setWho(this.value)">${["e1","k"].map(w=>`<option value="${w}" ${who===w?"selected":""}>${STAFF[w]}</option>`).join("")}</select></label>
+  <button class="btn ghost small" id="helpBtn" onclick="tourStart()">${ico("help",16)}使い方</button></div></div>`;
+ $("main").innerHTML=top+({today:vToday,prop:vProp,kiyaku:vKiyaku,cust:vCust}[view])();
+ swap=false;
+ try{history.replaceState(null,"","#"+view+","+who);}catch(e){}
+}
+
+// 今日
+function vToday(){
+ const mp=myProps(),mk=myKiyaku(),mc=myCust(),run=PROPS.filter(p=>p.st===1),n=mp.length+mk.length+mc.length;
+ const old=mp.reduce((a,p)=>Math.max(a,p.days),0);
+ return `<p class="lead">${TODAY}。${STAFF[who]}が今日することを、写真の掲載・管理規約・お客様への連絡からまとめています。</p>
+ <div class="now" id="nowBox"><b>${n}件</b><p>${n?`今日はこの${n}件があなたの番です。${old?`いちばん古いものは${old}日待っています。`:""}`:"今日のあなたの番はありません。"}</p>
+ ${run.length?run.map(p=>`<div class="ai" id="aiRun"><span>AIが写真を整理しています（そのあいだも、ほかの作業ができます）</span>${esc(p.name)}　${p.prog} / ${p.n}枚<div class="bar"><i style="width:${Math.round(p.prog/p.n*100)}%"></i></div></div>`).join(""):`<div class="ai"><span>AIの作業</span>いま動いているものはありません</div>`}</div>
+ <section class="sec" id="tdProp"><h2>写真の掲載<small>${mp.length}件</small></h2>${mp.length?`<ul class="todo">${mp.map(p=>`<li><div class="th">${pic(cover(p))}</div><div><b>${esc(p.name)}</b><span>${nextText(p)}・${p.days?p.days+"日待ち":"今日から"}</span></div><button class="btn small" onclick="openProp(${p.id})">${p.st===0?"AIにかける":"確かめる"}</button></li>`).join("")}</ul>`:`<div class="empty"><b>写真の掲載で、あなたの番のものはありません</b>${who==="k"?"営業の確認が終わると、ここに仕上げる物件が並びます。":"撮影した写真を入れると、ここに並びます。"}</div>`}</section>
+ <section class="sec" id="tdKiyaku"><h2>管理規約の確認<small>${mk.length}件</small></h2>${mk.length?`<ul class="todo">${mk.map(k=>`<li><div class="th">${pic("外観")}</div><div><b>${esc(k.name)}の管理規約</b><span>${k.state==="未読み込み"?"規約のPDFをまだ読み込んでいません":`拾った項目の確認 ${k.ck.filter(Boolean).length} / ${k.ck.length}`}</span></div><button class="btn small" onclick="openKiyaku('${Object.keys(KIYAKU).find(x=>KIYAKU[x]===k)}')">${k.state==="未読み込み"?"読み込む":"確かめる"}</button></li>`).join("")}</ul>`:`<div class="empty"><b>管理規約で、あなたの番のものはありません</b>${who==="k"?"管理規約の確認は、物件の担当の営業と宅地建物取引士が行います。":"マンションの物件を受けたら、規約のPDFを読み込みます。"}</div>`}</section>
+ <section class="sec" id="tdCust"><h2>お客様への連絡<small>今日連絡したい順</small></h2><ul class="todo">${mc.map(c=>`<li><div class="th" style="display:flex;align-items:center;justify-content:center;background:var(--navybg);border-radius:50%;width:42px;height:42px;font-weight:700;color:var(--navy)">${c.id}</div><div><b>${c.id}様（${esc(propOf(c.prop).name)}）</b><span>${esc(reasonOf(c))}</span></div><button class="btn small" onclick="openCust('${c.id}')">${actOf(c).includes("電話")?"電話の前に見る":"メールを作る"}</button></li>`).join("")}</ul></section>`;
+}
+function cover(p){return p.order&&p.order.length?phOf(p,p.order[0]).ai:"外観";}
+
+// 物件の掲載
+function vProp(){
+ const list=PROPS.filter(p=>chip==="all"||(chip==="me"?turnOf(p)===who:p.st===+chip));
+ const c=(f)=>PROPS.filter(f).length;
+ const chips=[["me","あなたの番 "+myProps().length],["all","すべて "+PROPS.length],...STAGES.map((s,i)=>[String(i),s+" "+c(p=>p.st===i)])];
+ return `<p class="lead hidewhenopen">撮った写真を入れると、AIが部屋の種類に分けて掲載の順に並べ、紹介文の下書きを作ります。営業が確かめ、管理職が仕上げて掲載に回します。</p>
+ <div class="split ${open?"open":""}" id="split"><div>
+ <div class="chips" id="chips" role="group" aria-label="絞り込み">${chips.map(([k,t])=>`<button aria-pressed="${chip===k}" onclick="setChip('${k}')">${t}</button>`).join("")}</div>
+ <div class="list" id="propList">${list.length?`<table><thead><tr><th><span class="sr">写真</span></th><th>物件</th><th>段階</th><th>次にやること</th><th class="hs">担当</th></tr></thead><tbody>${list.map(p=>{const me=turnOf(p)===who;
+  return `<tr class="${sel===p.id&&open?"sel":""}" onclick="openProp(${p.id})" tabindex="0" onkeydown="if(event.key==='Enter')openProp(${p.id})"><td><div class="th">${pic(cover(p))}</div></td><td class="nm"><b>${esc(p.name)}</b><span>${p.lay}・${p.size}・${p.price}</span></td>
+  <td class="c2"><div class="steps" aria-hidden="true">${STAGES.map((s,i)=>`<i class="${i<p.st||(i===p.st&&p.st<4)?"d":""} ${p.st===4?"g":""}"></i>`).join("")}</div><div class="stl">${STAGES[p.st]}${p.st===1?`　${p.prog} / ${p.n}枚`:""}</div></td>
+  <td class="c2"><span class="next ${me?"me":""}">${me?'<span class="pre">あなたの番：</span>':""}${nextText(p)}</span>${p.days&&p.st<4?`<div class="stl">${p.days}日待ち</div>`:""}</td><td class="hs">${STAFF[p.tan]}</td></tr>`;}).join("")}</tbody></table>`
+  :`<div class="empty"><b>この絞り込みに当てはまる物件はありません</b>${chip==="me"?"「すべて」を押すと、ほかの人の番の物件も見られます。":"ほかの段階を選んでください。"}</div>`}</div></div>
+ ${open?propPanel(propOf(sel)):""}</div>`;
+}
+function propPanel(p){
+ const tabs=["写真","紹介文",...(p.kind==="マンション"?["管理規約"]:[]),"やりとり"];if(!tabs.includes(dtab))dtab="写真";
+ return `<aside class="panel ${swap?"in":""}" id="panel" aria-label="${esc(p.name)}の詳しい内容">
+ <button class="btn ghost small back" onclick="closeProp()">${ico("back",16)}一覧に戻る</button>
+ <div class="ph-head"><h2>${esc(p.name)}</h2><button class="iconbtn" onclick="closeProp()" aria-label="閉じる（Esc）">${ico("x")}</button></div>
+ <div class="meta">${p.lay}・${p.size}・${p.price}／担当：${STAFF[p.tan]}</div>
+ <ol class="flow" aria-label="掲載までの流れ">${STAGES.map((s,i)=>`<li class="${p.st===4?(i<=4?"g":""):i<p.st?"d":i===p.st?"c":""}" ${i===p.st?'aria-current="step"':""}>${s}</li>`).join("")}</ol>
+ <div class="tabs" role="tablist" id="dtabs">${tabs.map(t=>`<button role="tab" aria-selected="${dtab===t}" onclick="setTab('${t}')">${t}${t==="やりとり"&&unread[p.id]?`<span class="n">${unread[p.id]}</span>`:""}</button>`).join("")}</div>
+ <div id="tabBody">${({写真:tPhoto,紹介文:tIntro,管理規約:tKiyaku,やりとり:tThread}[dtab])(p)}</div>
+ ${actBox(p)}</aside>`;
+}
+function tPhoto(p){
+ if(p.st===0)return `<div class="say"><b>撮影した${p.n}枚を取り込みました（撮った順）</b><span>「AIで下準備する」を押すと、部屋の種類に分け、使う写真を選んで掲載の順に並べます。</span></div>
+  <div class="pgrid">${p.ph.map(x=>`<div class="ph">${pic(x.room)}<span class="rm">${x.file}</span></div>`).join("")}</div>`;
+ if(p.st===1)return `<div class="say"><b>AIが写真を整理しています　${p.prog} / ${p.n}枚</b><span>終わると知らせます。そのあいだも、ほかの作業ができます。</span><div class="bar lt"><i style="width:${Math.round(p.prog/p.n*100)}%"></i></div></div>
+  <div class="pgrid">${Array.from({length:8},()=>`<div class="skel"></div>`).join("")}</div>`;
+ const used=p.order.map(i=>phOf(p,i)),outs=p.ph.filter(x=>x.out),unsure=used.filter(x=>!x.sure).length;
+ const have=new Set(used.map(x=>x.ai)),miss=ORDER.filter(r=>!have.has(r)&&!(p.kind==="戸建"&&r==="眺望"));
+ const edit=phSel!=null?phOf(p,phSel):null,canEdit=p.st<4;
+ return `${unsure?`<div class="say warn"><b>種類を確かめてほしい写真が${unsure}枚あります</b><span>オレンジの札の写真を押して、種類を選んでください。</span></div>`:""}
+ <div class="gl">使う写真（掲載の順）<span>${used.length}枚</span></div>
+ <div class="pgrid" id="pgrid">${used.map((x,k)=>`<button class="ph ${phSel===x.i?"on":""}" onclick="pickPh(${x.i})" aria-label="${k+1}枚目 ${x.sure?x.ai:"種類を確かめる"}">${pic(x.room)}<span class="no">${k+1}</span><span class="rm ${x.sure?"":"q"}">${x.sure?x.ai:"候補："+x.ai+"？"}</span></button>`).join("")}
+ ${miss.map(r=>`<div class="ph miss">${r}の写真が<wbr>ありません</div>`).join("")}</div>
+ ${edit&&canEdit?editBox(p,edit):""}
+ <div class="gl">AIが外した写真<span>${outs.length}枚</span></div>
+ <div class="pgrid">${outs.map(x=>`<button class="ph out ${phSel===x.i?"on":""}" onclick="pickPh(${x.i})" aria-label="外した写真 ${x.why}">${pic(x.room)}<span class="rm">${x.why}</span></button>`).join("")}</div>`;
+}
+function editBox(p,x){const k=p.order.indexOf(x.i);
+ return `<div class="edit" id="editBox"><div class="th">${pic(x.room)}</div><div><div class="f"><b>${x.file}</b>${x.out?`<span class="pill gray">外した写真（${x.why}）</span>`:`<span>${k+1}枚目</span>`}</div>
+ <div class="f" style="margin-top:6px"><label>種類 <select onchange="setRoom(${x.i},this.value)">${ORDER.map(r=>`<option ${x.ai===r?"selected":""}>${r}</option>`).join("")}</select></label>
+ ${x.out?`<button class="btn ghost small" onclick="useAgain(${x.i})">使う写真に戻す</button>`:`<button class="iconbtn" onclick="move(${x.i},-1)" ${k===0?"disabled":""} aria-label="前へ">${ico("up",18)}</button><button class="iconbtn" onclick="move(${x.i},1)" ${k===p.order.length-1?"disabled":""} aria-label="後ろへ">${ico("down",18)}</button><button class="btn ghost small" onclick="drop(${x.i})">外す</button>`}</div></div></div>`;}
+function tIntro(p){
+ if(p.st<2)return `<div class="empty"><b>紹介文はまだありません</b>写真の下準備が終わると、写真から拾った設備をもとに下書きができます。</div>`;
+ return `<p class="sub">写真から拾った設備です。点線は写真だけでは分からないので、確かめて押してください（押すと「あり」になります）。</p>
+ <div class="eq">${p.eq.map((e,i)=>`<button class="${e.q?"q":""}" onclick="eqTap(${i})" aria-pressed="${!e.q}">${e.t}${e.q?"？":""}</button>`).join("")}</div>
+ <label class="sub" for="introTx">紹介文の下書き</label>
+ <textarea id="introTx" oninput="propOf(${p.id}).intro=this.value;$('cnt').textContent=this.value.length+'字'" ${p.st===4?"readonly":""}>${esc(p.intro)}</textarea>
+ <div class="cnt" id="cnt">${p.intro.length}字</div>
+ ${p.st<4?`<button class="btn ghost small" onclick="busy(this,()=>{toast('紹介文を保存しました');render();})">紹介文を保存する</button>`:""}`;
+}
+function tKiyaku(p){const key=p.kiyaku,k=KIYAKU[key];
+ return `<div class="say"><b>${esc(k.name)}の管理規約：${k.state}</b><span>${k.state==="未読み込み"?"規約のPDFをまだ読み込んでいません。":`契約書に入れる項目を${k.ck.length}個拾い、${k.ck.filter(Boolean).length}個を確かめました。`}</span></div>
+ <button class="btn ghost small" onclick="openKiyaku('${key}')">管理規約の画面で開く</button>`;}
+function tThread(p){unread[p.id]=0;const t=THREADS[p.id]||[];
+ return `${t.length?`<ul class="msgs" id="msgs">${t.map((m,i)=>`<li class="${m[3]?"new":""}"><div class="mh"><b>${m[0]}</b><span>${m[1]}</span></div><p>${esc(m[2])}</p></li>`).join("")}</ul>`:`<div class="empty"><b>まだやりとりはありません</b>この物件のことで伝えたいことを書くと、担当の人に知らせが届きます。</div>`}
+ ${typing===p.id?`<div class="typing">${who==="k"?STAFF[p.tan]:"管理職"}が入力しています<i></i><i></i><i></i></div>`:""}
+ <div class="post"><input class="inp" id="msgIn" placeholder="この物件について書く" onkeydown="if(event.key==='Enter'&&!event.isComposing)post(${p.id})" aria-label="書き込む内容"><button class="btn" onclick="post(${p.id})">書き込む</button></div>`;}
+function actBox(p){
+ const mine=turnOf(p)===who;
+ if(p.st===0)return `<div class="act"><button class="btn" id="aiBtn" onclick="startAI(${p.id},this)">AIで下準備する</button></div>`;
+ if(p.st===1)return "";
+ if(p.st===4)return `<div class="act"><div class="say" style="margin:0"><b>掲載中（${p.since}に掲載に回しました）</b><span>掲載用のデータ：写真${p.order.length}枚と紹介文。直すときは、管理職に一言書いてください。</span></div></div>`;
+ if(!mine)return `<div class="act"><div class="waiting">${p.st===2?STAFF[p.tan]+"の確認":"管理職の仕上げ"}を待っています</div></div>`;
+ const unsure=p.order.map(i=>phOf(p,i)).filter(x=>!x.sure).length;
+ const label=p.st===2?"確認を終えて管理職に回す":"仕上げて掲載に回す";
+ return `<div class="act">${unsure?`<p class="sub" style="color:var(--warn)">種類を確かめていない写真が${unsure}枚あります（「写真」の札で確かめられます）</p>`:""}
+ <label><input type="checkbox" id="okChk" ${p.ok?"checked":""} ${unsure?"disabled":""} onchange="propOf(${p.id}).ok=this.checked;$('goBtn').disabled=!this.checked">${p.st===2?"写真の種類と並び、紹介文を確かめました":"並び・紹介文を仕上げました"}</label>
+ <button class="btn" id="goBtn" ${p.ok&&!unsure?"":"disabled"} onclick="advance(${p.id},this)">${label}</button></div>`;
+}
+
+// 管理規約
+function vKiyaku(){
+ const k=KIYAKU[kSel],items=itemsOf(k),arts=artsOf(k),done=k.ck.filter(Boolean).length;
+ const list=`<div class="kl" id="kList" role="group" aria-label="マンションを選ぶ">${Object.entries(KIYAKU).map(([key,x])=>`<button aria-pressed="${kSel===key}" onclick="kSel='${key}';kHit=null;render()"><b>${esc(x.name)}</b><span>${x.state==="未読み込み"?"規約を読み込んでいません":x.state==="確認済み"?"確認済み・契約書づくりに渡しました":`確認中 ${x.ck.filter(Boolean).length} / ${x.ck.length}`}</span></button>`).join("")}</div>`;
+ if(k.state==="未読み込み"||k.state==="読み込み中")return `<p class="lead">マンションの管理規約と使用細則を読み込み、契約書に入れる項目の下書きを作ります。AIが作るのは下書きまでで、宅地建物取引士が元の条文と照らして確かめます。</p>${list}
+  ${k.state==="読み込み中"?`<div class="kgrid"><div class="doc" style="padding:16px">${Array.from({length:5},()=>`<div class="skel" style="aspect-ratio:auto;height:44px;margin-bottom:8px"></div>`).join("")}</div><div class="doc" style="padding:16px">${Array.from({length:6},()=>`<div class="skel" style="aspect-ratio:auto;height:28px;margin-bottom:8px"></div>`).join("")}</div></div>`
+  :`<div class="empty" id="kEmpty"><b>${esc(k.name)}の規約は、まだ読み込んでいません</b><p style="margin:4px 0 16px">管理会社から受け取った規約のPDFを読み込むと、ペット・楽器・リフォーム・管理費などの項目を拾います。</p><button class="btn" onclick="loadKiyaku(this)">規約のPDFを読み込む（見本）</button></div>`}`;
+ const all=done===k.ck.length,locked=k.state==="確認済み";
+ return `<p class="lead">マンションの管理規約と使用細則を読み込み、契約書に入れる項目の下書きを作ります。AIが作るのは下書きまでで、宅地建物取引士が元の条文と照らして確かめます。</p>${list}
+ <div class="chips ktabs" role="tablist"><button aria-pressed="${kPane==="doc"}" onclick="kPane='doc';render()">規約の条文</button><button aria-pressed="${kPane==="items"}" onclick="kPane='items';render()">拾った項目 ${done} / ${k.ck.length}</button></div>
+ <div class="kgrid"><section class="pane ${kPane==="doc"?"on":""}"><h2 style="font-size:16px;margin-bottom:8px">規約の条文（架空の規約・抜粋）</h2><div class="doc" id="kDoc">${arts.map(a=>`<div class="art ${kHit===a[0]?"hit":""}" id="k_${a[0]}"><h3>${a[1]}</h3><p>${esc(a[2])}</p></div>`).join("")}</div></section>
+ <section class="pane ${kPane==="items"?"on":""}" id="kItems"><h2 style="font-size:16px;margin-bottom:8px">契約書に入れる項目（下書き）</h2><div class="list"><table class="kt"><thead><tr><th>項目</th><th>内容</th><th>元の条文</th><th>確認</th></tr></thead><tbody>
+ ${items.map((it,i)=>`<tr style="cursor:default"><td>${it[0]}</td><td>${it[1]?esc(it[1]):`<span class="nf">規約からは分かりません。管理会社に確かめます</span>`}</td><td>${it[2]?`<button class="src" onclick="hit('${it[2]}')">${arts.find(a=>a[0]===it[2])[1].replace(/（.*/,"")}</button>`:"—"}</td><td><input type="checkbox" aria-label="${it[0]}を確かめた" ${k.ck[i]?"checked":""} ${locked?"disabled":""} onchange="kCheck(${i},this.checked)"></td></tr>`).join("")}
+ </tbody></table></div>
+ <div class="kact"><span id="kCnt">確認 ${done} / ${k.ck.length}</span>${locked?`<span class="pill ok">契約書づくりに渡しました</span>`:`<button class="btn" id="kGo" ${all?"":"disabled"} onclick="kHand(this)">契約書づくりに渡す</button>`}</div></section></div>`;
+}
+
+// お客様
+function vCust(){
+ const all=custSorted(),list=cSeg==="today"?all.slice(0,3):all,c=cSel?CUST.find(x=>x.id===cSel):null;
+ return `<p class="lead hidewhenopen">KASIKAのお客様データ（ホームページの閲覧・メールの開封・最後の連絡）から、今日連絡したい順に並べます。送るか・何を書くかは担当者が決めます。</p>
+ <div class="split ${cOpen?"open":""}"><div>
+ <div class="chips" id="cSeg" role="group" aria-label="絞り込み"><button aria-pressed="${cSeg==="today"}" onclick="cSeg='today';render()">今日連絡したい 3</button><button aria-pressed="${cSeg==="all"}" onclick="cSeg='all';render()">すべて ${CUST.length}</button></div>
+ <div class="list" id="custList"><table><thead><tr><th><span class="sr">順位</span></th><th>お客様</th><th>優先の理由</th><th>次の一手</th><th class="hs">担当</th></tr></thead><tbody>
+ ${list.map(x=>{const k=all.indexOf(x);return `<tr class="${cOpen&&cSel===x.id?"sel":""}" onclick="openCust('${x.id}')" tabindex="0" onkeydown="if(event.key==='Enter')openCust('${x.id}')"><td><span class="rank ${k<3?"top":""}">${k+1}</span></td><td class="nm"><b>${x.id}様</b><span>${esc(propOf(x.prop).name)}</span></td><td class="c2 why">${esc(reasonOf(x))}</td><td class="c2"><span class="next">${actOf(x)}</span></td><td class="hs">${STAFF[x.tan]}</td></tr>`;}).join("")}
+ </tbody></table></div></div>
+ ${cOpen&&c?custPanel(c):""}</div>`;
+}
+function custPanel(c){const p=propOf(c.prop),hot=c.view>=5;
+ const body=hot?`${c.id}様\n\nいつもお世話になっております。東宝ハウス船橋の【担当者名】です。\n先日ご覧いただいた「${p.name}」について、間取りや資金計画で気になる点はございませんか。\n今週末でしたら、内覧のご案内もできます。ご都合のよい日時をお知らせください。`
+  :`${c.id}様\n\nいつもお世話になっております。東宝ハウス船橋の【担当者名】です。\n「${p.name}」に近い条件の物件が新しく出ましたので、ご案内いたします。\nご興味がございましたら、資料をお送りいたします。`;
+ if(c.draft==null)c.draft=body;
+ return `<aside class="panel ${swap?"in":""}" id="cPanel" aria-label="${c.id}様の詳しい内容">
+ <button class="btn ghost small back" onclick="closeCust()">${ico("back",16)}一覧に戻る</button>
+ <div class="ph-head"><h2>${c.id}様</h2><button class="iconbtn" onclick="closeCust()" aria-label="閉じる（Esc）">${ico("x")}</button></div>
+ <div class="meta">反響の物件：${esc(p.name)}／担当：${STAFF[c.tan]}／最後の連絡：${c.last?c.last+"日前":"今日"}</div>
+ <div class="say ${hot?"warn":""}"><b>おすすめの一手：${actOf(c)}</b><span>${esc(reasonOf(c))}</span></div>
+ <div class="gl">この7日間の動き</div>
+ ${c.ev.length||c.log.length?`<ul class="tl">${c.log.map(l=>`<li class="m"><time>${l[0]}</time>${esc(l[1])}</li>`).join("")}${c.ev.map(e=>`<li class="${e.m?"m":""}"><time>${e.t}</time>${esc(e.x)}</li>`).join("")}</ul>`:`<div class="empty" style="padding:12px 0"><b>この7日間の動きはありません</b>新着物件のご案内で、様子を見るのがおすすめです。</div>`}
+ <div class="gl">${hot?"電話のあとに送るメールの下書き":"メールの下書き"}</div>
+ <textarea id="mailTx" oninput="CUST.find(x=>x.id==='${c.id}').draft=this.value">${esc(c.draft)}</textarea>
+ <div class="act" style="display:grid;gap:8px"><button class="btn" onclick="copyMail(this,'${c.id}')">文面をコピーする</button><button class="btn ghost" onclick="called(this,'${c.id}')">電話したと記録する</button></div>
+ <details class="rule"><summary>並べ方の決まり（見本用の仮の決まり）</summary><p>閲覧1回6点（最大48点）、メールの開封1回8点（最大24点）、最後の連絡から7日を超えた日数1日1点（最大28点）を足して、高い順に並べます。実際の決まりは、貴社の営業の進め方に合わせて決めます。</p></details>
+ </aside>`;}
+
+// ───────── 操作 ─────────
+function go(v){view=v;open=false;cOpen=false;phSel=null;render();scrollTo({top:0});if(!tSeen(v)&&$("tour").hidden)setTimeout(()=>{if(view===v&&!tSeen(v)&&$("tour").hidden)tourStart(v);},300);}
+function setWho(w){who=w;if(view==="prop"&&chip==="me")open=false;render();toast(`${STAFF[w]}の画面に切り替えました`);}
+function setChip(k){chip=k;render();}
+function openProp(id){if(view!=="prop"){view="prop";chip="all";}if(sel!==id||!open){swap=true;dtab=propOf(id).st===2||propOf(id).st===3?"写真":"写真";phSel=null;}sel=id;open=true;render();if(narrow())scrollTo({top:0});}
+function closeProp(){const el=$("panel");if(el&&!narrow()){el.classList.add("leave");setTimeout(()=>{open=false;phSel=null;render();},200);}else{open=false;phSel=null;render();scrollTo({top:0});}}
+function setTab(t){dtab=t;phSel=null;render();}
+function pickPh(i){phSel=phSel===i?null:i;render();setTimeout(()=>$("editBox")?.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}),0);}
+function setRoom(i,r){const p=propOf(sel),x=phOf(p,i);x.ai=r;x.room=r;const was=!x.sure;x.sure=true;render();toast(was?`種類を「${r}」にしました`:`種類を「${r}」に直しました`);}
+function move(i,d){const p=propOf(sel),k=p.order.indexOf(i),j=k+d;if(j<0||j>=p.order.length)return;[p.order[k],p.order[j]]=[p.order[j],p.order[k]];render();}
+function drop(i){const p=propOf(sel),x=phOf(p,i);p.order=p.order.filter(v=>v!==i);x.out=true;x.why="手で外した";x.sure=true;phSel=null;render();toast(`${x.file}を外しました`);}
+function useAgain(i){const p=propOf(sel),x=phOf(p,i);x.out=false;x.why="";const pos=p.order.findIndex(v=>ORDER.indexOf(phOf(p,v).ai)>ORDER.indexOf(x.ai));pos<0?p.order.push(i):p.order.splice(pos,0,i);render();toast(`${x.file}を使う写真に戻しました`);}
+function eqTap(i){const p=propOf(sel),e=p.eq[i];if(p.st===4)return;e.q=!e.q;render();toast(e.q?`「${e.t}」を確かめていない状態に戻しました`:`「${e.t}」を「あり」にしました`);}
+function startAI(id,btn){busy(btn,()=>{const p=propOf(id);p.st=1;p.prog=0;p.days=0;p.since="今日";render();toast(`${p.name}の写真の下準備を始めました。終わったら知らせます`);runAI(p,3200);});}
+function runAI(p,ms){const step=Math.max(60,ms/p.n);const t=setInterval(()=>{p.prog++;if(p.prog>=p.n){clearInterval(t);aiDone(p);p.st=2;p.days=0;p.since="今日";render();toast(`${p.name}の写真を整理しました。使う写真${p.order.length}枚を掲載の順に並べています`);return;}
+ // 進み具合だけを書き換える（画面全体は描き直さない）
+ document.querySelectorAll(".bar i").forEach(b=>{if(b.closest("#aiRun")||b.closest("#panel"))b.style.width=Math.round(p.prog/p.n*100)+"%";});
+ const r=$("aiRun");if(r)r.childNodes[1].textContent=p.name+"　"+p.prog+" / "+p.n+"枚";
+ const s=document.querySelector("#panel .say b");if(s&&sel===p.id)s.textContent="AIが写真を整理しています　"+p.prog+" / "+p.n+"枚";
+ const row=[...document.querySelectorAll("#propList .stl")].find(e=>e.textContent.startsWith("AIが下準備"));if(row)row.textContent="AIが下準備　"+p.prog+" / "+p.n+"枚";
+ },step);}
+function advance(id,btn){busy(btn,()=>{const p=propOf(id),to=p.st===2?"管理職に回しました":"掲載に回しました";p.st++;p.ok=false;p.days=0;p.since="今日";(THREADS[id]=THREADS[id]||[]).push([STAFF[who],TODAY+" 今",p.st===3?"確認が終わりました。仕上げをお願いします。":"仕上げて掲載に回しました。",1]);render();toast(`${p.name}を${to}`);});}
+function post(id){const i=$("msgIn"),v=i.value.trim();if(!v)return;(THREADS[id]=THREADS[id]||[]).push([STAFF[who],TODAY+" 今",v,1]);typing=id;render();$("msgIn")?.focus();toast("書き込みました。関わる人に知らせが届きます");
+ const p=propOf(id),from=who==="k"?STAFF[p.tan]:"管理職";
+ setTimeout(()=>{typing=null;THREADS[id].push([from,TODAY+" 今","承知しました。確認しておきます。",1]);if(!(view==="prop"&&open&&sel===id&&dtab==="やりとり"))unread[id]=(unread[id]||0)+1;render();toast(`${from}から返事が届きました`);},1800);}
+function openKiyaku(key){view="kiyaku";kSel=key;kHit=null;open=false;render();scrollTo({top:0});}
+function hit(a){kHit=a;if(matchMedia("(max-width:1023px)").matches)kPane="doc";render();const el=$("k_"+a),box=$("kDoc");if(el&&box){box.scrollTo({top:el.offsetTop-box.offsetTop-box.clientHeight/2+el.offsetHeight/2,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});if(matchMedia("(max-width:1023px)").matches)box.scrollIntoView({block:"start"});}}
+function kCheck(i,v){const k=KIYAKU[kSel];k.ck[i]=v;const d=k.ck.filter(Boolean).length;$("kCnt").textContent=`確認 ${d} / ${k.ck.length}`;$("kGo").disabled=d<k.ck.length;}
+function kHand(btn){busy(btn,()=>{const k=KIYAKU[kSel];k.state="確認済み";render();toast(`${k.name}の項目を契約書づくりに渡しました（見本）`);});}
+function loadKiyaku(btn){busy(btn,()=>{const k=KIYAKU[kSel];k.state="読み込み中";render();setTimeout(()=>{k.state="確認中";k.ck=itemsOf(k).map(()=>false);render();toast(`${k.name}の規約を読み込み、${k.ck.length}個の項目を拾いました`);},1400);});}
+function openCust(id){if(view!=="cust")view="cust";if(cSel!==id||!cOpen)swap=true;cSel=id;cOpen=true;if(cSeg==="today"&&custSorted().indexOf(CUST.find(x=>x.id===id))>2)cSeg="all";render();if(narrow())scrollTo({top:0});}
+function closeCust(){const el=$("cPanel");if(el&&!narrow()){el.classList.add("leave");setTimeout(()=>{cOpen=false;render();},200);}else{cOpen=false;render();scrollTo({top:0});}}
+function copyMail(btn,id){busy(btn,()=>{const c=CUST.find(x=>x.id===id);try{navigator.clipboard.writeText(c.draft)}catch(e){}btn.disabled=false;btn.classList.remove("busy");toast("文面をコピーしました。KASIKAのメール画面に貼り付けて送れます（見本）");});}
+function called(btn,id){busy(btn,()=>{const c=CUST.find(x=>x.id===id);c.last=0;c.done=true;c.log.unshift([TODAY+" 今","電話しました（記録）"]);render();toast(`${c.id}様に電話したと記録しました。今日の連絡の一覧から外しました`);});}
+
+// Esc：案内 → 右の欄 の順に閉じる
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(ti>=0){tourEnd();return;}if(view==="prop"&&open)closeProp();else if(view==="cust"&&cOpen)closeCust();});
+// URL の #画面,見る人 で開く（例：#prop,e1）
+function fromHash(){const [v,w]=location.hash.slice(1).split(",");if(VIEWS[v])view=v;if(STAFF[w]&&(w==="e1"||w==="k"))who=w;}
+addEventListener("hashchange",()=>{fromHash();render();});
+
+// ───────── 初めて開いたときの案内（画面ごと） ─────────
+const TOURS={
+ today:[
+  {sel:()=>"#rail",t:"画面の切り替え",p:()=>"左のメニューで、今日・物件の掲載・管理規約・お客様を切り替えます。数字は、あなたの番の件数です。この画面は見本で、データはすべて架空です。"},
+  {sel:()=>"#nowBox",t:"今日のあなたの番",p:()=>"今日することの数と、AIがいま裏で進めている作業が出ます。AIが写真を整理しているあいだも、パソコンでほかの作業ができます。"},
+  {sel:()=>"#tdProp",t:"やることの一覧",p:()=>"写真の掲載・管理規約・お客様への連絡の順に並びます。ボタンを押すと、その画面が開きます。"},
+  {sel:()=>".who",t:"見ている人を切り替える",p:()=>"「営業担当1」と「管理職」で、あなたの番が変わります。営業が確かめ、管理職が仕上げる流れを試せます。"}],
+ prop:[
+  {sel:()=>"#chips",t:"段階で絞る",pre:()=>{if(open){open=false;render();}},p:()=>"物件は「撮影済み → AIが下準備 → 営業の確認 → 管理職の仕上げ → 掲載中」と進みます。最初は、あなたの番の物件だけが出ています。"},
+  {sel:()=>"#propList",t:"物件の一覧",pre:()=>{if(open){open=false;render();}},p:()=>"「次にやること」の列で、何をすればよいかが分かります。物件を押すと、右に詳しい欄が開きます。"},
+  {sel:()=>"#dtabs",t:"写真と紹介文",pre:()=>{if(!open){sel=(myProps()[0]||PROPS[0]).id;open=true;dtab="写真";render();}},p:()=>"AIが部屋の種類に分け、掲載の順に並べた写真です。写真を押すと、種類を直す・前後に動かす・外すができます。"},
+  {sel:()=>"#panel .act",t:"次の人に回す",pre:()=>{if(!open){sel=(myProps()[0]||PROPS[0]).id;open=true;render();}},p:()=>"確かめたら、チェックを入れて次の人に回します。回すと、次の人に知らせが届きます。"}],
+ kiyaku:[
+  {sel:()=>"#kList",t:"マンションを選ぶ",p:()=>"規約を読み込んだマンションが並びます。まだのものは、PDFを読み込むと項目を拾います。"},
+  {sel:()=>"#kItems",t:"拾った項目と元の条文",p:()=>"「元の条文」を押すと、規約のその条文が黄色く光ります。規約からは分からない項目は、オレンジの字で出ます。"},
+  {sel:()=>".kact",t:"確かめて渡す",p:()=>"宅地建物取引士がすべてにチェックを入れると、契約書づくりに渡せます。AIが作るのは下書きまでです。"}],
+ cust:[
+  {sel:()=>"#custList",t:"今日連絡したい順",pre:()=>{if(cOpen){cOpen=false;render();}},p:()=>"ホームページの閲覧・メールの開封・最後の連絡から並べます。理由も1行で出ます。"},
+  {sel:()=>"#cPanel",t:"動きと文面",pre:()=>{if(!cOpen){cSel=custSorted()[0].id;cOpen=true;render();}},p:()=>"この7日間に何を見たかと、メールの下書きが出ます。コピーして、KASIKAのメール画面に貼り付けて送ります。"}],
+};
+const tKey=v=>"tohoTour_"+v;
+const tSeen=v=>{try{return localStorage.getItem(tKey(v))==="1";}catch(e){return false;}};
+const tVis=s=>{const e=document.querySelector(s.sel());if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0;};
+let TL=[],tv="today",ti=-1;
+function tourStart(v){v=v||view;if(view!==v){view=v;render();}TL=(TOURS[v]||[]).filter(s=>s.pre||tVis(s));if(!TL.length)return;tv=v;$("tour").hidden=false;tourShow(0);}
+function tourEnd(){$("tour").hidden=true;ti=-1;try{localStorage.setItem(tKey(tv),"1");}catch(e){}$("helpBtn")?.focus();}
+function tourShow(i){
+ ti=i;const s=TL[i],last=i===TL.length-1,c=$("tcard");
+ if(s.pre)s.pre();
+ c.innerHTML=`<div class="tn">${i+1} / ${TL.length}</div><h3 id="tt">${s.t}</h3><p>${s.p()}</p><div class="tb"><button class="tskip" onclick="tourEnd()" ${last?'style="visibility:hidden"':""}>とばす</button><span>${i?`<button class="btn ghost small" onclick="tourShow(${i-1})">戻る</button> `:""}<button class="btn small" id="tnext" onclick="${last?"tourEnd()":`tourShow(${i+1})`}">${last?"使いはじめる":"次へ"}</button></span></div>`;
+ const el=document.querySelector(s.sel());if(el&&el.id!=="rail")el.scrollIntoView({block:"center"});
+ requestAnimationFrame(()=>{tourPlace();$("tnext").focus();});setTimeout(tourPlace,350);
+}
+function tourPlace(){
+ if(ti<0)return;const el=document.querySelector(TL[ti].sel());if(!el)return;const r=el.getBoundingClientRect(),sp=$("spot"),c=$("tcard");
+ const pd=6,vw=innerWidth,vh=innerHeight,top=Math.max(r.top,0)-pd,bot=Math.min(r.bottom,vh)+pd;
+ Object.assign(sp.style,{left:(r.left-pd)+"px",top:top+"px",width:(r.width+pd*2)+"px",height:(bot-top)+"px"});
+ const cw=c.offsetWidth,ch=c.offsetHeight,cl=(v,a,b)=>Math.min(Math.max(v,a),b);let L,T;
+ if(r.width<240&&r.right+16+cw<=vw){L=r.right+16;T=cl(r.top,16,vh-ch-16);}
+ else if(bot+12+ch<=vh){T=bot+12;L=cl(r.left,16,vw-cw-16);}
+ else if(top-12-ch>=0){T=top-12-ch;L=cl(r.left,16,vw-cw-16);}
+ else if(r.left-16-cw>=0){L=r.left-16-cw;T=cl(r.top,16,vh-ch-16);}
+ else{T=vh-ch-16;L=cl(r.left,16,vw-cw-16);}
+ c.style.left=L+"px";c.style.top=T+"px";
+}
+addEventListener("resize",tourPlace);
+
+// ───────── はじめ ─────────
+const startHash=location.hash;fromHash();render();
+// 開いて少しすると、高根台1丁目の写真の整理が終わる（AIが裏で動いていることを見せる、ただ1か所の動き）
+runAI(propOf(5),9000);
+setTimeout(()=>{if(!tSeen("today")&&!startHash)tourStart("today");},400);
+</script>
+</body>
+</html>
