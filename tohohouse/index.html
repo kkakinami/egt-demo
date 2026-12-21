@@ -2,12 +2,12 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>物件業務アシスタント（見本）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* 色は貴社ホームページの紺（#00306D）を土台にする */
 :root{
@@ -19,7 +19,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:"Noto Sans JP",sans-serif;font-size:15px;line-height:1.7;color:var(--ink);background:var(--soft);letter-spacing:.02em}
-h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;font-weight:700;line-height:1.4;word-break:auto-phrase;text-wrap:balance;margin:0}
+h1,h2,h3{font-family:inherit;font-weight:700;line-height:1.4;word-break:auto-phrase;text-wrap:balance;margin:0}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--navy2);outline-offset:2px}
@@ -29,7 +29,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 /* 全体の組み立て：左の細いメニュー＋本文 */
 .app{display:grid;grid-template-columns:80px minmax(0,1fr);min-height:100vh}
 .rail{background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:4px;position:sticky;top:0;height:100vh}
-.rail .logo{font-family:"Zen Kaku Gothic New";font-weight:700;font-size:12px;line-height:1.35;text-align:center;margin:0 0 16px;color:#fff}
+.rail .logo{font-family:inherit;font-weight:700;font-size:12px;line-height:1.35;text-align:center;margin:0 0 16px;color:#fff}
 .rail button{width:68px;border:0;background:none;border-radius:8px;padding:8px 0 6px;color:#C9D6EA;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;transition:background .15s var(--std),color .15s var(--std)}
 .rail button:hover{background:rgba(255,255,255,.08);color:#fff}
 .rail button[aria-current="page"]{background:rgba(255,255,255,.14);color:#fff;font-weight:700}
@@ -65,11 +65,11 @@ main{padding:32px 40px 64px;min-width:0}
 /* 区画：箱で囲わず、余白で区切る */
 .sec{margin-bottom:48px}
 .sec>h2{font-size:18px;margin-bottom:16px;display:flex;align-items:baseline;gap:12px}
-.sec>h2 small{font-family:"Noto Sans JP";font-weight:400;font-size:13px;color:var(--sub)}
+.sec>h2 small{font-family:inherit;font-weight:400;font-size:13px;color:var(--sub)}
 
 /* 今日の画面 */
 .now{display:flex;align-items:center;gap:24px;background:var(--navy);color:#fff;border-radius:12px;padding:24px 32px;margin-bottom:48px;flex-wrap:wrap}
-.now b{font-family:"Zen Kaku Gothic New";font-size:40px;line-height:1.1}
+.now b{font-family:inherit;font-size:40px;line-height:1.1}
 .now p{margin:0;font-size:15px;color:#DCE5F2;max-width:28em}
 .now .ai{margin-left:auto;background:rgba(255,255,255,.1);border-radius:8px;padding:12px 16px;font-size:13px;min-width:260px}
 .now .ai span{display:block;color:#C9D6EA}
@@ -205,7 +205,7 @@ textarea{min-height:168px}
 .doc{background:#fff;border-radius:8px;padding:8px;max-height:640px;overflow:auto;position:relative}
 .art{padding:10px 12px;border-radius:6px;transition:background .3s var(--std)}
 .art.hit{background:#FFF1C9}
-.art h3{font-size:14px;font-family:"Noto Sans JP";margin-bottom:2px}
+.art h3{font-size:14px;font-family:inherit;margin-bottom:2px}
 .art p{margin:0;font-size:14px}
 .kt td{vertical-align:top}
 .kt td:first-child{font-weight:700;white-space:nowrap}
