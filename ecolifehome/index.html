@@ -122,7 +122,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 
 /* 一覧と右の欄：欄は右から開く（開く0.3秒・閉じる0.2秒） */
 .split{display:grid;grid-template-columns:minmax(0,1fr) 0px;transition:grid-template-columns .2s var(--std)}
-.split.open{grid-template-columns:minmax(0,1fr) 440px;transition-duration:.3s;transition-timing-function:var(--out)}
+.split.open{grid-template-columns:minmax(0,1fr)}
+.split.open>.list{display:none}
+.split.open .dwin{margin:0;border:0;padding:0;min-height:0;max-width:960px}
+.split.open .back{display:inline-flex}
+.split.open .drawer{min-width:0}
+@media (min-width:900px){.split.open .dslots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .drawer{overflow:hidden;min-width:0}
 .dwin{margin-left:24px;border-left:1px solid var(--line);padding-left:24px;min-height:480px}
 .dwin.swap{animation:fadein .15s var(--out)}
@@ -1106,7 +1111,7 @@ function render(){
   document.getElementById("caseList").innerHTML=fl.map(c=>{const x=nextOf(c,al);return `<tr class="row ${open&&c.id===sel?"sel":""}" onclick="openCase(${c.id})"><td><b>${c.name}</b><span class="sm">${c.area}</span></td><td>${c.item}</td><td><span class="st st-${c.st}">${c.st}</span></td><td class="nx ${x.warn?"w":""}">${x.text}</td><td class="tan">${STAFF[c.tan]}</td><td class="n">${c.yen?man(c.yen):"—"}</td></tr>`}).join("");
   document.getElementById("caseEmpty").innerHTML=fl.length?"":`<div class="empty" style="margin-top:16px"><b>当てはまる案件はありません</b>${find?"探す言葉を変えるか、":""}上の絞り込みを「すべて」に戻してください。</div>`;
   if(!list.some(c=>c.id===sel))sel=list[0]?.id;
-  document.getElementById("split").classList.toggle("open",open&&!!sel);
+  document.getElementById("split").classList.toggle("open",open&&!!sel);document.querySelector("#v-cases .bar").classList.toggle("hide",open&&!!sel);document.getElementById("hsub").textContent=view==="cases"&&!(open&&sel)?`${list.length}件`:"";
   const c=caseOf(sel);
   const det=document.getElementById("detail");
   if(c){
@@ -1247,9 +1252,9 @@ function render(){
 }
 
 // ===== 操作 =====
-function go(v){view=v;render();window.scrollTo({top:0});if(!tSeen(v)&&document.getElementById("tour").hidden)setTimeout(()=>{if(view===v&&!tSeen(v)&&document.getElementById("tour").hidden)tourStart(v);},300);}
+function go(v){view=v;if(v==="cases")open=false;render();window.scrollTo({top:0});if(!tSeen(v)&&document.getElementById("tour").hidden)setTimeout(()=>{if(view===v&&!tSeen(v)&&document.getElementById("tour").hidden)tourStart(v);},300);}
 function openCase(id){if(sel!==id||!open)swap=true;sel=id;open=true;dtab="やりとり";view="cases";render();window.scrollTo({top:0});}
-function closeCase(){open=false;render();}
+function closeCase(){open=false;swap=true;render();window.scrollTo({top:0});}
 function toast(t){
   const box=document.getElementById("toasts");const el=document.createElement("div");el.className="toast";el.innerHTML=ico("check",16)+`<span>${esc(t)}</span>`;box.appendChild(el);
   while(box.children.length>3)box.firstChild.remove();
@@ -1328,9 +1333,9 @@ const TOURS={
   {sel:()=>"#inqView .contact",t:"中身と次の操作",p:()=>"電話をかける・担当を決める・状況を進める、がここでできます。「案件にする」を押すと、お客様・案件に移ります。"},
   {sel:()=>"#inqSrc",t:"経路ごとの数",p:()=>"ホームページ・電話・紹介など、どこからの問い合わせが案件になりやすいかが分かります。"}],
  cases:[
-  {sel:()=>"#seg",t:"状況で絞る",pre:()=>{if(narrow()&&open){open=false;render();}},p:()=>"案件は「問い合わせ→提案中→契約→工事中→完了→アフター」の6段階です。ここで絞り込めます。"},
-  {sel:()=>".search",t:"探す",p:()=>"お客様の名前や地域で探せます。"},
-  {sel:()=>"#caseList",t:"案件の一覧",pre:()=>{if(narrow()&&open){open=false;render();}},p:()=>"「急ぎ」の札が付いたものから対応します。お客様を押すと、詳細が開きます。"},
+  {sel:()=>"#seg",t:"状況で絞る",pre:()=>{if(open){open=false;render();}},p:()=>"案件は「問い合わせ→提案中→契約→工事中→完了→アフター」の6段階です。ここで絞り込めます。"},
+  {sel:()=>".search",t:"探す",pre:()=>{if(open){open=false;render();}},p:()=>"お客様の名前や地域で探せます。"},
+  {sel:()=>"#caseList",t:"案件の一覧",pre:()=>{if(open){open=false;render();}},p:()=>"「急ぎ」の札が付いたものから対応します。お客様を押すと、その案件のページに切り替わります。「一覧に戻る」で、ここに戻ります。"},
   {sel:()=>"#detail .contact",t:"電話とメール",pre:()=>{if(!open)openCase(sel);},p:()=>"「電話をかける」を押すと、スマホからそのまま電話がかかります。「メールを書く」で、このお客様へメールを送れます。"},
   {sel:()=>"#detail .dtabs",t:"案件の中身",pre:()=>{if(!open)openCase(sel);},p:()=>"やりとり（社内の会話）・メール（お客様とのメール）・工事の予定・書類・お客様の情報を、ここで切り替えます。見積の依頼が届くと、「書類」に見積書の下書きが自動でできます。"},
   {sel:()=>"#detail .docact",t:"この段階の書類",pre:()=>{if(!open)openCase(sel);},p:()=>"案件の段階に合わせて、今作る書類のボタンが出ます。「書類」の札には、見積書・工事への引き継ぎ報告・工事の完了報告・点検の報告書の欄があり、どれでも「作成する」から作れます。押すと入力の画面が開き、わかる項目は自動で入ります。"}],
