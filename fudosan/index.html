@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>不動産業務ポータル（サンプル）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 色：白地が中心。青（間取り図の線の色）はボタン・選んでいる所・図面の線だけ。茶は「確認が必要」だけに使う */
+:root{--ao:#1E4E8C;--ao2:#17406F;--aobg:#EAF1F9;--aoln:#BDD0E6;--ink:#1D2733;--sub:#5A6673;--line:#DFE4EA;--soft:#F6F7F9;
+--warn:#8A4B00;--warnbg:#FFF3E0;--ok:#1B6B47;--okbg:#E6F3EC;--std:cubic-bezier(.2,0,0,1)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Noto Sans JP",sans-serif;font-size:15px;line-height:1.7;color:var(--ink);background:var(--soft);letter-spacing:.02em}
+h1,h2,h3{font-weight:700;line-height:1.4;margin:0;word-break:auto-phrase;text-wrap:balance}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ao);outline-offset:2px}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* 全体：左のメニューと本文 */
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh}
+.side .logo{font-weight:700;font-size:15px;padding:0 12px 20px;line-height:1.5}
+.side .logo small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+.side button.m{border:0;background:none;border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;color:var(--sub);transition:background .15s var(--std)}
+.side button.m:hover{background:var(--soft);color:var(--ink)}
+.side button.m[aria-current=page]{background:var(--aobg);color:var(--ao);font-weight:700}
+.side .n{margin-left:auto;background:var(--ao);color:#fff;border-radius:9px;min-width:20px;text-align:center;font-size:12px;font-weight:700;line-height:18px;padding:0 6px}
+.side .foot{margin-top:auto;padding:12px;font-size:12px;color:var(--sub)}
+.mbar{display:none}
+main{padding:28px 40px 72px;min-width:0;max-width:1320px}
+.top{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin-bottom:24px}
+.top h1{font-size:24px}
+.tools{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--sub)}
+.tools label{display:flex;align-items:center;gap:8px}
+.tag{font-size:12px;color:var(--sub);border:1px solid var(--line);background:#fff;border-radius:4px;padding:0 8px;line-height:22px;white-space:nowrap}
+
+/* 部品 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--ao);background:var(--ao);color:#fff;border-radius:6px;padding:8px 16px;font-weight:700;font-size:14px;line-height:1.5;position:relative;transition:background .15s var(--std);white-space:nowrap}
+.btn:hover{background:var(--ao2)}
+.btn:active{transform:translateY(1px)}
+.btn.g{background:#fff;color:var(--ao)}
+.btn.g:hover{background:var(--aobg)}
+.btn.s{padding:4px 12px;font-size:13px}
+.btn:disabled{background:#E3E7EC;border-color:#E3E7EC;color:#66717E;cursor:not-allowed;transform:none}
+.link{border:0;background:none;color:var(--ao);text-decoration:underline;text-underline-offset:3px;padding:0;font-size:inherit;text-align:left}
+input[type=text],input[type=number],input[type=tel],input[type=date],input[type=search],select,textarea{border:1px solid #C9D0D9;border-radius:6px;background:#fff;padding:7px 10px;font-size:14px;max-width:100%}
+textarea{width:100%;line-height:1.75;resize:vertical;display:block}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--ao);flex:none;margin:0}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:0 8px;line-height:22px;white-space:nowrap;background:#ECEFF3;color:var(--sub)}
+.pill.a{background:var(--aobg);color:var(--ao)}.pill.w{background:var(--warnbg);color:var(--warn)}.pill.o{background:var(--okbg);color:var(--ok)}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px}
+.sec{margin-bottom:40px}
+.sec>h2,.h2{font-size:17px;margin-bottom:12px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.h2 small,.sec>h2 small{font-weight:400;font-size:13px;color:var(--sub)}
+.sub{font-size:13px;color:var(--sub)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:3px 14px;font-size:13px;color:var(--sub)}
+.chips button:hover{border-color:var(--aoln);color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--ao);border-color:var(--ao);color:#fff;font-weight:700}
+.chips button:disabled{color:#8A94A0;background:none;cursor:default}
+.chips input{margin-left:auto;width:220px}
+.empty{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;color:var(--sub);font-size:14px}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--ao);padding:4px 0;margin-bottom:8px;font-size:14px}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:24px 0;overflow-x:auto;scrollbar-width:none}
+.tabs button{border:0;background:none;padding:8px 0;font-size:14px;color:var(--sub);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ao);font-weight:700;border-color:var(--ao)}
+
+/* 一覧 */
+.list{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--sub);font-weight:500;text-align:left;padding:8px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tr.go{cursor:pointer}tr.go:hover td{background:#F9FAFC}
+td b{font-size:15px}
+td .sub{display:block}
+.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.me{color:var(--ao);font-weight:700}
+.nw{white-space:nowrap}
+
+/* ホーム */
+.home{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:40px;align-items:start}
+.todo{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:10px}
+.todo li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.todo li:last-child{border:0}
+.todo b{display:block;line-height:1.5}
+.day{list-style:none;margin:0;padding:0}
+.day li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.day time{color:var(--sub);font-variant-numeric:tabular-nums}
+
+/* 反響の1件 */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.raw{white-space:pre-wrap;font-size:14px;line-height:1.9;background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 20px;overflow-wrap:anywhere}
+.raw mark{background:#D9E7F6;color:inherit;border-radius:3px;padding:1px 2px}
+dl.kv{display:grid;grid-template-columns:112px minmax(0,1fr);margin:0;font-size:14px}
+dl.kv dt,dl.kv dd{padding:8px 0;border-bottom:1px solid var(--line);margin:0}
+dl.kv dt{color:var(--sub);font-size:13px;line-height:24px}
+dl.kv dd{overflow-wrap:anywhere}
+.proc{list-style:none;margin:0;padding:0}
+.proc li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);color:#7A8591}
+.proc li::before{content:"";width:18px;height:18px;border:2px solid var(--line);border-radius:50%;flex:none}
+.proc li.now{color:var(--ink);font-weight:700}
+.proc li.now::before{border-color:var(--ao);border-right-color:transparent;animation:spin .7s linear infinite}
+.proc li.done{color:var(--ink)}
+.proc li.done::before{background:var(--ao);border-color:var(--ao);box-shadow:inset 0 0 0 3px #fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 担当の空き時間の表 */
+.tline{--w:64px;overflow-x:auto}
+.tl-in{min-width:640px;position:relative}
+.tl-h,.tl-r{display:grid;grid-template-columns:104px minmax(0,1fr)}
+.tl-h div:last-child{display:grid;grid-template-columns:repeat(8,1fr);font-size:12px;color:var(--sub)}
+.tl-r{border-top:1px solid var(--line)}
+.tl-r>span{font-size:13px;padding:14px 0;line-height:1.4}
+.tl-r>span small{display:block;color:var(--sub);font-size:12px}
+.trk{position:relative;height:64px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 12.5%)}
+.trk .band{position:absolute;top:0;bottom:0;background:#F1F6FC}
+.trk .ev{position:absolute;top:8px;bottom:8px;border-radius:5px;background:#E4E8ED;font-size:12px;line-height:1.35;padding:6px 8px;overflow:hidden;color:#3E4955}
+.trk .ev.kari{background:var(--ao);color:#fff;font-weight:700;z-index:2}
+.trk .ev.fix{background:var(--okbg);color:var(--ok);font-weight:700;z-index:2}
+.trk button.sl{position:absolute;top:0;bottom:0;border:0;background:none;padding:0;z-index:1}
+.trk button.sl:hover{background:rgba(30,78,140,.14)}
+
+/* 週の予定 */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.week>div{border-right:1px solid var(--line);min-height:420px;padding:0 8px 12px;min-width:0}
+.week>div:last-child{border:0}
+.week h3{font-size:13px;padding:10px 4px;font-weight:500;color:var(--sub);white-space:nowrap}
+.week .td h3{color:var(--ao);font-weight:700}
+.week .off{background:var(--soft)}
+.we{display:block;width:100%;text-align:left;border:0;border-left:3px solid #C3CAD3;background:var(--soft);border-radius:0 5px 5px 0;padding:6px 8px;margin-bottom:6px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.we b{display:block;font-variant-numeric:tabular-nums}
+.we.kari{border-color:var(--ao);background:#fff;box-shadow:inset 0 0 0 1px var(--aoln)}
+.we.fix{border-color:var(--ok);background:var(--okbg)}
+button.we:hover{background:var(--aobg)}
+
+/* 物件 */
+.plan{display:block;width:100%;height:auto}
+.thumb{width:92px;height:62px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:4px;display:flex;align-items:center}
+.thumb svg{width:100%;height:100%}
+.phead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.phead .pl{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px}
+.price{font-size:30px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.price small{font-size:15px;font-weight:500}
+.chk{list-style:none;margin:16px 0 0;padding:0;font-size:14px}
+.chk li{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}
+.chk .pill{margin-top:2px}
+/* 販売図面（A4横） */
+.sheetwrap{overflow-x:auto;padding-bottom:8px}
+.sheet{width:940px;aspect-ratio:297/210;background:#fff;border:1px solid #C9D0D9;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font-size:12.5px;line-height:1.6}
+.sheet .sh{display:flex;justify-content:space-between;align-items:flex-end;padding:22px 32px 14px;border-bottom:3px solid var(--ao);gap:16px}
+.sheet .sh h3{font-size:23px}.sheet .sh .price{font-size:34px;color:var(--ao)}
+.sheet .sb{display:grid;grid-template-columns:1.55fr 1fr;gap:28px;padding:16px 32px;min-height:0}
+.sheet .sb>div{min-width:0}
+.sheet .sb>div:first-child{display:flex;flex-direction:column;justify-content:space-between}
+.sheet .sb p{font-size:14px;line-height:1.8}
+.sheet .sb table{height:100%}
+.sheet table td{padding:4px 8px;font-size:12.5px;line-height:1.5}
+.sheet table td:first-child{color:var(--sub);width:88px;background:var(--soft)}
+.sheet .sf{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--ink);padding:12px 32px;gap:16px}
+.sheet .sf b{font-size:16px}
+
+/* お客様 */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;list-style:none;margin:20px 0 0;padding:0}
+.steps li{border-top:4px solid var(--line);padding-top:6px;font-size:13px;color:var(--sub)}
+.steps li.d{border-color:var(--aoln);color:var(--ink)}.steps li.c{border-color:var(--ao);color:var(--ao);font-weight:700}
+.log{list-style:none;margin:0;padding:0}
+.log li{padding:14px 0;border-bottom:1px solid var(--line)}
+.log .lh{display:flex;gap:10px;font-size:13px;color:var(--sub);align-items:center;flex-wrap:wrap}
+.log p{white-space:pre-wrap;font-size:14px;margin-top:4px}
+.fin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:start}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;margin-bottom:16px;font-size:14px}
+.fld input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ao)}
+.fld .u{display:flex;align-items:center;gap:6px}.fld .u input{width:104px;text-align:right}
+.fld select{grid-column:1/-1;width:100%}
+.big{font-size:34px;font-weight:700;color:var(--ao);line-height:1.2;font-variant-numeric:tabular-nums}
+.big small{font-size:15px;color:var(--ink);font-weight:500}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}
+.form label{font-size:13px;color:var(--sub);display:grid;gap:4px}
+.form label.w{grid-column:1/-1}
+.form input,.form select,.form textarea{width:100%;color:var(--ink)}
+
+/* 質問 */
+.qa{max-width:800px}
+.qa .q{margin:0 0 8px auto;background:var(--aobg);border-radius:12px 12px 2px 12px;padding:10px 16px;width:fit-content;max-width:85%}
+.qa .a{background:#fff;border:1px solid var(--line);border-radius:12px 12px 12px 2px;padding:14px 18px;margin-bottom:24px;max-width:92%;white-space:pre-wrap;font-size:14px}
+.qa .a small{display:block;color:var(--sub);margin-top:8px;font-size:12px}
+.ask{display:flex;gap:8px;margin-top:8px}.ask input{flex:1;min-width:0}
+
+/* 知らせ・小窓・案内 */
+.toasts{position:fixed;top:16px;right:16px;z-index:60;display:grid;gap:8px;width:min(360px,calc(100vw - 32px))}
+.toast{background:var(--ink);color:#fff;border-radius:8px;padding:12px 16px;font-size:14px;animation:tin .2s var(--std)}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+dialog{border:0;border-radius:12px;padding:28px;width:min(640px,calc(100vw - 32px));color:inherit;max-height:calc(100vh - 48px)}
+dialog::backdrop{background:rgba(20,32,48,.5)}
+dialog h2{font-size:18px;margin-bottom:12px}
+.tour{position:fixed;inset:0;z-index:50}
+.spot{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px rgba(20,32,48,.55);transition:all .25s var(--std);pointer-events:none}
+.tcard{box-shadow:0 8px 32px rgba(20,32,48,.35);position:fixed;width:min(340px,calc(100vw - 32px));background:#fff;border-radius:12px;padding:20px}
+.tcard h3{font-size:16px;margin:2px 0 6px}.tcard p{font-size:14px;margin-bottom:16px}
+.tcard .row{justify-content:space-between}
+
+@media (max-width:1180px){.home,.two,.fin{grid-template-columns:minmax(0,1fr);gap:32px}main{padding:24px 24px 72px}}
+@media (max-width:1023px){.hs{display:none}.phead{grid-template-columns:minmax(0,1fr);gap:20px}
+ .week{grid-template-columns:minmax(0,1fr)}.week>div{min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:0 12px 8px}.week>div:last-child{border:0}}
+@media (max-width:820px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .mbar{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);padding:8px 16px;position:sticky;top:0;z-index:30;font-weight:700}
+ .side{display:none;position:fixed;inset:0;height:auto;z-index:40;border:0}
+ .side.open{display:flex}
+ .side button.m{font-size:16px;padding:12px}
+ main{padding:20px 16px 64px}
+ .tools{margin-left:0;width:100%;justify-content:space-between}
+ .chips input{margin-left:0;width:100%}
+ .box{padding:16px}
+ .list thead{display:none}.list tr{display:block;padding:12px 16px;border-bottom:1px solid var(--line)}
+ .list tbody tr:last-child{border:0}.list td{display:block;padding:2px 0;border:0}
+ .list td.r{text-align:left}.list td.hs{display:none}
+ .list td[data-l]::before{content:attr(data-l) "：";color:var(--sub);font-size:13px}
+ .todo li{grid-template-columns:minmax(0,1fr);gap:6px}.todo .btn{justify-self:start}
+ .form{grid-template-columns:minmax(0,1fr)}
+ .steps li{font-size:12px;letter-spacing:0}
+ dl.kv{grid-template-columns:88px minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+/* 販売図面だけをA4横1枚に印刷する */
+@media print{@page{size:A4 landscape;margin:0}
+ body:has(.sheet){background:#fff}
+ body:has(.sheet) :is(.side,.mbar,.toasts,main>*:not(.sheetwrap)){display:none}
+ body:has(.sheet) .app{display:block;min-height:0}
+ body:has(.sheet) main{padding:0;max-width:none}
+ .sheetwrap{overflow:hidden;padding:0}
+ .sheet{width:297mm;height:208mm;aspect-ratio:auto;border:0;font-size:11pt}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="mbar"><span>不動産業務ポータル</span><button class="btn g s" onclick="menu(true)">メニュー</button></div>
+ <nav class="side" id="side" aria-label="メニュー"></nav>
+ <main id="main"></main>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<div class="tour" id="tour" hidden><div class="spot" id="spot"></div><div class="tcard" id="tcard" role="dialog" aria-modal="true"></div></div>
+<script>
+// ───────── 日付：開いた日を「本日」として、予定や受付の日を自動で並べる（水曜定休） ─────────
+const HP=location.hash.slice(1).split(",");
+const BASE=(()=>{const m=(HP[2]||"").match(/^(\d{4})-(\d\d)-(\d\d)$/),d=m?new Date(+m[1],m[2]-1,+m[3]):new Date();d.setHours(0,0,0,0);return d;})();
+const WD="日月火水木金土";
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const dd=n=>add(BASE,n);
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const un=k=>{const[a,b,c]=k.split("-");return new Date(+a,b-1,+c);};
+const closed=d=>d.getDay()===3;
+const fd=d=>{if(typeof d==="string")d=un(d);return `${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;};
+const fdy=d=>`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+const bd=n=>{let d=dd(0);if(n>=0){while(closed(d))d=add(d,1);while(n-->0){d=add(d,1);while(closed(d))d=add(d,1);}}return d;}; // n営業日後
+const pd=n=>{let d=dd(-n);while(closed(d))d=add(d,-1);return d;}; // n日前（定休日なら前日）
+const nextW=(w,from)=>{let d=add(from||BASE,1);while(d.getDay()!==w)d=add(d,1);return d;};
+const hm=t=>`${Math.floor(t)}:${t%1?"30":"00"}`;
+const TODAY=key(BASE);
+
+const STAFF={e1:"営業担当1",e2:"営業担当2",e3:"営業担当3",k:"店長"};
+const SALES=["e1","e2","e3"];
+const SHOP={name:"サンプル不動産 さくら野店",tel:"000-0000-0000",open:"10:00〜18:00・水曜定休"};
+
+// ───────── 物件（すべて架空） ─────────
+const newDone=dd(-75);
+const PROPS=[
+ {id:1,name:"さくら野ヒルズ 305号室",kind:"中古マンション",addr:"さくら野市みどり台2丁目",sta:"さくら野駅",dist:560,price:3480,lay:"3LDK",size:70.4,bal:9.8,built:[2012,3],fl:"3階（地上7階建）",fee:12800,rep:10500,plan:"M3",tan:"e1",st:"販売中",chk:2,feat:["南向き","対面キッチン","浴室乾燥機","宅配ボックス"],zone:"第一種中高層住居専用地域",park:"空きあり（月額8,000円）",miss:[],
+  text:"さくら野駅から徒歩7分。南向きのリビングに対面キッチンを備えた、3LDKの住まいです。浴室乾燥機と宅配ボックスがあり、共働きのご家庭にも使いやすい設備がそろっています。"},
+ {id:2,name:"桜丘2丁目 中古戸建",kind:"中古戸建",addr:"さくら野市桜丘2丁目",sta:"さくら野駅",dist:1050,price:4280,lay:"4LDK",size:104.3,land:132.5,built:[2009,10],fl:"木造2階建",plan:"H4",tan:"e2",st:"販売中",chk:9,feat:["南向き","駐車2台","和室あり","リビング15帖以上"],zone:"第一種低層住居専用地域",bcr:"50％",far:"100％",road:"南側 公道 幅員6.0m",miss:["浴室","バルコニー"],
+  text:"格安の4LDKが新登場！さくら野駅から徒歩13分、日当たり抜群で完璧な立地です。駐車は2台可能。"},
+ {id:3,name:"川辺町1丁目 新築戸建 1号棟",kind:"新築戸建",addr:"さくら野市川辺町1丁目",sta:"東さくら野駅",dist:790,price:4590,tax:210,lay:"4LDK",size:98.5,land:120.2,built:[newDone.getFullYear(),newDone.getMonth()+1],fl:"木造2階建",plan:"H4",tan:"e3",st:"販売中",chk:1,feat:["駐車2台","食器洗い乾燥機","床暖房","和室あり"],zone:"第一種住居地域",bcr:"60％",far:"200％",road:"東側 公道 幅員5.0m",miss:[],
+  text:"東さくら野駅から徒歩10分の新築戸建です。リビングに床暖房、キッチンに食器洗い乾燥機を備えています。駐車は2台分あります。"},
+ {id:4,name:"川辺テラス 802号室",kind:"中古マンション",addr:"さくら野市川辺町3丁目",sta:"東さくら野駅",dist:310,price:2980,lay:"2LDK",size:55.3,bal:8.1,built:[2016,8],fl:"8階（地上10階建）",fee:10900,rep:7600,plan:"M2",tan:"e1",st:"販売中",chk:5,feat:["角部屋","オートロック","浴室乾燥機"],zone:"近隣商業地域",park:"空きなし",miss:["眺望"],
+  text:"東さくら野駅から徒歩4分、8階の角部屋です。オートロック付きで、浴室乾燥機も備えています。"},
+ {id:5,name:"みどり台ガーデン 501号室",kind:"中古マンション",addr:"さくら野市みどり台4丁目",sta:"さくら野駅",dist:880,price:3150,lay:"3LDK",size:68.2,bal:10.4,built:[2006,2],fl:"5階（地上5階建）",fee:11500,rep:13200,plan:"M3",tan:"e2",st:"販売中",chk:4,feat:["最上階","リフォーム済み","ペット可"],zone:"第一種中高層住居専用地域",park:"空きあり（月額6,500円）",miss:[],
+  text:"リフォーム済みの3LDK、最上階のお部屋です。ペットと暮らせます。さくら野駅から徒歩11分。"},
+ {id:6,name:"みどり台3丁目 中古戸建",kind:"中古戸建",addr:"さくら野市みどり台3丁目",sta:"さくら野駅",dist:960,price:2650,lay:"3LDK",size:86.9,land:101.8,built:[2001,6],fl:"木造2階建",plan:"H3",tan:"e3",st:"販売中",chk:11,feat:["駐車1台","庭あり"],zone:"第一種低層住居専用地域",bcr:"50％",far:"100％",road:"北側 公道 幅員4.0m",miss:["洗面所"],
+  text:"庭のある3LDKの戸建です。さくら野駅から徒歩12分、駐車は1台分あります。"},
+ {id:7,name:"東さくら野コート 204号室",kind:"中古マンション",addr:"さくら野市東町1丁目",sta:"東さくら野駅",dist:240,price:1980,lay:"1LDK",size:42.6,bal:6.2,built:[2014,11],fl:"2階（地上6階建）",fee:8700,rep:5900,plan:"M1",tan:"e2",st:"販売中",chk:3,feat:["オートロック","宅配ボックス"],zone:"商業地域",park:"空きなし",miss:[],
+  text:"東さくら野駅から徒歩3分の1LDK。オートロックと宅配ボックスがあり、お一人の暮らしにも向いています。"},
+ {id:8,name:"川辺町1丁目 新築戸建 2号棟",kind:"新築戸建",addr:"さくら野市川辺町1丁目",sta:"東さくら野駅",dist:810,price:4690,tax:215,lay:"4LDK",size:101.0,land:124.6,built:[newDone.getFullYear(),newDone.getMonth()+1],fl:"木造2階建",plan:"H4",tan:"e3",st:"販売中",chk:1,feat:["駐車2台","食器洗い乾燥機","床暖房","角地"],zone:"第一種住居地域",bcr:"60％",far:"200％",road:"東側 公道 幅員5.0m",miss:[],
+  text:"東さくら野駅から徒歩11分の新築戸建、角地の2号棟です。床暖房と食器洗い乾燥機を備えています。"},
+ {id:9,name:"桜丘レジデンス 1102号室",kind:"中古マンション",addr:"さくら野市桜丘1丁目",sta:"さくら野駅",dist:400,price:4850,lay:"3LDK",size:76.8,bal:12.0,built:[2018,5],fl:"11階（地上14階建）",fee:14600,rep:8900,plan:"M3",tan:"e1",st:"申込中",chk:2,feat:["高層階","床暖房","食器洗い乾燥機"],zone:"近隣商業地域",park:"空きあり（月額11,000円）",miss:[],
+  text:"さくら野駅から徒歩5分、11階の3LDKです。床暖房と食器洗い乾燥機を備えています。"},
+ {id:10,name:"東町4丁目 中古戸建",kind:"中古戸建",addr:"さくら野市東町4丁目",sta:"東さくら野駅",dist:1130,price:2380,lay:"3LDK",size:82.8,land:95.4,built:[1999,9],fl:"木造2階建",plan:"H3",tan:"e2",st:"契約済み",chk:6,feat:["駐車1台"],zone:"第一種住居地域",bcr:"60％",far:"200％",road:"西側 公道 幅員4.5m",miss:[],
+  text:"東さくら野駅から徒歩15分の3LDK。駐車は1台分あります。"},
+];
+const P=id=>PROPS.find(p=>p.id===+id);
+const walk=p=>Math.ceil(p.dist/80); // 徒歩：道路距離80mにつき1分・端数は切り上げ（表示規約の施行規則）
+
+// ───────── 間取り図（部屋：x,y,幅,高さ,名前,帖数／ドア：x,y,大きさ,向き（0下・90左・270上・1右に開く）／窓：x1,y1,x2,y2） ─────────
+const F2={r:[[0,0,22,34,"洋室","6"],[22,0,8,14,"階段"],[22,14,8,20,""],[30,0,18,10,"収納"],[30,10,18,24,"洋室","5"],[0,34,48,26,"洋室","8"]],d:[[22,22,6,90],[30,28.2,5,1],[23,34,6,0]],w:[[0,8,0,24],[48,14,48,28],[6,60,20,60],[28,60,42,60]]};
+const PLANS={
+ M3:{v:[108,66],f:[{o:[0,0],r:[[0,0,30,27,"洋室","6"],[30,0,16,13,"浴室"],[30,13,16,14,"洗面"],[0,27,46,10,"玄関"],[0,37,28,29,"洋室","5"],[28,37,9,14,"WC"],[37,37,9,14,"収納"],[28,51,18,15,"収納"],[46,0,50,39,"LDK","15"],[46,39,50,27,"洋室","6"]],b:[96,0,11,66],d:[[0,29,6,1],[20,27,7,270],[37,27,5,0],[18,37,7,0],[30,37,5,270],[46,28,8,1],[54,39,7,0]],w:[[0,6,0,20],[0,44,0,58],[96,6,96,32],[96,44,96,60]]}]},
+ M2:{v:[98,56],f:[{o:[0,0],r:[[0,0,26,22,"洋室","5"],[26,0,14,11,"浴室"],[26,11,14,11,"洗面"],[0,22,40,10,"玄関"],[0,32,14,24,"収納"],[14,32,12,24,"WC"],[26,32,14,24,"収納"],[40,0,48,32,"LDK","12"],[40,32,48,24,"洋室","6"]],b:[88,0,9,56],d:[[0,24,6,1],[16,22,7,270],[31,22,5,0],[17,32,5,270],[40,23,7,1],[48,32,7,0]],w:[[0,5,0,16],[50,0,74,0],[88,5,88,26],[88,37,88,51]]}]},
+ M1:{v:[90,44],f:[{o:[0,0],r:[[0,0,15,16,"浴室"],[15,0,15,16,"洗面"],[0,16,30,9,"玄関"],[0,25,12,19,"WC"],[12,25,18,19,"収納"],[30,0,50,24,"LDK","10"],[30,24,50,20,"洋室","6"]],b:[80,0,9,44],d:[[0,17.5,6,1],[21,16,5,0],[8,25,5,270],[30,17,6,1],[38,24,6,0]],w:[[80,4,80,20],[80,28,80,40]]}]},
+ H4:{v:[108,66],f:[{o:[0,6],t:"1階",r:[[0,0,17,22,"和室","4.5"],[17,0,12,22,"玄関"],[29,0,8,12,"WC"],[29,12,8,10,"階段"],[37,0,11,11,"洗面"],[37,11,11,11,"浴室"],[0,22,48,38,"LDK","16"]],d:[[20,0,6,0],[17,16.6,4.4,90],[29,5,5,90],[20,22,7,0]],w:[[0,5,0,16],[0,30,0,48],[6,60,20,60],[28,60,42,60]]},{o:[58,6],t:"2階",...F2}]},
+ H3:{v:[108,66],f:[{o:[0,6],t:"1階",r:[[0,0,10,11,"浴室"],[0,11,10,11,"洗面"],[10,0,7,22,"WC"],[17,0,12,22,"玄関"],[29,0,8,22,"階段"],[37,0,11,22,"収納"],[0,22,48,38,"LDK","15"]],d:[[20,0,6,0],[17,15,5,1],[2,22,6,0],[20,22,7,0]],w:[[0,30,0,48],[6,60,20,60],[28,60,42,60]]},{o:[58,6],t:"2階",...F2}]},
+};
+function plan(k,label=true){const p=PLANS[k],c="#1E4E8C";let s="";
+ for(const f of p.f){const W=Math.max(...f.r.map(r=>r[0]+r[2])),H=Math.max(...f.r.map(r=>r[1]+r[3]));
+  s+=`<g transform="translate(${f.o})">`;
+  if(f.t&&label)s+=`<text x="0" y="-2" font-size="3.6" fill="#5A6673">${f.t}</text>`;
+  if(f.b)s+=`<rect x="${f.b[0]}" y="${f.b[1]}" width="${f.b[2]}" height="${f.b[3]}" fill="#F6F7F9" stroke="${c}" stroke-width=".5" stroke-dasharray="1.6 1.2"/>`+(label?`<text transform="translate(${f.b[0]+f.b[2]/2+.4} ${H/2}) rotate(90)" text-anchor="middle" dominant-baseline="middle" font-size="3" fill="#5A6673">バルコニー</text>`:"");
+  for(const r of f.r){const wet=["浴室","洗面","WC"].includes(r[4]),big=!!r[5];
+   s+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="${wet?"#EAF1F9":r[4]==="和室"?"#EFF4EA":"#fff"}" stroke="${c}" stroke-width=".8"/>`;
+   if(label&&r[4])s+=big?`<text x="${r[0]+r[2]/2}" y="${r[1]+r[3]/2+.4}" text-anchor="middle" font-size="4.2" font-weight="700" fill="#1D2733">${r[4]}<tspan x="${r[0]+r[2]/2}" dy="4.6" font-size="3.4" font-weight="400">${r[5]}帖</tspan></text>`:`<text x="${r[0]+r[2]/2}" y="${r[1]+r[3]/2+1}" text-anchor="middle" font-size="2.7" fill="#5A6673">${r[4]}</text>`;}
+  s+=`<rect width="${W}" height="${H}" fill="none" stroke="${c}" stroke-width="1.8"/>`;
+  for(const w of f.w)s+=`<path d="M${w[0]} ${w[1]}L${w[2]} ${w[3]}" stroke="#fff" stroke-width="2"/><path d="M${w[0]} ${w[1]}L${w[2]} ${w[3]}" stroke="${c}" stroke-width=".5"/>`;
+  if(label)for(const d of f.d)s+=`<g transform="${d[3]===1?`matrix(0 1 1 0 ${d[0]} ${d[1]})`:d[3]===270?`translate(${d[0]} ${d[1]}) scale(1,-1)`:`translate(${d[0]} ${d[1]}) rotate(${d[3]})`}"><path d="M0 0H${d[2]}" stroke="#fff" stroke-width="2"/><path d="M0 0V${d[2]}A${d[2]} ${d[2]} 0 0 0 ${d[2]} 0" fill="none" stroke="${c}" stroke-width=".35"/></g>`;
+  s+="</g>";}
+ return `<svg class="plan" viewBox="-2 -2 ${p.v[0]+4} ${p.v[1]+4}" role="img" aria-label="間取り図">${s}</svg>`;}
+
+// ───────── 予定（担当・日・開始・終了・内容） ─────────
+let EV=[],evn=0;
+const free=(w,d,s,e,skip)=>!EV.some(x=>x.w===w&&x.d===d&&x.id!==skip&&s<x.e&&e>x.s);
+function put(w,d,s,len,t,o={}){d=typeof d==="string"?d:key(d);while(!free(w,d,s,s+len)&&s+len<18)s+=.5;const ev={id:++evn,w,d,s,e:s+len,t,k:"other",...o};EV.push(ev);return ev;}
+
+// ───────── お客様（すべて架空。段階：0反響 1内覧 2申込 3契約 4引渡し） ─────────
+const STG=["反響","内覧","申込","契約","引渡し"];
+const CUST=[
+ {id:"c1",name:"K.S 様",tan:"e1",st:1,prop:1,seen:[1,4],start:16,last:3,fam:"ご夫婦・お子様1人",want:{lay:3,max:3600,sta:"さくら野駅",walk:10,kind:"マンション"},fin:[400,680],react:"リビングの広さを気に入られた。駐車場の空きを気にされている"},
+ {id:"c2",name:"T.N 様",tan:"e1",st:2,prop:9,seen:[1,9],start:31,last:1,fam:"ご夫婦",want:{lay:2,max:5000,sta:"さくら野駅",walk:7,kind:"マンション"},fin:[900,1040],react:"眺望と駅までの近さが決め手。住宅ローンの事前審査は承認済み"},
+ {id:"c3",name:"Y.M 様",tan:"e1",st:1,prop:4,seen:[4],start:24,last:15,fam:"お一人",want:{lay:2,max:3100,sta:"東さくら野駅",walk:8,kind:"マンション"},fin:[300,560],react:"間取りは希望どおり。管理費と修繕積立金の合計を気にされている"},
+ {id:"c4",name:"H.O 様",tan:"e2",st:1,prop:2,seen:[2,6],start:13,last:4,fam:"ご夫婦・お子様2人",want:{lay:4,max:4500,sta:"さくら野駅",walk:15,kind:"戸建"},fin:[500,820],react:"駐車2台と庭の広さが希望に合う。小学校までの距離を確認したい"},
+ {id:"c5",name:"A.F 様",tan:"e2",st:3,prop:10,seen:[6,10],start:52,last:2,fam:"ご夫婦・お子様1人",want:{lay:3,max:2500,sta:"東さくら野駅",walk:15,kind:"戸建"},fin:[250,540],react:"予算に合い、リフォームを前提にご購入を決められた"},
+ {id:"c6",name:"R.I 様",tan:"e2",st:1,prop:5,seen:[5,1],start:19,last:12,fam:"ご夫婦・犬1匹",want:{lay:3,max:3300,sta:"さくら野駅",walk:12,kind:"マンション"},fin:[350,640],react:"ペットと暮らせる点が希望に合う。築年数と修繕の予定を確認したい"},
+ {id:"c7",name:"S.W 様",tan:"e3",st:1,prop:3,seen:[3,8],start:10,last:2,fam:"ご夫婦・お子様2人",want:{lay:4,max:4800,sta:"東さくら野駅",walk:12,kind:"戸建"},fin:[600,880],react:"1号棟と2号棟で迷われている。日当たりをもう一度見たい"},
+ {id:"c8",name:"N.K 様",tan:"e3",st:1,prop:6,seen:[6],start:27,last:17,fam:"ご夫婦",want:{lay:3,max:2800,sta:"さくら野駅",walk:15,kind:"戸建"},fin:[200,520],react:"庭を気に入られた。リフォームの費用を知りたい"},
+ {id:"c9",name:"E.T 様",tan:"e3",st:4,prop:null,past:"みどり台1丁目 中古戸建",seen:[],start:120,last:20,fam:"ご夫婦・お子様1人",want:{lay:3,max:3000,sta:"さくら野駅",walk:15,kind:"戸建"},fin:[300,600],react:""},
+ {id:"c10",name:"M.H 様",tan:"e1",st:4,prop:null,past:"さくら野ヒルズ 208号室",seen:[],start:150,last:33,fam:"ご夫婦",want:{lay:2,max:3300,sta:"さくら野駅",walk:10,kind:"マンション"},fin:[700,760],react:""},
+];
+CUST.forEach((c,i)=>{c.tel=`090-0000-00${i+11}`;c.mail=`customer${i+11}@example.com`;c.fin={own:c.fin[0],inc:c.fin[1],rate:1.0,yr:35};
+ const L=[],pn=c.prop?P(c.prop).name:c.past,m=(n,t,dir,x)=>L.push({d:key(pd(n)),t,k:"メール",dir,x});
+ const S=c.start,G=c.last;
+ m(S,"20:14","受信",`${pn}を見学したいです。よろしくお願いいたします。`);
+ m(S-1,"10:22","送信","お問い合わせありがとうございます。内覧の日時を次のとおり確保しました。ご都合が合わないときは、このメールにご返信ください。");
+ if(c.st<4){const v=Math.round(S-(S-G)*.6);L.push({d:key(pd(v)),t:"14:00",k:"内覧",dir:"記録",x:`${pn}をご案内。${c.react}。`});
+  if(c.st>=2)m(Math.round(S-(S-G)*.8),"11:05","送信","購入のお申し込みを承りました。住宅ローンの本審査と契約に必要な書類をご案内します。");
+  if(c.st>=3)m(G+4,"16:40","送信","売買契約の手続きが完了しました。引渡しの日程を調整のうえ、ご連絡します。");
+  m(G,"17:20","送信",c.st===1?"先日は内覧にお越しいただきありがとうございました。ご不明な点がございましたらお知らせください。":c.st===2?"ご契約に向けて必要な書類の一覧をお送りします。ご確認をお願いいたします。":"引渡しまでの予定表をお送りします。ご確認をお願いいたします。");
+ }else{m(Math.round(S*.5),"13:10","送信","引渡しが完了しました。ありがとうございました。");L.push({d:key(pd(G)),t:"15:30",k:"電話",dir:"記録",x:"お住まいの様子を伺った。気になる点は特にないとのこと。"});}
+ L.sort((a,b)=>(a.d+a.t.padStart(5,"0")).localeCompare(b.d+b.t.padStart(5,"0")));c.log=L;
+});
+const C=id=>CUST.find(c=>c.id===id);
+
+// 書類（申込から先のお客様）
+const DOCS=["本人確認書類","収入の証明書","住宅ローンの事前審査の結果","登記事項証明書","物件状況報告書","付帯設備表"];
+function juyo(p){const m=p.kind.includes("マンション");return [
+ ["所在地",p.addr,"登記事項証明書"],["登記名義人","売主と一致","登記事項証明書"],["抵当権","あり（引渡しまでに抹消の予定）","登記事項証明書"],["用途地域",p.zone,"市の都市計画図"],
+ ...(m?[["管理費",`月額 ${p.fee.toLocaleString()}円`,"重要事項調査報告書"],["修繕積立金",`月額 ${p.rep.toLocaleString()}円`,"重要事項調査報告書"],["ペットの飼育","可（1住戸2匹まで・届出が必要）","管理規約 使用細則"],["管理費などの滞納","","重要事項調査報告書","報告書の到着待ち"]]
+ :[["建ぺい率・容積率",`${p.bcr}・${p.far}`,"市の都市計画図"],["前面道路",p.road,"道路台帳"],["上下水道","公営水道・公共下水","水道局の配管図"],["越境の有無","","現地の確認","境界の写真が不足"]]),
+ ["水害ハザードマップ","","市のホームページ","最新版での確認が必要"]];}
+CUST.forEach(c=>{if(c.st===2||c.st===3){const p=P(c.prop),done=c.st===3;c.docs=DOCS.map((n,i)=>[n,done||i<4]);
+ c.ju=juyo(p).map(x=>({n:x[0],v:x[1]||(done?(x[0].includes("滞納")?"なし":x[0].includes("越境")?"なし（境界標を確認）":"浸水想定区域の外"):""),src:x[2],why:x[3]||"",ok:done}));c.juDone=done;}});
+
+// 最初から入っている予定
+put("e1",bd(0),11,1,"内覧 K.S 様（2回目）",{k:"fix",c:"c1",p:1});
+put("e1",bd(0),15,1,"来店 T.N 様（契約の準備）",{c:"c2"});
+put("e2",bd(0),13,1.5,"内覧 H.O 様（2回目）",{k:"fix",c:"c4",p:2});
+put("e2",bd(0),16,1,"物件の撮影 桜丘2丁目",{p:2});
+put("e3",bd(0),10.5,1,"物件調査 市役所");
+put("e3",bd(0),14,1,"内覧 S.W 様（2回目）",{k:"fix",c:"c7",p:8});
+SALES.forEach(w=>put(w,bd(1),10,1,"店舗の会議"));
+put("e1",bd(1),14,1,"査定の訪問 みどり台");
+put("e2",bd(2),13,1,"引渡し前の確認 A.F 様",{c:"c5"});
+put("e3",bd(3),15,1,"物件の撮影 みどり台3丁目",{p:6});
+{const s=nextW(6),u=nextW(0);
+put("e1",s,13,1,"来店 住宅ローンの相談");put("e1",s,16,1,"査定の訪問 桜丘");put("e2",s,10,2,"現地販売会");put("e2",s,14,1,"来店 新規のお客様");put("e3",s,10,3,"現地販売会");
+put("e1",u,10,1.5,"現地販売会");put("e2",u,13,2,"売買契約");put("e3",u,10,1,"来店 新規のお客様");}
+
+// ───────── 反響の読み取り（サンプルでは決まった規則で読み取る） ─────────
+function parse(text,recv){const r={wish:[],hit:[],miss:[]},t=text;
+ const grab=(re,f)=>{const m=t.match(re);if(m){f(m);r.hit.push(m[1]&&m[0].includes("：")?m[1]:m[0]);}return m;};
+ grab(/お?名前[：:]\s*([^\n]+)/,m=>r.name=m[1].trim().replace(/\s*様$/,""))||grab(/([A-Za-z.・\u3040-\u30ff\u4e00-\u9fff]{1,12})と申します/,m=>r.name=m[1]);
+ grab(/0\d{1,4}-\d{2,4}-\d{3,4}/,m=>r.tel=m[0]);
+ grab(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/,m=>r.mail=m[0]);
+ const p=PROPS.find(p=>t.includes(p.name))||PROPS.find(p=>t.includes(p.name.split(" ")[0]));if(p){r.prop=p.id;r.hit.push(t.includes(p.name)?p.name:p.name.split(" ")[0]);}
+ // 希望の日
+ const days=[];const push=(d,w)=>{if(!days.some(x=>key(x)===key(d)))days.push(d);r.hit.push(w);};
+ for(const m of t.matchAll(/(\d{1,2})月(\d{1,2})日/g)){let d=new Date(recv.getFullYear(),m[1]-1,+m[2]);if(d<recv)d=new Date(recv.getFullYear()+1,m[1]-1,+m[2]);if(d.getMonth()===m[1]-1)push(d,m[0]);}
+ for(const m of t.matchAll(/明後日|明日/g))push(add(recv,m[0]==="明日"?1:2),m[0]);
+ for(const m of t.matchAll(/([日月火水木金土])曜日?/g))push(nextW(WD.indexOf(m[1]),BASE),m[0]);
+ {const m=t.match(/週末/);if(m&&!days.length){push(nextW(6,BASE),m[0]);days.push(nextW(0,BASE));}}
+ let a=10,b=18,set=false;const tm=t.match(/(午前|午後)?\s*(\d{1,2})時(半)?/);
+ if(tm){let h=+tm[2]+(tm[3]?.5:0);if((tm[1]==="午後"&&h<12)||(!tm[1]&&h<8))h+=12;a=h;b=h+1;set=true;r.hit.push(tm[0].trim());}
+ else for(const[w,x,y]of[["午前",10,12],["午後",13,18],["夕方",16,18],["昼",12,14]])if(t.includes(w)){a=x;b=y;set=true;r.hit.push(w);break;}
+ if(a<10||a>17){a=10;b=18;}
+ r.wish=days.map(d=>({d:key(d),a,b}));r.band=set;
+ const fam=t.match(/(夫婦|家族|一人|1人|親|両親)[^\n。、]{0,14}/);if(fam){r.fam=fam[0].replace(/(で|と)?(伺い|見学|行き|見た).*/,"").replace(/で$/,"");r.hit.push(r.fam);}
+ r.topic=[["ローン","住宅ローンの相談"],["売却","今のお住まいの売却"],["駐車","駐車場の空き"],["ペット","ペットの飼育"],["学校","学校までの距離"],["値","価格の相談"],["リフォーム","リフォームの費用"]].filter(x=>{if(t.includes(x[0])){r.hit.push(x[0]);return true;}}).map(x=>x[1]);
+ if(!r.name)r.miss.push("お名前");if(!r.tel&&!r.mail)r.miss.push("連絡先");if(!r.prop)r.miss.push("物件");if(!days.length)r.miss.push("内覧の希望日");
+ return r;}
+// 空いている担当と時間を探す（物件の担当を先に、次にその日の予定が少ない人）
+function findSlot(r,from){const p=r.prop?P(r.prop):null,first=p?p.tan:"e1";
+ const order=d=>[first,...SALES.filter(w=>w!==first).sort((x,y)=>EV.filter(e=>e.d===d&&e.w===x).length-EV.filter(e=>e.d===d&&e.w===y).length)];
+ for(const w of r.wish){if(closed(un(w.d))||w.d<TODAY)continue;for(const s of order(w.d))for(let h=Math.max(10,w.a);h+1<=Math.min(18,Math.max(w.b,w.a+1));h+=.5)if(free(s,w.d,h,h+1))return{w:s,d:w.d,s:h,fit:true};}
+ let d=r.wish[0]?un(r.wish[0].d):add(from||BASE,1);if(d<=BASE)d=dd(1);const lo=r.wish[0]?r.wish[0].a:10;
+ for(let i=0;i<14;i++,d=add(d,1)){if(closed(d))continue;for(const from of [lo,10])for(const s of order(key(d)))for(let h=from;h<=17;h+=.5)if(free(s,key(d),h,h+1))return{w:s,d:key(d),s:h,fit:false};}
+ return null;}
+let INQ=[],inqn=0;
+function receive(src,text,date,time){const r=parse(text,date),q={id:++inqn,src,text,d:key(date),t:time,r,st:"new",note:""};
+ const s=findSlot(r,BASE);if(s&&r.prop){if(r.wish.length){q.slot=s;q.tan=s.w;q.ev=put(s.w,s.d,s.s,1,`内覧 ${r.name?r.name+" 様":"お客様"}`,{k:"kari",q:q.id,p:r.prop}).id;}else{q.cand=candidates(r);q.tan=P(r.prop).tan;}}
+ q.tan=q.tan||"e1";q.reply=replyOf(q);INQ.unshift(q);return q;}
+function candidates(r){const w=P(r.prop).tan,out=[];let d=dd(1);while(out.length<3){if(!closed(d)){for(const h of [11,14,16,10,13,15,17])if(free(w,key(d),h,h+1)){out.push({w,d:key(d),s:h});break;}}d=add(d,1);}return out;}
+function replyOf(q){const r=q.r,p=r.prop?P(r.prop):null,n=r.name?`${r.name} 様`:"お客様";let b=`${n}\n\nお問い合わせいただきありがとうございます。\n${SHOP.name}の${STAFF[q.tan]}です。\n\n`;
+ if(!p)b+="ご覧になりたい物件の名前か所在地をお知らせいただけますでしょうか。\n確認のうえ、内覧の日時をご案内します。\n";
+ else if(q.slot){const w=r.wish[0];b+=q.slot.fit?`「${p.name}」の内覧を、次の日時でご用意しました。\n\n`:closed(un(w.d))?`ご希望の${fd(w.d)}は定休日のため、「${p.name}」の内覧を次の日時でご用意しました。\n\n`:`ご希望の時間は予定が入っているため、「${p.name}」の内覧を次の日時でご用意しました。\n\n`;
+  b+=`　日時：${fd(q.slot.d)} ${hm(q.slot.s)}〜${hm(q.slot.s+1)}\n　場所：${p.addr}（現地でお待ちしております）\n\nご都合が合わないときは、このメールにご返信ください。\n`;}
+ else if(q.cand)b+=`「${p.name}」は現在ご案内できます。\n内覧をご希望の場合は、次の日時からお選びください。\n\n${q.cand.map(c=>`　・${fd(c.d)} ${hm(c.s)}〜${hm(c.s+1)}`).join("\n")}\n`;
+ const T={"住宅ローンの相談":"住宅ローンのご相談も、内覧の当日に承ります。","今のお住まいの売却":"今のお住まいの売却についても、あわせてご相談いただけます。","駐車場の空き":p&&p.park?`駐車場は、現在「${p.park}」です。`:p?`駐車については「${p.feat.find(f=>f.includes("駐車"))||"確認のうえご案内"}」です。`:"","ペットの飼育":"ペットの飼育の条件は、管理規約を確認してご案内します。","学校までの距離":"学校までの道のりは、当日に地図でご案内します。","価格の相談":"価格のご相談は、内覧のあとに詳しく伺います。","リフォームの費用":"リフォームの費用の目安は、当日にご案内します。"};
+ const x=r.topic.map(k=>T[k]).filter(Boolean);if(x.length)b+=`\n${x.join("\n")}\n`;
+ return b+`\nどうぞよろしくお願いいたします。\n\n${SHOP.name}　${STAFF[q.tan]}\n電話 ${SHOP.tel}（${SHOP.open}）`;}
+const form=(p,n,i,x)=>`物件：${p}\nお名前：${n}\n電話番号：090-0000-0${i}\nメール：customer${i}@example.com\n\n${x}`;
+const old=(q,st)=>{q.st=st;const e=EV.find(e=>e.id===q.ev);if(e&&st==="fix")e.k="fix";if(st==="no"&&e)EV=EV.filter(x=>x!==e);};
+old(receive("ポータルサイトB",form(P(7).name,"J.Y",101,"投資用に検討しています。資料だけ送ってください。"),dd(-4),"13:08"),"no");
+old(receive("自社ホームページ",form(P(6).name,"O.K",102,"土曜の午前に見学したいです。リフォームの費用も知りたいです。"),dd(-1),"11:46"),"fix");
+receive("ポータルサイトA",form(P(2).name,"U.S",103,"日曜の午前に見学できますか。今の家の売却も一緒に相談したいです。"),dd(-1),"20:31");
+receive("ポータルサイトB",form(P(4).name,"I.N",104,"駐車場の空きはありますか。"),dd(0),"7:55");
+receive("自社ホームページ",form(P(3).name,"F.A",105,"土曜の14時に家族4人で見学したいです。学校までの距離も知りたいです。"),dd(0),"8:40");
+receive("ポータルサイトA",form(P(1).name,"M.T",106,"土曜の午後に見学したいです。夫婦と子ども2人で伺います。住宅ローンの相談もできますか。"),dd(0),"9:12");
+const Q=id=>INQ.find(q=>q.id===+id);
+const TRY=[["日時の希望あり",()=>form(P(5).name,"W.E",107,`${bd(1).getMonth()+1}月${bd(1).getDate()}日の午後に見学できますか。犬と暮らせるか、ペットの条件も教えてください。`)],["定休日を希望",()=>form(P(8).name,"B.R",108,"水曜の午前に家族3人で見学したいです。住宅ローンの相談もしたいです。")],["文章だけのメール",()=>`はじめまして、G.Hと申します。\n川辺テラスの部屋が気になっています。日曜の夕方に見られますか。\n今のマンションの売却も考えています。\n連絡先は 090-0000-0109 です。`]];
+
+// ───────── 広告の表現の確認（不動産の表示に関する公正競争規約 第18条第2項の用語） ─────────
+const NG=[["最高級|最高|特級|極上","最上級を意味する用語","具体的な設備や仕様に書き換える"],["お?買い?得|掘り?出し?|土地値|格安|投げ?売り|破格|特安|激安|バーゲンセール|安値","著しく安い印象を与える用語","価格だけを書く"],["完全|完ぺき|完璧|絶対|万全","欠けるところがないことを意味する用語","確認できる事実に書き換える"],["日本一|日本初|業界一|当社だけ|他に類を見ない|抜群|超(?![えす過])","優位に立つことを意味する用語","向き・階数・距離などの事実に書き換える"],["特選|厳選","選別されたことを意味する用語","選んだ基準を書くか、削除する"],["完売","売行きがよい印象を与える用語","削除する"]];
+function adCheck(p,t){const o=[];for(const[re,why,fix]of NG)for(const m of new Set(t.match(new RegExp(re,"g"))||[]))o.push({w:m,why,fix});
+ if(t.includes("新築")&&p.kind!=="新築戸建")o.push({w:"新築",why:"新築の条件に当てはまらない物件",fix:"「中古」と書く"});
+ for(const m of t.matchAll(/徒歩\s*(\d+)\s*分/g))if(+m[1]!==walk(p))o.push({w:m[0],why:`${p.sta}まで${p.dist.toLocaleString()}m（80mで1分・端数は切り上げ）`,fix:`「徒歩${walk(p)}分」と書く`});
+ return o;}
+const AUD=["子育て世帯","共働き","はじめての購入","シニア"];
+function intro(p,aud,len){const f=p.feat,home=p.land?"戸建":"マンション",L=PLANS[p.plan].f[0].r.find(r=>r[4]==="LDK")[5];
+ const adj=f.filter(x=>["南向き","角部屋","最上階","高層階","角地","リフォーム済み"].includes(x)),eq=f.filter(x=>["対面キッチン","浴室乾燥機","宅配ボックス","オートロック","食器洗い乾燥機","床暖房"].includes(x)),car=f.find(x=>x.startsWith("駐車")),have=f.filter(x=>x.endsWith("あり")).map(x=>x.replace("あり",""));
+ let s=`${p.sta}から徒歩${walk(p)}分、${p.lay}の${p.kind==="新築戸建"?"新築":""}${home}です。`;
+ if(adj.length)s+=`${adj.join("・")}の${p.land?"住まい":"お部屋"}${eq.length?"で、":"です。"}`;
+ if(eq.length)s+=`${eq.join("、")}を備えています。`;
+ if(f.includes("ペット可"))s+="ペットと暮らせます。";
+ const easy=eq.filter(x=>["浴室乾燥機","食器洗い乾燥機","宅配ボックス"].includes(x));
+ s+=aud==="子育て世帯"?`${L}帖のLDKは、家族で過ごす時間に使いやすい広さです。`:aud==="共働き"?(easy.length?`${easy.join("と")}は、家事の時間を短くするのに役立ちます。`:`駅から徒歩${walk(p)}分で通勤できます。`):aud==="はじめての購入"?(p.fee?`管理費と修繕積立金は、合わせて月額${(p.fee+p.rep).toLocaleString()}円です。`:`土地と建物を合わせた価格は${p.price.toLocaleString()}万円です。`):"LDKと水回りが同じ階にあり、移動の負担を抑えられます。";
+ if(len==="標準"){if(have.length)s+=`${have.join("と")}があります。`;if(car)s+=`駐車は${car.match(/\d/)[0]}台分あります。`;s+=p.land?`建物は${p.size}㎡、土地は${p.land}㎡です。`:`専有面積は${p.size}㎡、バルコニーは${p.bal}㎡です。`;}
+ return s;}
+
+// ───────── 資金計画 ─────────
+const feeMax=p=>{const x=p.price-(p.tax||0);return Math.min(x,200)*.055+Math.max(0,Math.min(x,400)-200)*.044+Math.max(0,x-400)*.033;}; // 仲介手数料の上限（税込・万円）。告示の料率。価格は税抜で計算
+function finance(p,f){const fee=feeMax(p),etc=f.etc??Math.round(p.price*.04),loan=Math.max(0,p.price+fee+etc-f.own),i=f.rate/1200,n=f.yr*12;
+ const mon=loan*10000*(i?i/(1-Math.pow(1+i,-n)):1/n),run=(p.fee||0)+(p.rep||0);return{fee,etc,loan,mon,run,all:mon+run,ratio:f.inc?mon*12/(f.inc*10000)*100:0,total:p.price+fee+etc};}
+
+// ───────── 社内の質問（記録は架空） ─────────
+const FAQ=[
+ [["申込","申し込み"],"購入の申し込みを受けたら、最初に何をしますか","1. 申込書の内容と本人確認書類を確認する\n2. 売主側へ、当日のうちに申し込みの条件を伝える\n3. 住宅ローンの事前審査の結果を確認する\n4. 重要事項説明書の下書きを始める","営業の手引き 第3章"],
+ [["値下","値引","交渉","価格"],"価格の交渉を受けたとき、どう答えますか","その場で可否を答えず、希望の金額と理由、購入の時期を伺います。店長に相談してから、売主側へ伝えます。","営業の手引き 第2章"],
+ [["ペット","犬","猫"],"ペットの可否は、何で確認しますか","管理規約と使用細則の両方で確認します。頭数・大きさ・届出の要否まで見て、該当の条文を書き写します。","契約書類の確認表"],
+ [["2回目","再内覧","迷"],"内覧のあと迷っているお客様への対応は","成約の多い担当の進め方：迷っている点を1つに絞って伺い、2回目の内覧で確認する時間帯を提案しています（例：日当たりなら午前）。","営業会議の記録"],
+ [["鍵","カギ"],"内覧の鍵は、どこで管理していますか","事務所の鍵の保管箱です。持ち出しと返却の時刻を、鍵の台帳に書きます。","店舗のルール"],
+ [["撮影","写真"],"物件の写真は、何枚撮りますか","外観・玄関・リビング・キッチン・浴室・洗面所・トイレ・各居室・バルコニー・眺望を、1か所につき2枚以上撮ります。","撮影の手引き"],
+];
+// ───────── 画面 ─────────
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const IC={home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',inq:'<path d="M4 5h16v11H9l-5 4z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="1"/><path d="M4 10h16M8 3v4M16 3v4"/>',prop:'<rect x="4" y="4" width="16" height="16"/><path d="M4 12h7M11 4v5M11 15v5M15 12h5"/>',cust:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-5 4-6 8-6s7 1 8 6"/>',faq:'<path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6"/>',back:'<path d="M15 5l-7 7 7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const ico=(k,s=20)=>`<svg class="i" viewBox="0 0 24 24" style="width:${s}px;height:${s}px" aria-hidden="true">${IC[k]}</svg>`;
+const V={home:"ホーム",inq:"反響",cal:"内覧予定",prop:"物件",cust:"お客様",faq:"社内の質問"};
+const S={view:V[HP[0]]?HP[0]:"home",who:STAFF[HP[1]]?HP[1]:"e1",sel:null,tab:null,chip:"all",find:"",mine:true,edit:false,run:null,wk:0,aud:"子育て世帯",len:"標準",draft:"",chat:[],done:[]};
+const boss=()=>S.who==="k";
+const seeAll=()=>boss()||!S.mine;
+const yen=n=>Math.round(n).toLocaleString();
+const man=n=>n.toLocaleString(undefined,{maximumFractionDigits:1})+"万円";
+const pill=(t,k="")=>`<span class="pill ${k}">${esc(t)}</span>`;
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;$("toasts").append(e);while($("toasts").children.length>3)$("toasts").firstChild.remove();setTimeout(()=>e.remove(),4000);}
+function note(t){S.done.push([S.who,t]);}
+
+// 次にやること（本人の分だけ集める）
+const checkOld=p=>p.st==="販売中"&&p.chk>=7;
+const last=c=>c.log[c.log.length-1];
+const idle=c=>Math.round((BASE-un(last(c).d))/864e5);
+const adN=p=>p.st==="契約済み"?0:adCheck(p,p.text).length;
+function todos(w){const T=[],own=x=>w==="k"||x===w;
+ for(const q of INQ)if(q.st==="new"&&own(q.tan))T.push({o:0,tag:["反響","a"],t:`${q.r.name?q.r.name+" 様":"お名前の確認が必要"}　${q.slot?"内覧の仮予約を確定する":"内覧の希望日を伺う"}`,s:`${q.r.prop?P(q.r.prop).name:"物件が未特定"}／${fd(q.d)} ${q.t} 受付${w==="k"?`／${STAFF[q.tan]}`:""}`,b:"確認する",f:`open_('inq',${q.id})`});
+ for(const c of CUST){if(c.ju&&!c.juDone){const n=c.ju.filter(x=>!x.v).length;if(w==="k"&&!n)T.push({o:1,tag:["契約書類","a"],t:`${c.name}　重要事項の項目を確認する`,s:P(c.prop).name,b:"書類を開く",f:`open_('cust','${c.id}','docs')`});if(n&&c.tan===w)T.push({o:1,tag:["契約書類","w"],t:`${c.name}　重要事項の未記入 ${n}件`,s:P(c.prop).name,b:"書類を開く",f:`open_('cust','${c.id}','docs')`});}
+  if(c.st===1&&own(c.tan)&&idle(c)>=10)T.push({o:2,tag:["お客様","w"],t:`${c.name}　最後の連絡から${idle(c)}日`,s:`${P(c.prop).name}を内覧済み${w==="k"?`／${STAFF[c.tan]}`:""}`,b:"連絡する",f:`open_('cust','${c.id}')`});}
+ for(const p of PROPS){if(!own(p.tan)||p.st!=="販売中")continue;const a=adN(p);if(a)T.push({o:1,tag:["物件","w"],t:`${p.name}　広告の表現 ${a}件`,s:"掲載文に使用が制限される用語や、事実と違う表示があります",b:"直す",f:`open_('prop',${p.id},'text')`});
+  if(checkOld(p))T.push({o:3,tag:["物件","w"],t:`${p.name}　販売状況の確認`,s:`最後の確認から${p.chk}日${w==="k"?`／${STAFF[p.tan]}`:""}`,b:"物件を開く",f:`open_('prop',${p.id})`});}
+ return T.sort((a,b)=>a.o-b.o);}
+
+function render(){
+ const n={home:todos(S.who).length,inq:INQ.filter(q=>q.st==="new"&&(boss()||q.tan===S.who)).length};
+ $("side").innerHTML=`<div class="logo">不動産業務ポータル<small>サンプル・架空のデータ</small></div>`+Object.keys(V).map(k=>`<button class="m" ${S.view===k?'aria-current="page"':""} onclick="go('${k}')">${ico(k)}${V[k]}${n[k]?`<span class="n">${n[k]}</span>`:""}</button>`).join("")+`<div class="foot"><button class="link" onclick="about()">このサンプルについて</button></div>`;
+ const v={home:vHome,inq:vInq,cal:vCal,prop:vProp,cust:vCust,faq:vFaq}[S.view]();
+ $("main").innerHTML=`<div class="top"><h1>${v[0]}</h1><div class="tools"><label>表示する人 <select id="whoSel" onchange="setWho(this.value)">${Object.entries(STAFF).map(([k,t])=>`<option value="${k}" ${k===S.who?"selected":""}>${t}</option>`).join("")}</select></label><button class="btn g s" id="help" onclick="tour()">使い方</button></div></div>`+v[1];
+ const tl=document.querySelector(".tline"),kv=tl&&tl.querySelector(".kari,.fix");if(kv)tl.scrollLeft=Math.max(0,kv.offsetLeft-40); // 狭い画面では予約の時間が見える位置まで動かす
+}
+function menu(o){$("side").classList.toggle("open",o);}
+function go(v){menu(false);Object.assign(S,{view:v,sel:null,tab:null,chip:"all",find:"",edit:false,run:null,draft:""});render();scrollTo(0,0);autoTour();}
+function open_(v,id,tab){Object.assign(S,{view:v,sel:id,tab:tab||null,edit:false,run:null,draft:""});if(v!==S.view)S.chip="all";render();scrollTo(0,0);}
+function setWho(w){S.who=w;S.sel=null;render();toast(`${STAFF[w]}の画面に切り替えました`);}
+const set=(k,v)=>{S[k]=v;render();};
+const back=t=>`<button class="back" onclick="set('sel',null)">${ico("back",18)}${t}</button>`;
+const chips=(o,extra="")=>`<div class="chips">${o.map(([k,t])=>`<button aria-pressed="${S.chip===k}" onclick="set('chip','${k}')">${t}</button>`).join("")}${extra}</div>`;
+const mine=()=>boss()?"":`<button aria-pressed="${!S.mine}" onclick="set('mine',${!S.mine})">全員の分を表示</button>`;
+const search=ph=>`<input type="search" id="find" placeholder="${ph}" aria-label="${ph}" value="${esc(S.find)}" oninput="S.find=this.value;render();const i=$('find');i.focus();i.setSelectionRange(i.value.length,i.value.length)">`;
+
+// ── ホーム
+function dayList(w,d){return EV.filter(e=>e.d===key(d)&&(w==="k"||e.w===w)).sort((a,b)=>a.s-b.s);}
+function vHome(){const T=todos(S.who),d=bd(0),off=closed(BASE),ev=dayList(S.who,d);
+ let h=`<div class="home"><div><section class="sec" id="t_todo"><h2>次にやること <small>${T.length}件</small></h2>${T.length?`<ul class="todo">${T.map(x=>`<li><span>${pill(x.tag[0],x.tag[1])}</span><div><b>${esc(x.t)}</b><span class="sub">${esc(x.s)}</span></div><button class="btn g s" onclick="${x.f}">${x.b}</button></li>`).join("")}</ul>`:`<div class="empty">対応が必要なものはありません。</div>`}</section>`;
+ if(boss()){h+=`<section class="sec"><h2>担当ごとの状況</h2><div class="list"><table><thead><tr><th>担当</th><th class="r">返信前の反響</th><th class="r">内覧の予約</th><th class="r">内覧後</th><th class="r">申込</th><th class="r">契約</th></tr></thead><tbody>${SALES.map(w=>{const c=k=>CUST.filter(x=>x.tan===w&&x.st===k).length,z=[["返信前の反響",INQ.filter(q=>q.st==="new"&&q.tan===w).length],["内覧の予約",EV.filter(e=>e.w===w&&(e.k==="fix"||e.k==="kari")&&e.d>=TODAY).length],["内覧後",c(1)],["申込",c(2)],["契約",c(3)]];return `<tr><td><b>${STAFF[w]}</b></td>${z.map(x=>`<td class="r" data-l="${x[0]}">${x[1]}件</td>`).join("")}</tr>`;}).join("")}</tbody></table></div></section>`;}
+ h+=`</div><div><section class="sec" id="t_day"><h2>${off?"次の営業日の予定":"本日の予定"} <small>${fd(d)}</small></h2>${off?`<p class="sub" style="margin-bottom:8px">本日は定休日です。</p>`:""}${ev.length?`<ul class="day">${ev.map(e=>`<li><time>${hm(e.s)}〜${hm(e.e)}</time><span>${esc(e.t)}${boss()?`<br><span class="sub">${STAFF[e.w]}</span>`:""}</span></li>`).join("")}</ul>`:`<div class="empty">予定はありません。</div>`}</section>`;
+ if(!boss())h+=`<section class="sec" id="t_rep"><h2>日報の下書き</h2><textarea id="rep" rows="11" aria-label="日報の下書き">${esc(report())}</textarea><div class="row" style="margin-top:8px"><button class="btn g s" onclick="copy($('rep').value,'日報をコピーしました')">コピー</button><span class="sub">予定と、この画面で行った対応から作成</span></div></section>`;
+ return ["ホーム",h+"</div></div>"];}
+function report(){const e=dayList(S.who,bd(0)),a=S.done.filter(x=>x[0]===S.who).map(x=>x[1]),t=todos(S.who);
+ return `【日報】${fd(bd(0))}　${STAFF[S.who]}\n\n■ 予定\n${e.length?e.map(x=>`・${hm(x.s)} ${x.t}`).join("\n"):"・なし"}\n\n■ 対応したこと\n${a.length?a.map(x=>"・"+x).join("\n"):"・（対応すると、ここに入ります）"}\n\n■ 残っていること\n${t.length?t.slice(0,6).map(x=>"・"+x.t.replace("　","：")).join("\n"):"・なし"}`;}
+function copy(t,m){(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast(m),()=>toast("コピーできませんでした。文字を選んでコピーしてください"));}
+
+// ── 反響
+const QS={new:["返信前","a"],fix:["内覧の予約済み","o"],ask:["日時の返事待ち",""],no:["見送り",""]};
+function vInq(){if(S.run)return vRun();const q=S.sel&&Q(S.sel);if(q)return vInq1(q);
+ const base=INQ.filter(q=>seeAll()||q.tan===S.who),L=base.filter(q=>S.chip==="all"||q.st===S.chip);
+ const cnt=k=>base.filter(q=>q.st===k).length;
+ return ["反響",`<div class="row" style="margin-bottom:24px;justify-content:space-between"><p class="sub" style="max-width:44em">届いた反響から希望日を読み取り、担当の空き時間に内覧を仮予約します。返信と予約の確定は担当者が行います。</p><button class="btn" id="t_try" onclick="tryDlg()">反響の受信を試す</button></div>
+ ${chips([["all",`すべて ${base.length}`],["new",`返信前 ${cnt("new")}`],["ask",`返事待ち ${cnt("ask")}`],["fix",`予約済み ${cnt("fix")}`],["no",`見送り ${cnt("no")}`]],mine())}
+ ${L.length?`<div class="list" id="t_list"><table><thead><tr><th>受付</th><th>お客様</th><th class="hs">経路</th><th>内覧</th><th>担当</th><th>状況</th></tr></thead><tbody>${L.map(q=>`<tr class="go" tabindex="0" onclick="open_('inq',${q.id})" onkeydown="if(event.key==='Enter')this.click()"><td class="nw">${fd(q.d)}<span class="sub">${q.t}</span></td><td><b>${esc(q.r.name?q.r.name+" 様":"お名前の確認が必要")}</b><span class="sub">${q.r.prop?P(q.r.prop).name:"物件が未特定"}</span></td><td class="hs">${esc(q.src)}</td><td class="${q.st==="new"?"me":""}">${q.st==="no"?"—":q.slot?`${fd(q.slot.d)} ${hm(q.slot.s)}`:"希望日の確認が必要"}</td><td class="nw">${STAFF[q.tan]}</td><td>${pill(...QS[q.st])}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">この状況の反響はありません。</div>`}`];}
+function markRaw(q){let s=esc(q.text);const h=[...new Set(q.r.hit.map(x=>esc(x.trim())).filter(x=>x.length>1||/値/.test(x)))].sort((a,b)=>b.length-a.length);if(!h.length)return s;
+ return s.replace(new RegExp(h.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g"),m=>`<mark>${m}</mark>`);}
+function tline(q){const d=q.slot.d,w=q.r.wish.find(x=>x.d===d),pc=h=>(h-10)/8*100,ed=q.st==="new";
+ return `<div class="tline"><div class="tl-in"><div class="tl-h"><div></div><div>${[10,11,12,13,14,15,16,17].map(h=>`<span>${h}:00</span>`).join("")}</div></div>${SALES.map(s=>`<div class="tl-r"><span>${STAFF[s]}${P(q.r.prop).tan===s?"<small>物件の担当</small>":""}</span><div class="trk">${w&&q.r.band?`<div class="band" style="left:${pc(w.a)}%;width:${pc(w.b)-pc(w.a)}%"></div>`:""}${ed?Array.from({length:15},(_,i)=>10+i*.5).filter(h=>free(s,d,h,h+1,q.ev)).map(h=>`<button class="sl" style="left:${pc(h)}%;width:6.25%" aria-label="${STAFF[s]} ${hm(h)}に変更" title="${hm(h)}に変更" onclick="moveSlot(${q.id},'${s}','${d}',${h})"></button>`).join(""):""}${EV.filter(e=>e.w===s&&e.d===d).map(e=>`<div class="ev ${e.id===q.ev?(q.st==="fix"?"fix":"kari"):""}" style="left:${pc(e.s)}%;width:calc(${(e.e-e.s)/8*100}% - 2px)" title="${esc(e.t)}">${e.id===q.ev?(q.st==="fix"?"予約済み":"仮予約")+"<br>"+hm(e.s)+"〜":esc(e.t)}</div>`).join("")}</div></div>`).join("")}</div></div>`;}
+function vInq1(q){const r=q.r,p=r.prop?P(r.prop):null,ed=q.st==="new",miss=t=>`<span class="pill w">${t}</span>`;
+ const wish=r.wish.length?r.wish.map(w=>fd(w.d)+(r.band?` ${hm(w.a)}〜${hm(w.b)}`:"")).join("、"):"";
+ return [esc(r.name?r.name+" 様":"お名前の確認が必要")+(r.name?"の反響":"（反響）"),back("反響の一覧に戻る")+`<div class="row sub" style="margin:0 0 24px">${pill(...QS[q.st])}<span>${esc(q.src)}　${fd(q.d)} ${q.t} 受付　${STAFF[q.tan]}</span></div>
+ <div class="two sec"><section><h2 class="h2">届いた内容 <small>色の付いた所を読み取り</small></h2><div class="raw">${markRaw(q)}</div></section>
+ <section><h2 class="h2">読み取った内容</h2><dl class="kv"><dt>お名前</dt><dd>${r.name?esc(r.name)+" 様":miss("確認が必要")}</dd><dt>連絡先</dt><dd>${[r.tel,r.mail].filter(Boolean).map(esc).join("<br>")||miss("確認が必要")}</dd><dt>物件</dt><dd>${p?`<button class="link" onclick="open_('prop',${p.id})">${p.name}</button><br><span class="sub">${man(p.price)}・${p.lay}・${p.sta} 徒歩${walk(p)}分</span>`:`<select aria-label="物件を選ぶ" onchange="pickProp(${q.id},this.value)"><option value="">物件を選ぶ</option>${PROPS.filter(x=>x.st==="販売中").map(x=>`<option value="${x.id}">${x.name}</option>`).join("")}</select>`}</dd><dt>希望の日時</dt><dd>${wish||miss("確認が必要")}</dd>${r.fam?`<dt>来られる方</dt><dd>${esc(r.fam)}</dd>`:""}<dt>ご相談</dt><dd>${r.topic.length?r.topic.join("、"):"—"}</dd></dl></section></div>
+ ${q.slot&&q.st!=="no"?`<section class="sec" id="t_slot"><h2>${ed?"内覧の仮予約":"内覧の予約"} <small>${fd(q.slot.d)} ${hm(q.slot.s)}〜${hm(q.slot.s+1)}　${STAFF[q.slot.w]}</small></h2><div class="box">${ed?`<div class="row" style="margin-bottom:16px"><label class="sub">日にち <input type="date" id="sd" value="${q.slot.d}" min="${key(dd(1))}" onchange="moveDay(${q.id},this.value)"></label><span class="sub">空いている所を押すと、時間と担当を変更できます</span></div>`:""}${tline(q)}</div></section>`:""}
+ ${q.cand&&!q.slot&&ed?`<section class="sec"><h2>ご案内できる日時</h2><div class="row">${q.cand.map((c,i)=>`<button class="btn g" onclick="useCand(${q.id},${i})">${fd(c.d)} ${hm(c.s)}</button>`).join("")}</div><p class="sub" style="margin-top:8px">お客様の返事が届いたら、日時を押すと内覧の予約になります。</p></section>`:""}
+ ${q.st==="no"?"":`<section class="sec" id="t_reply"><h2>返信文</h2><textarea id="rp" rows="17" aria-label="返信文" ${ed?"":"readonly"} oninput="Q(${q.id}).reply=this.value">${esc(q.reply)}</textarea>${ed&&p?`<div class="row" style="margin-top:16px"><button class="btn" onclick="fixInq(${q.id})">${q.slot?"内覧を確定して返信する":"返信する"}</button><button class="btn g" onclick="dropInq(${q.id})">見送りにする</button></div>`:q.cust?`<div class="row" style="margin-top:16px"><button class="btn g" onclick="open_('cust','${q.cust}')">お客様のページを開く</button></div>`:""}</section>`}`];}
+function moveSlot(id,w,d,s){const q=Q(id),e=EV.find(x=>x.id===q.ev);Object.assign(e,{w,d,s,e:s+1});q.slot={w,d,s,fit:q.r.wish.some(x=>x.d===d&&s>=x.a&&s<x.b)};q.tan=w;q.reply=replyOf(q);const x=scrollY;render();scrollTo(0,x);toast(`仮予約を${fd(d)} ${hm(s)} ${STAFF[w]}に変更しました`);}
+function moveDay(id,d){const q=Q(id);if(!d||d<=TODAY){toast("明日以降の日にちを選んでください");return render();}if(closed(un(d))){toast("定休日のため選べません。別の日にちを選んでください");return render();}
+ for(const w of [q.slot.w,...SALES.filter(x=>x!==q.slot.w)])for(const from of [q.slot.s,10])for(let h=from;h<=17;h+=.5)if(free(w,d,h,h+1,q.ev))return moveSlot(id,w,d,h);toast("この日は空いている時間がありません");render();}
+function pickProp(id,v){if(!v)return;const q=Q(id);q.r.prop=+v;q.r.miss=q.r.miss.filter(x=>x!=="物件");const s=findSlot(q.r,BASE);q.tan=P(v).tan;if(q.r.wish.length&&s){q.slot=s;q.tan=s.w;q.ev=put(s.w,s.d,s.s,1,`内覧 ${q.r.name||"お客様"} 様`,{k:"kari",q:q.id,p:+v}).id;}else q.cand=candidates(q.r);q.reply=replyOf(q);render();toast("物件を登録しました");}
+function useCand(id,i){const q=Q(id),c=q.cand[i];q.slot={...c,fit:true};q.r.wish=[{d:c.d,a:c.s,b:c.s+1}];q.ev=put(c.w,c.d,c.s,1,`内覧 ${q.r.name||"お客様"} 様`,{k:"kari",q:q.id,p:q.r.prop}).id;q.tan=c.w;q.reply=replyOf(q);render();toast("内覧を仮予約しました");}
+function fixInq(id){const q=Q(id),r=q.r,n=(r.name||"お客様")+" 様";
+ if(!q.slot){q.st="ask";note(`${n}へ内覧の候補日を返信`);render();toast("返信しました（サンプルのため送信はされません）");return;}
+ EV.find(e=>e.id===q.ev).k="fix";q.st="fix";const p=P(r.prop),cid="q"+q.id;
+ CUST.unshift({id:cid,name:n,tan:q.tan,st:0,prop:p.id,seen:[],fam:r.fam||"",tel:r.tel||"",mail:r.mail||"",want:{lay:+p.lay[0],max:Math.ceil(p.price*1.05/100)*100,sta:p.sta,walk:Math.max(10,walk(p)),kind:p.kind.includes("戸建")?"戸建":"マンション"},fin:{own:300,inc:600,rate:1,yr:35},react:"",log:[{d:q.d,t:q.t,k:"メール",dir:"受信",x:q.text},{d:TODAY,t:"本日",k:"メール",dir:"送信",x:q.reply}]});
+ EV.find(e=>e.id===q.ev).c=cid;q.cust=cid;note(`${n}の内覧を${fd(q.slot.d)} ${hm(q.slot.s)}で確定し、返信`);render();scrollTo(0,0);toast("内覧を確定し、返信しました（サンプルのため送信はされません）");}
+function dropInq(id){const q=Q(id);EV=EV.filter(e=>e.id!==q.ev);q.st="no";q.slot=null;note(`${q.r.name||"お客様"} 様の反響を見送り`);render();toast("見送りにしました");}
+function tryDlg(i=0){const d=$("dlg");d.innerHTML=`<h2>反響の受信を試す</h2><p class="sub" style="margin-bottom:12px">例を選ぶか、文章を書き換えて「受信する」を押してください。</p><div class="chips">${TRY.map((t,k)=>`<button aria-pressed="${k===i}" onclick="tryDlg(${k})">${t[0]}</button>`).join("")}</div><textarea id="tx" rows="9" aria-label="反響の文章">${esc(TRY[i][1]())}</textarea><div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn g" onclick="$('dlg').close()">閉じる</button><button class="btn" onclick="runTry()">受信する</button></div>`;if(!d.open)d.showModal();}
+let runT;
+function runTry(){const t=$("tx").value.trim();if(!t){toast("文章を入力してください");return;}$("dlg").close();S.run={t,n:0};S.view="inq";S.sel=null;render();scrollTo(0,0);clearInterval(runT);
+ runT=setInterval(()=>{if(!S.run)return clearInterval(runT);S.run.n++;if(S.run.n<4)return render();clearInterval(runT);S.run=null;const q=receive(TRY[2][1]()===t?"メール":"ポータルサイトA",t,dd(0),"10:00");if(S.view!=="inq")return render();S.sel=q.id;render();scrollTo(0,0);toast(q.slot?"反響を受信し、内覧を仮予約しました":"反響を受信しました。確認が必要な項目があります");},matchMedia("(prefers-reduced-motion:reduce)").matches?150:750);}
+function vRun(){return ["反響を受信中",`<div class="two"><section><h2 class="h2">届いた内容</h2><div class="raw">${esc(S.run.t)}</div></section><section><h2 class="h2">処理の状況</h2><ul class="proc">${["内容を読み取る","担当の空き時間を調べる","内覧を仮予約する","返信文を作成する"].map((x,i)=>`<li class="${i<S.run.n?"done":i===S.run.n?"now":""}">${x}</li>`).join("")}</ul></section></div>`];}
+
+// ── 内覧予定
+function vCal(){const st=add(BASE,S.wk*7),D=Array.from({length:7},(_,i)=>add(st,i));
+ return ["内覧予定",`<div class="chips" id="t_wk"><button onclick="set('wk',${S.wk-1})" ${S.wk<=0?"disabled":""}>前の週</button><button onclick="set('wk',${S.wk+1})" ${S.wk>=3?"disabled":""}>次の週</button>${mine()}<span class="row sub" style="margin-left:auto">${pill("仮予約","a")}${pill("予約済み","o")}</span></div>
+ <div class="week">${D.map(d=>{const L=EV.filter(e=>e.d===key(d)&&(seeAll()||e.w===S.who)).sort((a,b)=>a.s-b.s);return `<div class="${closed(d)?"off":""} ${key(d)===TODAY?"td":""}"><h3>${fd(d)}</h3>${closed(d)?`<p class="sub" style="padding:0 4px">定休日</p>`:L.map(e=>{const f=e.q&&Q(e.q)?`open_('inq',${e.q})`:e.c?`open_('cust','${e.c}')`:e.p?`open_('prop',${e.p})`:"";return `<${f?`button onclick="${f}"`:"div"} class="we ${e.k==="other"?"":e.k}"><b>${hm(e.s)}〜${hm(e.e)}</b>${esc(e.t)}${seeAll()?`<br><span class="sub">${STAFF[e.w]}</span>`:""}</${f?"button":"div"}>`;}).join("")||`<p class="sub" style="padding:0 4px">予定なし</p>`}</div>`;}).join("")}</div>`];}
+
+// ── 物件
+function vProp(){const p=S.sel&&P(S.sel);if(p)return vProp1(p);
+ const f=S.find.trim(),need=p=>p.st==="販売中"&&(checkOld(p)||adN(p)||p.miss.length);
+ const base=PROPS.filter(p=>seeAll()||p.tan===S.who),L=base.filter(p=>(S.chip==="all"||(S.chip==="need"?need(p):p.st===S.chip))&&(!f||[p.name,p.addr,p.sta,p.lay,p.kind].join(" ").includes(f)));
+ return ["物件",chips([["all",`すべて ${base.length}`],["販売中",`販売中 ${base.filter(p=>p.st==="販売中").length}`],["need",`確認が必要 ${base.filter(need).length}`]],mine()+search("物件名・駅・間取りで探す"))+(L.length?`<div class="list" id="t_plist"><table><thead><tr><th>物件</th><th></th><th class="r">価格</th><th>交通</th><th class="r hs">反響</th><th>確認が必要なこと</th><th class="hs">担当</th></tr></thead><tbody>${L.map(p=>{const n=[adN(p)?`広告の表現 ${adN(p)}件`:"",checkOld(p)?"販売状況の確認":"",p.st==="販売中"&&p.miss.length?`写真の不足 ${p.miss.length}か所`:""].filter(Boolean);return `<tr class="go" tabindex="0" onclick="open_('prop',${p.id})" onkeydown="if(event.key==='Enter')this.click()"><td style="width:124px"><div class="thumb">${plan(p.plan,false)}</div></td><td><b>${p.name}</b><span class="sub">${p.kind}・${p.lay}・${p.size}㎡</span></td><td class="r"><b>${yen(p.price)}</b>万円</td><td>${p.sta}<span class="sub">徒歩${walk(p)}分</span></td><td class="r hs">${INQ.filter(q=>q.r.prop===p.id).length}件</td><td>${p.st!=="販売中"?pill(p.st):n.length?n.map(x=>pill(x,"w")).join(" "):"—"}</td><td class="hs nw">${STAFF[p.tan]}</td></tr>`;}).join("")}</tbody></table></div>`:`<div class="empty">当てはまる物件はありません。条件を変えて探してください。</div>`)];}
+const tabs=o=>`<div class="tabs" role="tablist">${o.map(([k,t])=>`<button role="tab" aria-selected="${S.tab===k}" onclick="S.edit=false;set('tab','${k}')">${t}</button>`).join("")}</div>`;
+function specs(p){return [["所在地",p.addr],["交通",`${p.sta} 徒歩${walk(p)}分（${p.dist.toLocaleString()}m）`],["間取り",p.lay],[p.land?"建物面積":"専有面積",p.size+"㎡"],p.land?["土地面積",p.land+"㎡"]:["バルコニー",p.bal+"㎡"],["築年月",`${p.built[0]}年${p.built[1]}月`],[p.land?"構造":"所在階",p.fl],...(p.land?[["建ぺい率・容積率",`${p.bcr}・${p.far}`],["前面道路",p.road]]:[["管理費",`月額 ${p.fee.toLocaleString()}円`],["修繕積立金",`月額 ${p.rep.toLocaleString()}円`],["駐車場",p.park]]),["用途地域",p.zone],["設備・特長",p.feat.join("、")]];}
+function vProp1(p){S.tab=S.tab||"info";const n=adN(p);let b="";
+ if(S.tab==="info")b=S.edit?`<div class="box"><div class="form"><label>価格（万円）<input type="number" id="f_price" value="${p.price}"></label><label>駅までの距離（m）<input type="number" id="f_dist" value="${p.dist}"></label>${p.land?"":`<label>管理費（月額・円）<input type="number" id="f_fee" value="${p.fee}"></label><label>修繕積立金（月額・円）<input type="number" id="f_rep" value="${p.rep}"></label>`}<label>販売状況<select id="f_st">${["販売中","申込中","契約済み"].map(x=>`<option ${x===p.st?"selected":""}>${x}</option>`).join("")}</select></label><label class="w">設備・特長（「、」で区切る）<input type="text" id="f_feat" value="${esc(p.feat.join("、"))}"></label></div><div class="row" style="margin-top:20px"><button class="btn" onclick="saveProp(${p.id})">保存</button><button class="btn g" onclick="set('edit',false)">キャンセル</button></div></div>`
+  :`<div class="two"><section><h2 class="h2">物件の情報 <button class="btn g s" onclick="set('edit',true)">編集</button></h2><dl class="kv">${specs(p).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("")}</dl></section><section><h2 class="h2">掲載の準備</h2><ul class="chk" style="margin-top:0"><li>${checkOld(p)?pill("確認が必要","w"):pill("確認済み","o")}<div style="flex:1">販売状況の確認<br><span class="sub">最後の確認：${p.chk?p.chk+"日前":"本日"}</span></div>${p.chk?`<button class="btn g s" onclick="confirmProp(${p.id})">売主側に確認済み</button>`:""}</li><li>${p.miss.length?pill("不足","w"):pill("そろっています","o")}<div>写真<br><span class="sub">${p.miss.length?p.miss.join("・")+"の写真がありません":"必要な場所の写真があります"}</span></div></li><li>${n?pill(n+"件","w"):pill("問題なし","o")}<div style="flex:1">掲載文の表現<br><span class="sub">${n?"直したほうがよい所があります":"制限される用語はありません"}</span></div>${n?`<button class="btn g s" onclick="set('tab','text')">掲載文を開く</button>`:""}</li></ul></section></div>`;
+ if(S.tab==="text"){b=`<div class="two"><section><h2 class="h2">掲載文 <small id="cnt">${p.text.length}字</small></h2><textarea id="pt" rows="9" aria-label="掲載文" oninput="editText(${p.id},this.value)">${esc(p.text)}</textarea><div class="row" style="margin-top:16px"><label class="sub">読む人 <select onchange="S.aud=this.value">${AUD.map(a=>`<option ${a===S.aud?"selected":""}>${a}</option>`).join("")}</select></label><label class="sub">長さ <select onchange="S.len=this.value">${["短め","標準"].map(a=>`<option ${a===S.len?"selected":""}>${a}</option>`).join("")}</select></label><button class="btn" onclick="makeText(${p.id})">物件の情報から作成</button><button class="btn g" onclick="copy($('pt').value,'掲載文をコピーしました')">コピー</button></div></section><section><h2 class="h2">表現の確認</h2><div id="adbox">${adBox(p)}</div></section></div>`;}
+ if(S.tab==="sheet")b=`<div class="row" style="margin-bottom:16px"><button class="btn" onclick="print()">印刷・PDFで保存</button><span class="sub">物件の情報と掲載文から作成（A4横）</span></div>${n?`<p style="margin-bottom:16px">${pill("確認が必要","w")} 掲載文に直したほうがよい表現があります。<button class="link" onclick="set('tab','text')">掲載文を開く</button></p>`:""}<div class="sheetwrap">${sheet(p)}</div>`;
+ if(S.tab==="act"){const q=INQ.filter(q=>q.r.prop===p.id),c=CUST.filter(c=>c.seen.includes(p.id));b=`<div class="two"><section><h2 class="h2">反響 <small>${q.length}件</small></h2>${q.length?`<ul class="day">${q.map(q=>`<li><time>${fd(q.d)}</time><span><button class="link" onclick="open_('inq',${q.id})">${esc(q.r.name||"お客様")} 様</button>　${pill(...QS[q.st])}</span></li>`).join("")}</ul>`:`<div class="empty">反響はまだありません。</div>`}</section><section><h2 class="h2">内覧したお客様 <small>${c.length}名</small></h2>${c.length?`<ul class="day">${c.map(c=>`<li><button class="link" onclick="open_('cust','${c.id}')">${esc(c.name)}</button><span>${esc(c.prop===p.id?c.react:"ほかの物件と比べて検討中")}</span></li>`).join("")}</ul>`:`<div class="empty">内覧の記録はまだありません。</div>`}</section></div>`;}
+ return [p.name,back("物件の一覧に戻る")+`<div class="phead"><div class="pl">${plan(p.plan)}</div><div><div class="row" style="margin-bottom:8px">${pill(p.kind)}${pill(p.st,p.st==="販売中"?"a":"")}<span class="sub">${STAFF[p.tan]}</span></div><div class="price">${yen(p.price)}<small>万円${p.tax?"（税込）":""}</small></div><p style="margin-top:8px">${p.lay}・${p.size}㎡<br>${p.sta} 徒歩${walk(p)}分<br>${p.addr}</p></div></div>${tabs([["info","物件の情報"],["text",`掲載文${n?`（${n}件）`:""}`],["sheet","販売図面"],["act","反響と内覧"]])}${b}`];}
+function adBox(p){const o=adCheck(p,p.text);return o.length?`<ul class="chk" style="margin-top:0">${o.map(x=>`<li>${pill(x.w,"w")}<div>${x.why}<br><span class="sub">${x.fix}</span></div></li>`).join("")}</ul><p class="sub" style="margin-top:12px">「不動産の表示に関する公正競争規約」第18条などをもとに確認しています。用語は、根拠の資料があれば使える場合があります。</p>`:`<div class="empty">制限される用語や、徒歩の分数の違いは見つかりませんでした。</div>`;}
+function editText(id,v){const p=P(id);p.text=v;$("cnt").textContent=v.length+"字";$("adbox").innerHTML=adBox(p);}
+function makeText(id){const p=P(id);p.text=intro(p,S.aud,S.len);note(`${p.name}の掲載文を作成`);render();toast("掲載文を作成しました");}
+function confirmProp(id){P(id).chk=0;note(`${P(id).name}の販売状況を確認`);render();toast("販売状況の確認を記録しました");}
+function saveProp(id){const p=P(id),n=k=>$(k)?+$(k).value:null;if(!(n("f_price")>0)||!(n("f_dist")>0)){toast("価格と距離は、1以上の数字を入力してください");return;}p.price=n("f_price");p.dist=n("f_dist");if(!p.land){p.fee=Math.max(0,n("f_fee"));p.rep=Math.max(0,n("f_rep"));}p.st=$("f_st").value;p.feat=$("f_feat").value.split(/[、,]/).map(x=>x.trim()).filter(Boolean);S.edit=false;note(`${p.name}の情報を変更`);render();toast("保存しました。販売図面と資金計画にも反映しました");}
+function sheet(p){return `<div class="sheet"><div class="sh"><div><span class="sub">${p.kind}・${p.lay}</span><h3>${p.name}</h3></div><div class="price">${yen(p.price)}<small>万円${p.tax?"（税込）":""}</small></div></div><div class="sb"><div>${plan(p.plan)}<p style="margin-top:14px">${esc(p.text)}</p></div><div><table><tbody>${specs(p).map(x=>`<tr><td>${x[0]}</td><td>${esc(x[1])}</td></tr>`).join("")}<tr><td>取引態様</td><td>媒介</td></tr></tbody></table></div></div><div class="sf"><div><b>${SHOP.name}</b><br><span class="sub">営業時間 ${SHOP.open}</span></div><div style="text-align:right">担当 ${STAFF[p.tan]}<br><b>${SHOP.tel}</b></div></div></div>`;}
+
+// ── お客様
+function vCust(){const c=S.sel&&C(S.sel);if(c)return vCust1(c);const f=S.find.trim(),base=CUST.filter(c=>seeAll()||c.tan===S.who),L=base.filter(c=>(S.chip==="all"||c.st===+S.chip)&&(!f||[c.name,c.prop?P(c.prop).name:c.past,c.fam].join(" ").includes(f)));
+ const nx=c=>c.st===0?"内覧の準備":c.st===1?(idle(c)>=10?`連絡する（${idle(c)}日あいています）`:"内覧後の検討を待つ"):c.st===2?(c.juDone?"契約の日程を決める":"契約書類をそろえる"):c.st===3?"引渡しの準備":"—";
+ return ["お客様",chips([["all",`すべて ${base.length}`],...STG.map((s,i)=>[String(i),`${s} ${base.filter(c=>c.st===i).length}`])],mine()+search("お名前・物件で探す"))+(L.length?`<div class="list" id="t_clist"><table><thead><tr><th>お客様</th><th>物件</th><th>段階</th><th>次にやること</th><th class="hs">最後の連絡</th><th class="hs">担当</th></tr></thead><tbody>${L.map(c=>`<tr class="go" tabindex="0" onclick="open_('cust','${c.id}')" onkeydown="if(event.key==='Enter')this.click()"><td><b>${esc(c.name)}</b><span class="sub">${esc(c.fam)}</span></td><td>${c.prop?P(c.prop).name:c.past}</td><td>${pill(STG[c.st],c.st===4?"":"a")}</td><td class="${c.st===1&&idle(c)>=10?"me":""}">${nx(c)}</td><td class="hs nw">${fd(last(c).d)}</td><td class="hs nw">${STAFF[c.tan]}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">当てはまるお客様はいません。条件を変えて探してください。</div>`)];}
+function match(c,p){const w=c.want;return [[p.price<=w.max,`予算 ${yen(w.max)}万円以内`],[+p.lay[0]>=w.lay,`${w.lay}LDK以上`],[p.sta===w.sta,w.sta],[walk(p)<=w.walk,`徒歩${w.walk}分以内`],[p.kind.includes(w.kind),w.kind]];}
+function vCust1(c){const p=c.prop&&P(c.prop);S.tab=S.tab||"log";let b="";
+ if(S.tab==="log")b=`<div class="two"><section><h2 class="h2">これまでの記録</h2><ul class="log">${[...c.log].reverse().map(l=>`<li><div class="lh"><span>${fd(l.d)} ${l.t==="本日"?"":l.t}</span>${pill(l.k+(l.dir==="記録"?"":"・"+l.dir),l.dir==="受信"?"a":"")}</div><p>${esc(l.x)}</p></li>`).join("")}</ul></section><section><h2 class="h2">メール</h2><textarea id="ml" rows="11" aria-label="メールの本文" oninput="S.draft=this.value">${esc(S.draft||mailOf(c))}</textarea><div class="row" style="margin:12px 0 32px"><button class="btn" onclick="sendMail('${c.id}')">送信</button></div><h2 class="h2">内覧・電話の記録</h2><textarea id="mm" rows="4" aria-label="記録の内容" placeholder="例：日当たりを気に入られた。管理費が気になるとのこと。"></textarea><div class="row" style="margin-top:12px"><button class="btn g" onclick="addLog('${c.id}','内覧')">内覧として記録</button><button class="btn g" onclick="addLog('${c.id}','電話')">電話として記録</button></div></section></div>`;
+ if(S.tab==="want"){const L=PROPS.filter(x=>x.st==="販売中").map(x=>[x,match(c,x)]).sort((a,b)=>b[1].filter(y=>y[0]).length-a[1].filter(y=>y[0]).length||a[0].price-b[0].price).slice(0,5),w=c.want;
+  b=`<section class="sec"><h2 class="h2">希望の条件 <small>変更すると、下の物件も変わります</small></h2><div class="row"><label class="sub">予算（万円） <input type="number" step="100" style="width:110px" value="${w.max}" onchange="wantSet('${c.id}','max',+this.value)"></label><label class="sub">間取り <select onchange="wantSet('${c.id}','lay',+this.value)">${[1,2,3,4].map(n=>`<option value="${n}" ${n===w.lay?"selected":""}>${n}LDK以上</option>`).join("")}</select></label><label class="sub">駅 <select onchange="wantSet('${c.id}','sta',this.value)">${["さくら野駅","東さくら野駅"].map(n=>`<option ${n===w.sta?"selected":""}>${n}</option>`).join("")}</select></label><label class="sub">徒歩 <select onchange="wantSet('${c.id}','walk',+this.value)">${[5,7,8,10,12,15].concat([5,7,8,10,12,15].includes(w.walk)?[]:w.walk).sort((a,b)=>a-b).map(n=>`<option value="${n}" ${n===w.walk?"selected":""}>${n}分以内</option>`).join("")}</select></label><label class="sub">種類 <select onchange="wantSet('${c.id}','kind',this.value)">${["マンション","戸建"].map(n=>`<option ${n===w.kind?"selected":""}>${n}</option>`).join("")}</select></label></div></section>
+  <section><h2 class="h2">条件に近い物件</h2><div class="list"><table><thead><tr><th>物件</th><th></th><th class="r">価格</th><th>条件との一致</th><th></th></tr></thead><tbody>${L.map(([x,m])=>`<tr><td style="width:124px"><div class="thumb">${plan(x.plan,false)}</div></td><td><button class="link" onclick="open_('prop',${x.id})">${x.name}</button><span class="sub">${x.lay}・${x.sta} 徒歩${walk(x)}分</span></td><td class="r"><b>${yen(x.price)}</b>万円</td><td>${m.every(y=>y[0])?pill("すべて一致","o"):`${pill(`${m.filter(y=>y[0]).length}/5 一致`,"")}<span class="sub">合わない点：${m.filter(y=>!y[0]).map(y=>y[1]).join("、")}</span>`}${c.seen.includes(x.id)?`<span class="sub">内覧済み</span>`:""}</td><td><button class="btn g s" onclick="offer('${c.id}',${x.id})">案内のメールを作成</button></td></tr>`).join("")}</tbody></table></div></section>`;}
+ if(S.tab==="fin")b=vFin(c);
+ if(S.tab==="docs")b=vDocs(c);
+ if(S.edit)b=`<div class="box"><h2 class="h2">お客様の情報の編集</h2><div class="form">${[["name","お名前"],["fam","ご家族"],["tel","電話番号"],["mail","メール"]].map(x=>`<label>${x[1]}<input type="text" id="c_${x[0]}" value="${esc(c[x[0]])}"></label>`).join("")}<label>段階<select id="c_st">${STG.map((s,i)=>`<option value="${i}" ${i===c.st?"selected":""}>${s}</option>`).join("")}</select></label><label>担当<select id="c_tan">${SALES.map(s=>`<option value="${s}" ${s===c.tan?"selected":""}>${STAFF[s]}</option>`).join("")}</select></label></div><div class="row" style="margin-top:20px"><button class="btn" onclick="saveCust('${c.id}')">保存</button><button class="btn g" onclick="set('edit',false)">キャンセル</button></div></div>`;
+ return [esc(c.name),back("お客様の一覧に戻る")+`<div class="box"><div class="row" style="justify-content:space-between"><div><b>${p?`<button class="link" onclick="open_('prop',${p.id})">${p.name}</button>`:c.past}</b><p class="sub">${esc([c.fam,STAFF[c.tan]].filter(Boolean).join("／"))}</p></div><div class="row"><span>${esc(c.tel)}</span><button class="btn g s" onclick="toast('サンプルのため、電話は発信されません')">電話をかける</button><button class="btn g s" onclick="set('edit',true)">編集</button></div></div><ol class="steps">${STG.map((s,i)=>`<li class="${i<c.st?"d":i===c.st?"c":""}">${s}</li>`).join("")}</ol></div>${tabs([["log","やりとり"],["want","希望条件と物件"],["fin","資金計画"],["docs","契約書類"]])}${b}`];}
+function mailOf(c){const p=c.prop&&P(c.prop),n=c.name;const t=c.st===0?`${p.name}の内覧のご予約をいただき、ありがとうございます。当日は現地でお待ちしております。`:c.st===1?`先日は${p.name}の内覧にお越しいただき、ありがとうございました。\n\nその後、ご検討の状況はいかがでしょうか。資金計画のご相談や、2回目の内覧も承ります。ご都合のよい日時をお知らせください。`:c.st===2?"ご契約に向けた書類の準備を進めております。未提出の書類がございましたら、ご用意をお願いいたします。":c.st===3?"引渡しの日程についてご連絡いたします。ご都合のよい日をお知らせください。":"お引渡しのあと、お住まいで気になる点はございませんか。設備の不具合などがございましたら、お知らせください。";
+ return `${n}\n\nお世話になっております。\n${SHOP.name}の${STAFF[c.tan]}です。\n\n${t}\n\nどうぞよろしくお願いいたします。`;}
+function pushLog(c,k,dir,x){c.log.push({d:TODAY,t:"本日",k,dir,x});}
+function sendMail(id){const c=C(id),v=$("ml").value.trim();if(!v){toast("本文を入力してください");return;}pushLog(c,"メール","送信",v);S.draft="";note(`${c.name}へメール`);render();toast("記録に追加しました（サンプルのため送信はされません）");}
+function addLog(id,k){const c=C(id),v=$("mm").value.trim();if(!v){toast("記録の内容を入力してください");$("mm").focus();return;}pushLog(c,k,"記録",v);if(k==="内覧"&&c.prop){if(!c.seen.includes(c.prop))c.seen.push(c.prop);c.react=v;if(c.st===0)c.st=1;}note(`${c.name}：${k}　${v}`);render();toast(`${k}の記録を追加しました。日報にも入ります`);}
+function wantSet(id,k,v){if(k==="max"&&!(v>0)){toast("予算は、1以上の数字を入力してください");return render();}C(id).want[k]=v;const y=scrollY;render();scrollTo(0,y);}
+function offer(id,pid){const c=C(id),p=P(pid),ok=match(c,p).filter(x=>x[0]).map(x=>x[1]);S.draft=`${c.name}\n\nお世話になっております。\n${SHOP.name}の${STAFF[c.tan]}です。\n\nご希望の条件に近い物件をご案内します。\n\n　${p.name}\n　${yen(p.price)}万円／${p.lay}／${p.size}㎡\n　${p.sta} 徒歩${walk(p)}分\n${ok.length?`\nご希望の条件のうち、「${ok.join("」「")}」に合っています。\n`:""}\nご覧になりたい場合は、ご都合のよい日時をお知らせください。\n\nどうぞよろしくお願いいたします。`;S.tab="log";render();scrollTo(0,0);toast("案内のメールを作成しました");}
+function saveCust(id){const c=C(id);if(!$("c_name").value.trim()){toast("お名前を入力してください");return;}for(const k of["name","fam","tel","mail"])c[k]=$("c_"+k).value.trim();const s=+$("c_st").value;c.tan=$("c_tan").value;c.st=s;if(c.prop&&(s===2||s===3)&&!c.ju){c.docs=DOCS.map(n=>[n,false]);c.ju=juyo(P(c.prop)).map(x=>({n:x[0],v:x[1],src:x[2],why:x[3]||"",ok:false}));c.juDone=false;}S.edit=false;note(`${c.name}の情報を変更`);render();toast("保存しました");}
+
+// 資金計画
+function vFin(c){const id=c.finp||c.prop||1,p=P(id),f=c.fin;return `<div class="fin"><section><h2 class="h2">条件</h2><div class="fld"><span>物件</span><span></span><select onchange="C('${c.id}').finp=+this.value;C('${c.id}').fin.etc=undefined;render()">${PROPS.filter(x=>x.st==="販売中"||x.id===c.prop).map(x=>`<option value="${x.id}" ${x.id===id?"selected":""}>${x.name}（${yen(x.price)}万円）</option>`).join("")}</select></div>${[["own","自己資金","万円",0,2000,10],["inc","世帯の年収","万円",200,2000,10],["rate","金利（年・仮の値）","％",.1,4,.05],["yr","返済期間","年",10,35,1],["etc","そのほかの諸費用（概算）","万円",0,400,5]].map(x=>`<div class="fld"><label for="n_${x[0]}">${x[1]}</label><span class="u"><input type="number" id="n_${x[0]}" min="${x[3]}" max="${x[4]}" step="${x[5]}" value="${f[x[0]]??Math.round(p.price*.04)}" oninput="finSet('${c.id}','${x[0]}',this)">${x[2]}</span><input type="range" id="r_${x[0]}" aria-label="${x[1]}" min="${x[3]}" max="${x[4]}" step="${x[5]}" value="${f[x[0]]??Math.round(p.price*.04)}" oninput="finSet('${c.id}','${x[0]}',this)"></div>`).join("")}</section><section class="box" id="finout">${finOut(c)}</section></div>`;}
+function finOut(c){const p=P(c.finp||c.prop||1),z=finance(p,c.fin);return `<p class="sub">毎月の支払い（試算）</p><p class="big">${yen(z.all)}<small>円</small></p><dl class="kv" style="margin-top:16px"><dt>ローン返済</dt><dd>${yen(z.mon)}円</dd>${p.fee?`<dt>管理費など</dt><dd>${yen(z.run)}円（管理費・修繕積立金）</dd>`:""}<dt>返済の割合</dt><dd>${z.ratio.toFixed(1)}％（年収に対するローン返済）</dd><dt>借入額</dt><dd>${man(z.loan)}</dd></dl><h3 style="font-size:15px;margin:24px 0 4px">必要な資金の内訳</h3><dl class="kv"><dt>物件の価格</dt><dd>${man(p.price)}</dd><dt>仲介手数料</dt><dd>${man(z.fee)}（税込の上限額${p.tax?"・税抜の価格で計算":""}）</dd><dt>そのほか</dt><dd>${man(z.etc)}（登記・ローン・火災保険など）</dd><dt>合計</dt><dd><b>${man(z.total)}</b></dd></dl><p class="sub" style="margin-top:12px">元利均等返済・ボーナス返済なしの試算です。実際の金利と借入額は、金融機関の審査で決まります。</p><div class="row" style="margin-top:16px"><button class="btn g" onclick="finMail('${c.id}')">この内容でメールを作成</button></div>`;}
+function finSet(id,k,el){const v=+el.value;if(!(v>=0)||el.value===""||(k==="yr"&&v<1))return;const c=C(id);c.fin[k]=v;for(const x of["n_","r_"])if($(x+k)!==el)$(x+k).value=v;$("finout").innerHTML=finOut(c);}
+function finMail(id){const c=C(id),p=P(c.finp||c.prop||1),z=finance(p,c.fin);S.draft=`${c.name}\n\nお世話になっております。\n${SHOP.name}の${STAFF[c.tan]}です。\n\n「${p.name}」の資金計画の試算をお送りします。\n\n　物件の価格：${man(p.price)}\n　諸費用を含む合計：${man(z.total)}\n　自己資金：${man(c.fin.own)}\n　借入額：${man(z.loan)}（年${c.fin.rate}％・${c.fin.yr}年の場合）\n　毎月の支払い：${yen(z.all)}円${p.fee?"（管理費・修繕積立金を含む）":""}\n\n金利は仮の値です。実際の条件は、金融機関の審査で決まります。\n\nどうぞよろしくお願いいたします。`;S.tab="log";render();scrollTo(0,0);toast("資金計画のメールを作成しました");}
+
+// 契約書類
+function vDocs(c){if(!c.ju)return `<div class="empty">申込の段階になると、必要な書類と重要事項の下書きが表示されます。</div>`;const left=c.ju.filter(x=>!x.v).length,ok=c.ju.filter(x=>x.ok).length,all=c.ju.length;
+ return `<section class="sec"><h2>重要事項の下書き <small>確認済み ${ok} / ${all}</small></h2><p class="sub" style="margin-bottom:12px">資料から読み取った内容です。空いている項目を記入し、宅地建物取引士が元の資料と照らして確認します。${boss()?"":"確認の欄は、店長（宅地建物取引士）の画面で入力できます。"}</p><div class="list"><table><thead><tr><th>項目</th><th>内容</th><th>元の資料</th><th>確認</th></tr></thead><tbody>${c.ju.map((x,i)=>`<tr><td class="nw"><b>${x.n}</b></td><td>${x.v&&!x.ed?esc(x.v):`${x.why&&!x.v?`<span class="pill w">${x.why}</span> `:""}<input type="text" aria-label="${x.n}の内容" value="${esc(x.v)}" placeholder="内容を記入" onchange="juSet('${c.id}',${i},this.value)">`}</td><td data-l="元の資料">${x.src}</td><td><label class="row nw"><input type="checkbox" ${x.ok?"checked":""} ${!boss()||!x.v||c.juDone?"disabled":""} onchange="juOk('${c.id}',${i},this.checked)" aria-label="${x.n}を確認"><span class="sub">確認</span></label></td></tr>`).join("")}</tbody></table></div><div class="row" style="margin-top:16px"><button class="btn" ${c.juDone||ok<all||!boss()?"disabled":""} onclick="juMake('${c.id}')">${c.juDone?"作成済み":"重要事項説明書を作成"}</button><span class="sub">${c.juDone?"":left?`未記入 ${left}件`:ok<all?"すべての項目を確認すると作成できます":""}</span></div></section>
+ <section class="sec"><h2>受け取る書類 <small>${c.docs.filter(x=>x[1]).length} / ${c.docs.length}</small></h2><ul class="todo">${c.docs.map((x,i)=>`<li style="grid-template-columns:auto minmax(0,1fr) auto"><input type="checkbox" id="d${i}" ${x[1]?"checked":""} onchange="docSet('${c.id}',${i},this.checked)"><label for="d${i}">${x[0]}</label>${x[1]?pill("受け取り済み","o"):pill("未着","w")}</li>`).join("")}</ul></section>`;}
+function juSet(id,i,v){const x=C(id).ju[i];x.v=v.trim();x.ed=true;x.ok=false;note(`${C(id).name}：重要事項「${x.n}」を記入`);const y=scrollY;render();scrollTo(0,y);toast(`「${x.n}」を記入しました`);}
+function juOk(id,i,v){C(id).ju[i].ok=v;const y=scrollY;render();scrollTo(0,y);}
+function juMake(id){const c=C(id);c.juDone=true;note(`${c.name}の重要事項説明書を作成`);render();toast("重要事項説明書を作成しました（サンプルのため書類は出力されません）");}
+function docSet(id,i,v){C(id).docs[i][1]=v;const y=scrollY;render();scrollTo(0,y);}
+
+// ── 社内の質問
+function answer(t){const h=FAQ.map(f=>[f,f[0].filter(k=>t.includes(k)).length]).sort((a,b)=>b[1]-a[1])[0];
+ const p=PROPS.find(p=>t.includes(p.name.split(" ")[0]));
+ if(p&&/価格|いくら|徒歩|駅|管理費|間取り|駐車|状況/.test(t))return [`${p.name}の情報です。\n価格：${man(p.price)}\n間取り：${p.lay}・${p.size}㎡\n交通：${p.sta} 徒歩${walk(p)}分\n${p.fee?`管理費・修繕積立金：月額 ${(p.fee+p.rep).toLocaleString()}円\n駐車場：${p.park}`:`土地：${p.land}㎡`}\n状況：${p.st}`,"物件の情報"];
+ return h[1]?[h[0][2],h[0][3]]:["社内の記録に、当てはまる内容が見つかりませんでした。推測では回答できないため、店長に確認してください。",""];}
+function vFaq(){return ["社内の質問",`<div class="qa"><p class="sub" style="margin-bottom:16px">営業の手引き・会議の記録・物件の情報から答えます。記録にないことは、担当者への確認をご案内します。</p><form class="ask" id="t_ask" onsubmit="ask($('qi').value);return false"><input type="text" id="qi" aria-label="質問" placeholder="質問を入力" autocomplete="off"><button class="btn">質問する</button></form><div class="chips" style="margin:16px 0 32px">${[...FAQ.slice(0,4).map(f=>f[1]),"川辺テラスの管理費はいくらですか","屋根の塗装の保証は何年ですか"].map(q=>`<button onclick="ask(this.textContent)">${q}</button>`).join("")}</div>${[...S.chat].reverse().map(x=>`<p class="q">${esc(x[0])}</p><div class="a">${esc(x[1])}${x[2]?`<small>元の記録：${x[2]}</small>`:""}</div>`).join("")}</div>`];}
+function ask(t){t=t.trim();if(!t)return;const a=answer(t);S.chat.push([t,...a]);render();$("qi").focus({preventScroll:true});}
+
+// ── このサンプルについて
+function about(){menu(false);const d=$("dlg");d.innerHTML=`<h2>このサンプルについて</h2><p style="margin-bottom:12px">不動産の売買仲介の業務を1つにまとめた画面の例です。物件・お客様・記録はすべて架空のもので、メールの送信や電話の発信は行いません。</p><p style="margin-bottom:12px">反響の読み取り、返信文と掲載文の作成、資料の読み取り、質問への回答は、本番ではAIが下書きを作り、担当者が確認して仕上げる形を想定しています。このサンプルでは、決まった規則で動いています。</p><p style="margin-bottom:20px">操作した内容は保存されません。画面を開き直すと元に戻ります。</p><div class="row" style="justify-content:flex-end"><button class="btn" onclick="$('dlg').close()">閉じる</button></div>`;if(!d.open)d.showModal();}
+
+// ── 使い方の案内（画面ごとに初めて開いたときだけ）
+const TOURS={home:[["t_todo","次にやること","反響への返信、連絡のあいたお客様、物件の確認を、優先する順に並べます。ボタンを押すと、その画面が開きます。"],["whoSel","表示する人","営業担当と店長で、見える内容が変わります。"],["t_rep","日報の下書き","予定と対応した内容から、日報の下書きができます。"]],
+ inq:[["t_list","反響の一覧","希望日を読み取り、担当の空き時間に内覧を仮予約した状態で並びます。押すと、返信文まで確認できます。"],["t_try","反響の受信を試す","文章を書き換えて、読み取りから仮予約までの動きを試せます。"]],
+ cal:[["t_wk","週の予定","仮予約と予約済みの内覧が、担当の予定に入ります。予定を押すと詳細が開きます。"]],
+ prop:[["t_plist","物件の一覧","押すと、掲載文の作成と表現の確認、販売図面の印刷ができます。"]],
+ cust:[["t_clist","お客様の一覧","反響から引渡しまでの段階と、次にやることが分かります。押すと、条件に近い物件・資金計画・契約書類が見られます。"]],
+ faq:[["t_ask","社内の質問","質問を入力すると、社内の記録から答えと元の記録を表示します。"]]};
+let TL=[],ti=0;const tk=v=>"fudosanPortalTour_"+v;
+const seen=v=>{try{return localStorage.getItem(tk(v));}catch(e){return 1;}};
+function autoTour(){if(!HP[0]&&!seen(S.view)&&$("tour").hidden)setTimeout(()=>{if(!seen(S.view)&&!S.sel&&!S.run)tour();},350);}
+function tour(){if(S.sel||S.run){S.sel=null;S.run=null;render();}TL=TOURS[S.view].filter(s=>$(s[0]));if(!TL.length)return;ti=0;$("tour").hidden=false;tShow();}
+function tShow(){const s=TL[ti],e=$(s[0]);const tall=e.offsetHeight>innerHeight*.5;e.scrollIntoView({block:tall?"start":"center"});if(tall)scrollBy(0,-72);const r=e.getBoundingClientRect(),o=6,top=Math.max(8,r.top-o),bot=Math.min(tall?innerHeight*.55:innerHeight-8,r.bottom+o);Object.assign($("spot").style,{left:Math.max(4,r.left-o)+"px",top:top+"px",width:Math.min(innerWidth-8,r.width+o*2)+"px",height:bot-top+"px"});
+ const c=$("tcard");c.innerHTML=`<span class="sub">${ti+1} / ${TL.length}</span><h3>${s[1]}</h3><p>${s[2]}</p><div class="row"><button class="link" onclick="tEnd()">スキップ</button><span class="row">${ti?`<button class="btn g s" onclick="ti--;tShow()">戻る</button>`:""}<button class="btn s" id="tn" onclick="${ti<TL.length-1?"ti++;tShow()":"tEnd()"}">${ti<TL.length-1?"次へ":"閉じる"}</button></span></div>`;
+ const h=c.offsetHeight,w=c.offsetWidth;let y=bot+12;if(y+h>innerHeight-12)y=top-h-12;if(y<12)y=innerHeight-h-16;c.style.top=y+"px";c.style.left=Math.min(Math.max(12,r.left),innerWidth-w-12)+"px";$("tn").focus({preventScroll:true});}
+function tEnd(){$("tour").hidden=true;try{localStorage.setItem(tk(S.view),"1");}catch(e){}$("help").focus({preventScroll:true});}
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("tour").hidden)tEnd();else menu(false);});
+addEventListener("resize",()=>{if(!$("tour").hidden)tShow();});
+render();autoTour();
+</script>
+</body>
+</html>
