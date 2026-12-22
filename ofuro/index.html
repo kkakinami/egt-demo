@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>お風呂リフォームの概算（見本）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 白地が中心。青緑は、選んでいる所とボタンだけに使う */
+:root{--ink:#1E2B30;--sub:#566469;--line:#D5DEE0;--mist:#EDF3F4;--teal:#0C666E;--pale:#E6F2F3}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.7 "Noto Sans JP",sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,dl,dd,fieldset{margin:0;padding:0;border:0}
+header{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:16px 40px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;line-height:1.4}
+.tag{font-size:14px;color:var(--sub)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1240px;margin:0 auto;padding:0 40px}
+.see{position:sticky;top:0;align-self:start;padding:24px 48px 24px 0}
+.pic{background:var(--mist);border-radius:12px;overflow:hidden}
+.pic{position:relative}.cap{position:absolute;left:12px;top:10px;padding:1px 9px;border-radius:4px;background:#fff;color:var(--sub);font-size:13px}
+.pic svg{display:block;width:100%;height:min(54vh,440px)}
+.sum{padding-top:16px}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lab{font-size:15px;font-weight:500}
+.tot{font-size:38px;font-weight:700;line-height:1.25;white-space:nowrap}.tot small{font-size:18px;margin-left:2px}
+.dif{min-height:26px;font-size:15px;color:var(--teal);font-weight:500}
+.two{font-size:15px;color:var(--sub)}.two span+span{margin-left:16px}
+.btn{font:700 16px/1.4 "Noto Sans JP",sans-serif;letter-spacing:.02em;padding:13px 22px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+.btn:hover{background:#09525A}.btn.w{background:#fff;color:var(--teal)}.btn.w:hover{background:var(--pale)}
+.btn:focus-visible,.o input:focus-visible+span{outline:3px solid #6FB4BA;outline-offset:2px}
+.sum .btn{width:100%;margin-top:12px}
+.pick{padding:24px 0 64px 8px}
+fieldset{padding:20px 0 24px;border-bottom:1px solid var(--line)}
+legend{font-size:18px;font-weight:700;padding:0;float:left;width:100%;margin-bottom:10px}
+legend+*{clear:both}
+.os{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.o{position:relative;display:block;cursor:pointer}
+.o input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.o>span{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;align-content:center;height:100%;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.o:hover>span{border-color:#8FB3B7}
+.o input:checked+span{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:var(--pale)}
+.o input:disabled{cursor:not-allowed}.o input:disabled+span{background:#F6F8F8;color:var(--sub);border-style:dashed}
+.sw{width:34px;height:34px;border-radius:6px;border:1px solid rgba(30,43,48,.18);grid-row:span 2}
+.no .sw{display:none}.no>span{grid-template-columns:minmax(0,1fr)}
+.o b{font-weight:500;line-height:1.5}.o i{font-style:normal;font-size:14px;color:var(--sub);line-height:1.5}
+.note{margin-top:10px;font-size:15px;color:#8A4B08}
+.out{padding-top:28px}.out h2{font-size:18px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;white-space:nowrap;padding-left:12px}
+tr.s td{font-weight:700}tr.t td{font-weight:700;font-size:18px;border-bottom:0}tr.x td{color:var(--sub);border-bottom:0;padding-top:0}
+.un{margin:24px 0;padding-left:1.2em;font-size:15px}.un li{margin:2px 0}
+dialog{width:min(600px,calc(100vw - 32px));max-height:88vh;border:0;border-radius:12px;padding:28px;color:var(--ink)}
+dialog::backdrop{background:rgba(30,43,48,.45)}
+dialog h2{font-size:20px;outline:0}dialog h3{font-size:16px;margin:18px 0 4px}dialog p{font-size:15px}
+dialog dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);font-size:15px;margin-top:14px}dt,dd{padding:6px 0;border-bottom:1px solid var(--line)}dt{color:var(--sub)}
+dialog ul{padding-left:1.2em;font-size:15px}dialog .btn{margin-top:20px}
+@media(max-width:860px){
+ header{padding:12px 16px}h1{font-size:18px}
+ main{display:block;padding:0 16px}
+ .see{z-index:2;display:grid;grid-template-columns:148px minmax(0,1fr);gap:0 14px;align-items:center;margin:0 -16px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+ .pic svg{height:148px}.cap{left:0;right:0;top:auto;bottom:0;border-radius:0;padding:1px 0;text-align:center;font-size:12px;letter-spacing:0}.sum{padding:0}.row{display:block}.lab{font-size:14px;line-height:1.4}.tot{font-size:27px}.tot small{font-size:15px}
+ .dif{font-size:14px;min-height:22px;line-height:1.5}.two{display:none}.sum .btn{margin-top:6px;padding:9px 8px;font-size:15px}
+ .c3{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{padding:4px 0 48px}fieldset{scroll-margin-top:180px}.o>span{padding:10px;gap:0 9px}.sw{width:28px;height:28px}
+}
+@media print{@page{size:A4;margin:14mm}body{font-size:14px}header{padding:0 0 8px}main{padding:0!important}.see{position:static;display:block;margin:12px 0 0;padding:0;border:0}.pic svg{height:200px}.sum{padding-top:8px}.pick{padding:0}.out{padding-top:12px}td{padding:4px 0}.un{margin:12px 0}.pick fieldset,.btn,.dif,dialog{display:none}main{display:block}.tag{color:#000}}
+</style>
+</head>
+<body>
+<header><h1>お風呂リフォームの概算</h1><p class="tag">見本です。商品と値段はすべて架空です</p></header>
+<main>
+<section class="see" aria-label="選んだお風呂と金額">
+ <div class="pic"><div id="pic"></div><p class="cap">見本・値段は架空</p></div>
+ <div class="sum"><div class="row"><p class="lab">工事込みの概算（税込）</p><p class="tot"><span id="tot"></span><small>円</small></p></div>
+ <div class="row"><p class="dif" id="dif" role="status" aria-live="polite"></p><p class="two"><span>商品 <span id="g"></span>円</span><span>工事 <span id="k"></span>円</span></p></div>
+ <button class="btn" id="ask">この内容で相談する</button></div>
+</section>
+<form class="pick" id="f" onsubmit="return false"></form>
+</main>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh" tabindex="-1" autofocus>担当の方に届く内容</h2><p>見本のため、どこにも送られません。実際の画面では、お名前と連絡先を入れて送ります。</p><div id="db"></div><button class="btn" id="dc">閉じる</button></dialog>
+<script>
+'use strict';
+// ── 値段の表（架空・税込）。g＝商品、k＝工事。「値段表_架空.csv」と同じ数字 ──
+const DATA=[
+ {id:'now',t:'いまのお風呂',o:[{n:'ユニットバス',s:'取り外しと処分',k:90000},{n:'タイル貼り',s:'取りこわしと処分',k:210000}]},
+ {id:'size',t:'広さ',o:[{n:'1216',s:'幅1.2m × 奥行1.6m',g:480000,w:1.2,d:1.6},{n:'1616',s:'幅1.6m × 奥行1.6m',g:560000,w:1.6,d:1.6},{n:'1620',s:'幅1.6m × 奥行2.0m',x:'工事 ＋30,000円',g:640000,k:30000,w:1.6,d:2}],def:1},
+ {id:'wall',t:'正面の壁',o:[{n:'白',g:0,c:'#F7F9F8'},{n:'木目',g:28000,c:'#B98B5E'},{n:'石目',g:42000,c:'#A9ADAC'},{n:'青緑',g:28000,c:'#3F7F86'}]},
+ {id:'tub',t:'浴槽',o:[{n:'まっすぐ',s:'足を伸ばせる形',g:0,c:'#FFFFFF'},{n:'腰かけ付き',s:'半身浴がしやすい形',g:45000,c:'#FFFFFF',ng:'1216'},{n:'人工大理石',s:'つやのある仕上げ',g:88000,c:'#EBDDCB'}]},
+ {id:'floor',t:'床',o:[{n:'標準の床',g:0,c:'#D3D8D8'},{n:'やわらかい床',g:32000,c:'#D9C9B2'},{n:'石目の床',g:24000,c:'#7E8787'}]},
+ {id:'opt',t:'追加の設備',many:1,o:[{n:'浴室乾燥暖房機',s:'電気工事 25,000円を含む',g:98000,k:25000},{n:'手すり',g:14000},{n:'横長の鏡',g:22000},{n:'保温ふた',g:18000}]}];
+const BASE=230000; // 組み立て・給排水・電気（いつも入る工事）
+const $=s=>document.querySelector(s),yen=n=>n.toLocaleString('ja-JP');
+const S={now:0,size:1,wall:0,tub:0,floor:0,opt:[]};
+const D=Object.fromEntries(DATA.map(d=>[d.id,d])),at=id=>D[id].o[S[id]];
+// ── 金額：商品＋工事。どちらも税込の表を足すだけ ──
+function calc(){
+ const G=[['本体（'+at('size').n+'）',at('size').g]],K=[['組み立て・給排水・電気',BASE],[at('now').n+'の'+at('now').s,at('now').k]];
+ for(const id of ['wall','tub','floor'])if(at(id).g)G.push([D[id].t+'（'+at(id).n+'）',at(id).g]);
+ if(at('size').k)K.push(['1620の追加の工事',at('size').k]);
+ for(const i of S.opt){const o=D.opt.o[i];G.push([o.n,o.g]);if(o.k)K.push([o.n+'の電気工事',o.k])}
+ const sum=a=>a.reduce((s,r)=>s+r[1],0),g=sum(G),k=sum(K);
+ return{G,K,g,k,t:g+k,tax:Math.floor((g+k)/11)}}
+// ── お風呂の絵：部屋の寸法（m）から、奥行きのある形に直して描く ──
+function draw(){
+ const {w,d}=at('size'),H=2.1,Z=2.3,E=1.5,U=236,cx=280,cy=150;
+ const p=(x,y,z)=>{const s=U*Z/(z+Z);return[cx+(x-w/2)*s,cy-(y-E)*s]};
+ const q=(pts,a)=>`<polygon points="${pts.map(v=>p(...v).map(n=>n.toFixed(1)).join()).join(' ')}" ${a}/>`;
+ const l=(a,b,s)=>{const[A,B]=[p(...a),p(...b)];return`<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" ${s}/>`};
+ let o='';
+ // 天井・左右の壁
+ o+=q([[0,H,0],[w,H,0],[w,H,d],[0,H,d]],'fill="#FBFCFC"')+q([[0,0,0],[0,H,0],[0,H,d],[0,0,d]],'fill="url(#wl)"')+q([[w,0,0],[w,H,0],[w,H,d],[w,0,d]],'fill="url(#wr)"');
+ for(let z=.8;z<d;z+=.8)o+=l([0,0,z],[0,H,z],'stroke="#C9D3D4"')+l([w,0,z],[w,H,z],'stroke="#C3CED0"');
+ // 正面の壁
+ const wall=S.wall,wc=at('wall').c,[x0,y0]=p(0,H,d),[x1,y1]=p(w,0,d),bw=x1-x0,bh=y1-y0;
+ o+=`<rect x="${x0}" y="${y0}" width="${bw}" height="${bh}" fill="${wc}"/><g clip-path="url(#bk)">`;
+ if(wall===1)for(let i=0;i<Math.round(w/.1);i++){const c=['#B98B5E','#C1956A','#AE8053','#BC9064','#B48658'][(i*3)%5],X=x0+i*bw/Math.round(w/.1);o+=`<rect x="${X}" y="${y0}" width="${bw/Math.round(w/.1)}" height="${bh}" fill="${c}" stroke="#99703F" stroke-opacity=".45" stroke-width=".7"/><path d="M${X+5} ${y0} q4 ${bh*.3} 0 ${bh*.55} t1 ${bh*.45}" fill="none" stroke="#8D6538" stroke-opacity=".3"/>`}
+ if(wall===2)for(let i=0;i<7;i++)o+=`<path d="M${x0-20+i*44} ${y0-8} q${26-i*3} ${bh*.28} ${12+i*4} ${bh*.5} t${34-i*4} ${bh*.55}" fill="none" stroke="${i%2?'#E3E6E5':'#8A908F'}" stroke-opacity=".55" stroke-width="${i%2?2.4:1.1}"/>`;
+ if(wall===3||wall===0){const c=wall?'#2F6A71':'#D3DBDC';for(let y=.3;y<H;y+=.3)o+=l([0,y,d],[w,y,d],`stroke="${c}" stroke-opacity=".7"`);for(let x=.4;x<w-.05;x+=.4)o+=l([x,0,d],[x,H,d],`stroke="${c}" stroke-opacity=".7"`)}
+ o+=`<rect x="${x0}" y="${y0}" width="${bw}" height="${bh}" fill="url(#sh)"/></g>`;
+ // 床
+ const fl=at('floor').c,fj=['#B3BBBB','#C2B095','#677070'][S.floor];
+ o+=q([[0,0,0],[w,0,0],[w,0,d],[0,0,d]],`fill="${fl}"`);
+ const fs=S.floor===1?.4:.2;for(let x=fs;x<w-.01;x+=fs)o+=l([x,0,0],[x,0,d],`stroke="${fj}" stroke-opacity=".75"`);for(let z=fs;z<d;z+=fs)o+=l([0,0,z],[w,0,z],`stroke="${fj}" stroke-opacity=".75"`);
+ o+=q([[w*.42,.002,.42],[w*.58,.002,.42],[w*.58,.002,.56],[w*.42,.002,.56]],'fill="#9AA5A6" stroke="#7E898A"');
+ // 鏡・台・水栓・シャワー（左の壁）
+ const wide=S.opt.includes(2),m=wide?[.12,.86,1.02,1.52]:[.42,.74,.98,1.72];
+ o+=q([[0,m[2],m[0]],[0,m[3],m[0]],[0,m[3],m[1]],[0,m[2],m[1]]],'fill="url(#mi)" stroke="#8FA0A3" stroke-width="1.5"');
+ o+=q([[0,.78,.12],[.2,.78,.12],[.2,.78,.86],[0,.78,.86]],'fill="#fff" stroke="#AEBBBD"')+q([[0,.7,.12],[.2,.7,.12],[.2,.78,.12],[0,.78,.12]],'fill="#DDE4E5" stroke="#AEBBBD"')+q([[.2,.7,.12],[.2,.78,.12],[.2,.78,.86],[.2,.7,.86]],'fill="#CBD5D7" stroke="#AEBBBD"');
+ const st='stroke="#7B8B8E" stroke-linecap="round"';
+ o+=l([.05,.95,.95],[.05,1.9,.95],st+' stroke-width="3.5"')+l([.05,1.8,.95],[.2,1.74,.9],st+' stroke-width="4"')+l([.17,1.77,.9],[.23,1.7,.9],st+' stroke-width="8"')+l([.1,.86,.6],[.24,.86,.6],st+' stroke-width="5"');
+ // 浴槽
+ const a=d-.76,h=.56,c=S.tub===2?['#EBDDCB','#DCCAB3','#C9B498']:['#FFFFFF','#E9EEEF','#CFD9DB'],i=.075;
+ o+=q([[0,0,a],[w,0,a],[w,h,a],[0,h,a]],`fill="${c[1]}" stroke="#B4C0C2"`)+q([[0,h,a],[w,h,a],[w,h,d],[0,h,d]],`fill="${c[0]}" stroke="#B4C0C2"`);
+ const op=[[i,h,a+i],[w-i,h,a+i],[w-i,h,d-i],[i,h,d-i]];
+ o+=`<clipPath id="op">${q(op,'')}</clipPath>`+q(op,`fill="${c[2]}"`)+'<g clip-path="url(#op)">'+q([[0,.47,a-.2],[w,.47,a-.2],[w,.47,d-i],[0,.47,d-i]],'fill="url(#wa)"');
+ if(S.tub===1)o+=q([[0,.47,a-.2],[w*.34,.47,a-.2],[w*.34,.47,d-i],[0,.47,d-i]],'fill="#fff" fill-opacity=".62"')+l([w*.34,.47,a-.2],[w*.34,.47,d-i],'stroke="#7FA9B0" stroke-width="1.5"');
+ o+='</g>'+q(op,'fill="none" stroke="#A3B1B4"');
+ if(S.tub===2)o+=q([[.1,.1,a],[.34,.1,a],[.46,h-.06,a],[.22,h-.06,a]],'fill="#fff" fill-opacity=".38"');
+ // 追加の設備
+ if(S.opt.includes(3)){const L=w*.5;o+=q([[L,h+.03,a+.03],[w-.03,h+.03,a+.03],[w-.03,h+.03,d-.03],[L,h+.03,d-.03]],'fill="#F4F7F7" stroke="#8FA0A3"')+q([[L,h,a+.03],[w-.03,h,a+.03],[w-.03,h+.03,a+.03],[L,h+.03,a+.03]],'fill="#C5D0D2" stroke="#8FA0A3"');for(let x=L+.1;x<w-.05;x+=.1)o+=l([x,h+.03,a+.03],[x,h+.03,d-.03],'stroke="#BAC6C8"')}
+ if(S.opt.includes(1))o+=l([w*.3,.92,d-.05],[w*.72,.92,d-.05],'stroke="#5F4327" stroke-width="7" stroke-linecap="round"')+l([w*.3,.925,d-.05],[w*.72,.925,d-.05],'stroke="#A57B4F" stroke-width="3.5" stroke-linecap="round"');
+ const[lx,ly]=p(w/2,H,.32);o+=`<ellipse cx="${lx}" cy="${ly}" rx="34" ry="7" fill="#FFF6DC" stroke="#D9D3BE"/>`;
+ if(S.opt.includes(0)){o+=q([[w/2-.27,H,.72],[w/2+.27,H,.72],[w/2+.27,H,1.3],[w/2-.27,H,1.3]],'fill="#E3E9EA" stroke="#7B8B8E" stroke-width="1.5"');for(let z=.84;z<1.25;z+=.1)o+=l([w/2-.2,H,z],[w/2+.2,H,z],'stroke="#7B8B8E" stroke-width="1.8"')}
+ const say=`お風呂の絵。広さ${at('size').n}、正面の壁は${at('wall').n}、浴槽は${at('tub').n}、床は${at('floor').n}`+(S.opt.length?'、'+S.opt.map(n=>D.opt.o[n].n).join('、'):'');
+ $('#pic').innerHTML=`<svg viewBox="30 0 500 512" role="img" aria-label="${say}"><defs>
+ <linearGradient id="wl"><stop offset="0" stop-color="#E9EEEF"/><stop offset="1" stop-color="#F5F8F8"/></linearGradient><linearGradient id="wr"><stop offset="0" stop-color="#F0F4F4"/><stop offset="1" stop-color="#DFE6E8"/></linearGradient>
+ <linearGradient id="sh" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#1E2B30" stop-opacity=".12"/></linearGradient>
+ <linearGradient id="mi" x2="1" y2="1"><stop offset="0" stop-color="#F3F8F9"/><stop offset=".5" stop-color="#C6D6DA"/><stop offset="1" stop-color="#E4EDEF"/></linearGradient>
+ <linearGradient id="wa" x2="1" y2="1"><stop offset="0" stop-color="#BFE0E5"/><stop offset="1" stop-color="#8CC3CB"/></linearGradient>
+ <clipPath id="bk"><rect x="${x0}" y="${y0}" width="${bw}" height="${bh}"/></clipPath></defs>${o}</svg>`}
+// ── 選ぶところ ──
+function form(){
+ $('#f').innerHTML=DATA.map(d=>`<fieldset><legend>${d.t}${d.many?'（いくつでも）':''}</legend><div class="os${d.o.length===3?' c3':''}">${d.o.map((o,i)=>`<label class="o${o.c&&d.id!=='tub'?'':' no'}"><input type="${d.many?'checkbox':'radio'}" name="${d.id}" value="${i}"><span>${o.c&&d.id!=='tub'?`<span class="sw" style="background:${o.c}"></span>`:''}<b>${o.n}</b><i data-i></i></span></label>`).join('')}</div><p class="note" id="n-${d.id}" role="status" hidden></p></fieldset>`).join('')
+ +`<section class="out"><h2>内訳</h2><table id="tb"></table><ul class="un"><li>金額は概算です。現地を見てから確定します。</li><li>柱や土台の傷み、窓の交換、配管の移動の費用は入っていません。</li></ul><button class="btn w" type="button" id="pr">この概算を印刷する</button></section>`}
+function show(){
+ const c=calc();
+ for(const e of document.querySelectorAll('#f input')){const id=e.name,i=+e.value,o=D[id].o[i];e.checked=D[id].many?S.opt.includes(i):S[id]===i;
+  e.disabled=o.ng===at('size').n;
+  const v=id==='now'?o.k:id==='opt'?o.g+(o.k||0):o.g,pr=e.disabled?`広さ${o.ng}では選べません`:id==='now'||id==='size'?yen(v)+'円':v?'＋'+yen(v)+'円':'標準';
+  e.parentNode.querySelector('[data-i]').innerHTML=(o.s&&!e.disabled?o.s+'<br>':'')+pr+(o.x?'<br>'+o.x:'')}
+ $('#tot').textContent=yen(c.t);$('#g').textContent=yen(c.g);$('#k').textContent=yen(c.k);
+ const r=a=>a.map(x=>`<tr><td>${x[0]}</td><td>${yen(x[1])}円</td></tr>`).join('');
+ $('#tb').innerHTML=r(c.G)+`<tr class="s"><td>商品の合計</td><td>${yen(c.g)}円</td></tr>`+r(c.K)+`<tr class="s"><td>工事の合計</td><td>${yen(c.k)}円</td></tr><tr class="t"><td>概算（税込）</td><td>${yen(c.t)}円</td></tr><tr class="x"><td>うち消費税（10%）</td><td>${yen(c.tax)}円</td></tr>`;
+ draw();return c}
+let last;
+$('#f').addEventListener('change',e=>{const x=e.target,id=x.name,i=+x.value;$('#n-tub').hidden=true;
+ if(D[id].many)S.opt=x.checked?[...S.opt,i].sort():S.opt.filter(n=>n!==i);else S[id]=i;
+ // 選べない組み合わせになったら、標準に戻して知らせる
+ if(at('tub').ng===at('size').n){S.tub=0;const n=$('#n-tub');n.textContent='広さ1216では腰かけ付きを選べないため、浴槽を「まっすぐ」に戻しました。';n.hidden=false}
+ const c=show(),df=c.t-last;$('#dif').textContent=df?`前より ${df>0?'＋':'−'}${yen(Math.abs(df))}円`:'金額は変わりません';last=c.t});
+// ── 相談の内容（担当の方に届くもの） ──
+$('#ask').addEventListener('click',()=>{const c=calc(),K=[];
+ K.push(S.now?'柱と土台の傷み（タイル貼りのため）':'いまのお風呂の寸法と、配管の位置');
+ if(S.size===2)K.push('1620が入る広さがあるか');if(S.opt.includes(0))K.push('電気の容量と、専用の配線を引けるか');if(S.opt.includes(1))K.push('手すりを付ける高さ（使う方と一緒に決める）');
+ K.push('材料を運び入れる通り道');
+ $('#db').innerHTML=`<dl>${DATA.map(d=>`<dt>${d.t}</dt><dd>${d.many?S.opt.map(i=>d.o[i].n).join('、')||'なし':at(d.id).n}</dd>`).join('')}<dt>概算（税込）</dt><dd><b>${yen(c.t)}円</b><br>商品 ${yen(c.g)}円<br>工事 ${yen(c.k)}円</dd></dl><h3>現地で確かめること</h3><ul>${K.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ $('#dlg').showModal();$('#dlg').scrollTop=0});
+$('#dc').addEventListener('click',()=>$('#dlg').close());
+form();$('#pr').addEventListener('click',()=>print());last=show().t;
+</script>
+</body>
+</html>
