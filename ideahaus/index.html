@@ -91,7 +91,7 @@ dialog p{margin-bottom:20px;color:var(--sub);font-size:14px}
 .back{display:none}
 @media(max-width:1180px){.two{grid-template-columns:minmax(0,1fr)}.day{height:380px}}
 @media(max-width:860px){
- .hd{height:auto;flex-wrap:wrap;padding:12px 16px 0;gap:4px 12px}.hd .r{gap:12px}.nav{order:3;width:100%;height:46px}.tag{display:none}.btn{padding:8px 14px}
+ .hd{height:auto;flex-wrap:wrap;padding:12px 16px 0;gap:4px 12px}.hd .r{gap:12px}.nav{order:3;width:100%;height:46px}.hd .r{display:contents}.hd .r .btn:first-of-type{margin-left:auto}.tag{order:2;width:100%}.btn{padding:8px 14px}
  .box{grid-template-columns:minmax(0,1fr)}.left{border:0}.box.open .left{display:none}.box:not(.open) .right{display:none}
  .right{padding:16px 16px 48px}.back{display:inline-block;margin-bottom:8px}.ti h2{font-size:21px}.fil,.li{padding-left:16px;padding-right:16px}.cal{padding:20px 16px 48px}.key{margin-left:0}
  dl.in{grid-template-columns:88px minmax(0,1fr)}}
@@ -214,9 +214,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if('reset'in d){reset();toast('最初の状態に戻しました')}
  else if(d.s){const[s,o,h]=d.s.split(',').map(Number);if(!free(s,o,h,q))return;const was=q.st;q.slot={s,o,h};q.st='hold';if(was==='ask')q.why=`お客様のお返事に合わせて、${STAFF[s]}さんの空き時間に入れました。`;else if(!q.want.some(w=>w[0]===o&&w[1]===h))q.why=`${STAFF[s]}さんの空き時間から選びました。お客様のご希望とは違う日時です。`;else q.why=`ご希望の日時に、${STAFF[s]}さんが空いていました。`;
   if(q.edited){q.warn='返信の案は手で直されているため、そのままにしています。日時の記載をご確認ください。'}else{q.reply=reply(q);q.warn=''}draw()}
- else if('ok'in d){if(q.st==='hold'){q.st='ok';q.warn='';draw();toast('確定しました。見本のため、メールは送られません')}else toast('見本のため、メールは送られません')}
+ else if('ok'in d){if(!q.reply.trim()){q.warn='返信の文が空です。文を入れてから押してください。';draw();$('#rp').focus()}else if(q.st==='hold'){q.st='ok';q.warn='';draw();toast('確定しました。見本のため、メールは送られません')}else toast('見本のため、メールは送られません')}
  else if('undo'in d){q.st='hold';q.why='確定を取り消しました。日時を確かめてください。';draw()}});
-document.addEventListener('input',e=>{if(e.target.id==='rp'){const q=get();q.reply=e.target.value;q.edited=1;fit()}});
+document.addEventListener('input',e=>{if(e.target.id==='rp'){const q=get();q.reply=e.target.value;q.edited=1;fit();const n=$('.note');if(n&&q.reply.trim()&&q.warn.startsWith('返信の文が空')){q.warn='';n.remove()}}});
 let wd=innerWidth;addEventListener('resize',()=>{const f=document.activeElement;if(innerWidth!==wd&&!(f&&f.id==='rp')){wd=innerWidth;if(step<0)draw()}});
 reset();
 if(document.fonts)document.fonts.ready.then(fit);
