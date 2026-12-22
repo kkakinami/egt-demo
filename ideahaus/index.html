@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>反響受付（見本）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 色はお客様のホームページに合わせる：生成りの地・墨色の文字・ロゴの点の青。青は仮予約と選んでいる所だけ、橙は人の対応が要る所だけ */
+:root{--ink:#222;--sub:#625E57;--paper:#FDFBF7;--beige:#F1ECE1;--line:#DED8CB;--white:#fff;--blue:#0092D7;--blued:#006A9E;--bluebg:#E6F4FB;--warn:#8F4A00;--warnbg:#FFF1DD;--done:#3D6B4F;--donebg:#E8F1EB}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans JP",sans-serif;font-size:15px;line-height:1.7;color:var(--ink);background:var(--paper)}
+h1,h2,h3,p,dl,dd,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blued);outline-offset:2px}
+.hd{display:flex;align-items:center;gap:28px;padding:0 32px;height:68px;background:var(--beige)}
+.hd h1{font-size:19px;font-weight:700;white-space:nowrap}
+.hd h1::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:10px;vertical-align:middle}
+.nav{display:flex;gap:4px;height:100%}
+.nav button{border:0;background:none;padding:0 16px;font-size:15px;color:var(--sub);border-bottom:3px solid transparent;border-top:3px solid transparent}
+.nav button[aria-current=page]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.hd .r{margin-left:auto;display:flex;gap:12px;align-items:center}
+.tag{font-size:13px;color:var(--sub);white-space:nowrap}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 20px;font-weight:700;font-size:14px;line-height:1.5;transition:background .15s}
+.btn:hover{background:#444}.btn.g{background:transparent;color:var(--ink);font-weight:500}.btn.g:hover{background:#fff}
+.btn:disabled{background:#fff;color:#77726A;border-color:var(--line);cursor:default}
+.lk{border:0;background:none;padding:4px 0;text-decoration:underline;text-underline-offset:3px;font-size:14px;color:var(--blued)}
+main{display:block}
+/* 反響：左に一覧、右に中身 */
+.box{display:grid;grid-template-columns:372px minmax(0,1fr);min-height:calc(100vh - 68px)}
+.left{border-right:1px solid var(--line);background:#fff}
+.fil{display:flex;flex-wrap:wrap;gap:4px 16px;padding:16px 24px 12px;border-bottom:1px solid var(--line)}
+.fil button{border:0;background:none;padding:2px 0;font-size:14px;color:var(--sub);border-bottom:2px solid transparent}
+.fil button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
+.li{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:14px 24px}
+.li:hover{background:var(--paper)}.li[aria-current=true]{background:var(--beige)}
+.li .a{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub)}
+.li b{display:block;font-size:16px}.li .p{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;margin-top:6px}
+.st.hold{background:var(--bluebg);color:var(--blued)}.st.ask{background:var(--warnbg);color:var(--warn)}.st.man{background:var(--warnbg);color:var(--warn)}.st.ok{background:var(--donebg);color:var(--done)}
+.none{padding:32px 24px;color:var(--sub)}
+.right{padding:28px 36px 56px;min-width:0}
+.ti{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-bottom:4px}.ti h2{font-size:24px;line-height:1.4}.ti .st{margin:0}
+.mt{color:var(--sub);font-size:14px;margin-bottom:24px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:36px;align-items:start}
+h3{font-size:16px;margin-bottom:10px}
+.blk{margin-bottom:32px}
+.mail{background:#fff;border:1px solid var(--line);padding:16px 20px;white-space:pre-wrap;font-size:14px;line-height:1.85}
+.mail mark{background:var(--bluebg);color:inherit;padding:1px 2px}
+dl.in{display:grid;grid-template-columns:104px minmax(0,1fr);font-size:14px}
+dl.in dt,dl.in dd{padding:8px 0;border-bottom:1px solid var(--line)}dl.in dt{color:var(--sub)}
+.why{font-size:14px;margin-bottom:12px}
+.sl{display:flex;flex-wrap:wrap;gap:8px}
+.sl button{border:1px solid var(--line);background:#fff;padding:7px 12px;font-size:14px;text-align:left;line-height:1.5}
+.sl button:hover{border-color:var(--ink)}.sl button[aria-pressed=true]{border-color:var(--blue);background:var(--bluebg);font-weight:700}
+.sl small{display:block;font-size:13px;font-weight:400;color:var(--sub)}
+textarea{width:100%;border:1px solid var(--line);background:#fff;padding:16px 20px;font-size:14px;line-height:1.85;resize:none;overflow:hidden;display:block}
+.act{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:16px}
+.right .act{position:sticky;bottom:0;background:var(--paper);padding:14px 0;margin-top:4px;border-top:1px solid var(--line)}
+.note{font-size:14px;color:var(--warn);margin-top:8px}
+/* 右の1日の予定 */
+.day{position:relative;background:#fff;border:1px solid var(--line);height:460px;margin-top:6px}
+.day i,.wk i{position:absolute;left:0;right:0;border-top:1px solid #EEE9DE;font-style:normal;font-size:12px;color:var(--sub);padding-left:6px;line-height:1.5}
+.ev{position:absolute;left:48px;right:6px;background:#ECE8DF;font-size:13px;line-height:1.4;padding:3px 8px;overflow:hidden;border:0;text-align:left}
+.ev.hold{background:var(--bluebg);border:1.5px dashed var(--blue);color:var(--blued);font-weight:700}
+.ev.ok{background:var(--ink);color:#fff;font-weight:700}
+.cap{font-size:14px;color:var(--sub)}
+/* 受け取っている途中 */
+.go{max-width:460px;padding:48px 0}.go li{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);color:#8B867C}
+.go li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #C9C2B3;flex:none}
+.go li.on{color:var(--ink);font-weight:700}.go li.on::before{border-color:var(--blue);animation:pu .7s infinite alternate}
+.go li.fin{color:var(--ink)}.go li.fin::before{background:var(--blue);border-color:var(--blue)}
+@keyframes pu{to{background:var(--blue)}}
+/* 予定表 */
+.cal{padding:28px 32px 56px}.cal .top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:16px}.cal h2{font-size:22px}
+.key{margin-left:auto;display:flex;gap:16px;font-size:14px;color:var(--sub)}.key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:#ECE8DF}
+.key .h::before{background:var(--bluebg);border:1.5px dashed var(--blue)}.key .o::before{background:var(--ink)}
+.scr{overflow-x:auto;border:1px solid var(--line);background:#fff}
+.wk{min-width:820px;display:grid;grid-template-columns:52px repeat(7,1fr)}
+.wk .c{position:relative;height:560px;border-left:1px solid var(--line)}.wk .c.t{border:0}.wk .c.t i{border:0;margin-top:-9px}
+.wk .h{border-bottom:1px solid var(--line);border-left:1px solid var(--line);text-align:center;padding:8px 0;font-size:14px;font-weight:700}.wk .h:first-child{border-left:0}
+.wk .ev{left:3px;right:3px;width:auto}
+button.ev:hover{filter:brightness(.96)}
+/* 案内・お知らせ */
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 24px;font-size:14px;max-width:92vw;z-index:9}
+dialog{border:0;padding:32px 36px;max-width:560px;width:calc(100vw - 32px);color:var(--ink)}dialog::backdrop{background:rgba(34,34,34,.45)}
+dialog h2{font-size:20px;margin-bottom:16px}dialog ol{counter-reset:n;margin-bottom:20px}dialog li{counter-increment:n;display:grid;grid-template-columns:28px 1fr;padding:8px 0}dialog li::before{content:counter(n);font-weight:700;color:var(--blued)}
+dialog p{margin-bottom:20px;color:var(--sub);font-size:14px}
+.back{display:none}
+@media(max-width:1180px){.two{grid-template-columns:minmax(0,1fr)}.day{height:380px}}
+@media(max-width:860px){
+ .hd{height:auto;flex-wrap:wrap;padding:12px 16px 0;gap:4px 12px}.hd .r{gap:12px}.nav{order:3;width:100%;height:46px}.tag{display:none}.btn{padding:8px 14px}
+ .box{grid-template-columns:minmax(0,1fr)}.left{border:0}.box.open .left{display:none}.box:not(.open) .right{display:none}
+ .right{padding:16px 16px 48px}.back{display:inline-block;margin-bottom:8px}.ti h2{font-size:21px}.fil,.li{padding-left:16px;padding-right:16px}.cal{padding:20px 16px 48px}.key{margin-left:0}
+ dl.in{grid-template-columns:88px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hd"><h1>反響受付</h1>
+<nav class="nav" aria-label="画面"><button data-v="box">反響</button><button data-v="cal">予定表</button></nav>
+<div class="r"><span class="tag">見本・データはすべて架空です</span><button class="btn g" id="help">使い方</button><button class="btn" id="recv">反響を受け取る</button></div></header>
+<main id="m"></main>
+<div id="t" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh">使い方</h2><ol>
+<li><span>右上の「反響を受け取る」を押すと、新しい反響が1件届き、仮予約まで進みます。</span></li>
+<li><span>届いた内容と、選ばれた日時・担当を確かめます。日時は押すと変えられます。</span></li>
+<li><span>返信の案を直して「確定して返信」を押すと、予定表に入ります。</span></li></ol>
+<p>物件・お客様・担当者は、すべて架空です。確定しても、メールは送られません。</p><button class="btn" id="dc">閉じる</button></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ── 日付（開いた日を「今日」として、翌日から7日間を使う） ──
+const DAYS=7, OPEN=10, CLOSE=18, LEN=1, MOVE=.5; // 受付は10〜18時・内覧は60分・前後に30分の移動時間
+const base=new Date(); base.setHours(0,0,0,0);
+const dt=o=>{const d=new Date(base); d.setDate(d.getDate()+o); return d};
+const dl=o=>{const d=dt(o); return `${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）`};
+const ds=o=>{const d=dt(o); return `${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）`};
+const hm=h=>`${Math.floor(h)}:${h%1?'30':'00'}`;
+const slotL=s=>`${ds(s.o)}${hm(s.h)}〜`;
+// ── 架空のデータ ──
+const STAFF=['佐藤','田中','山本'];
+const PROP={
+ a:{n:'みどり町3丁目 新築戸建 A号棟',s:0,i:'4LDK・102.6㎡'}, b:{n:'さくら台1丁目 新築戸建 2号棟',s:1,i:'3LDK・95.2㎡'},
+ c:{n:'若葉町5丁目 新築戸建',s:2,i:'4LDK・108.1㎡'}, d:{n:'ひばりが丘2丁目 新築戸建 C号棟',s:0,i:'3LDK・98.4㎡'}};
+// もともと入っている予定：[担当, 何日後, 開始, 終了, 内容]
+const BUSY=[[0,1,10,12,'契約の手続き'],[0,2,13,15,'お引き渡し'],[0,3,10,11.5,'社内会議'],[0,4,14,16,'お客様との打ち合わせ'],[0,6,10,18,'休み'],
+ [1,1,13,15,'お客様との打ち合わせ'],[1,2,10,18,'休み'],[1,3,10,11.5,'社内会議'],[1,3,15,17,'契約の手続き'],[1,5,10,12,'現地の確認'],[1,6,10,16,'現地の見学会'],[1,7,13,14.5,'お引き渡し'],
+ [2,1,10,18,'休み'],[2,2,10,12,'現地の確認'],[2,3,10,11.5,'社内会議'],[2,4,13,14.5,'お客様との打ち合わせ'],[2,5,14,17,'契約の手続き'],[2,6,10,16,'現地の見学会'],[2,7,10,11.5,'現地の確認']];
+const L=(id,at,src,name,tel,p,want,people,rest,x)=>({id,at,src,name,tel,p,want,people,rest,...x});
+const SEED=[
+ L(1,'昨日 15:20','自社ホームページ','森田 様','090-0000-1001','c',[[3,13]],'大人2名','',{done:1}),
+ L(2,'昨日 21:05','SUUMO','中村 様','090-0000-1002','a',[[2,10],[2,16]],'大人2名・お子様1名','駐車場が2台分あるかも、当日に見たいです。'),
+ L(3,'昨日 22:48','SUUMO','小川 様','090-0000-1003','b',[[2,14]],'大人1名','仕事の都合で、この日だけ休みが取れます。'),
+ L(4,'今朝 7:12','自社ホームページ','石井 様','090-0000-1004','d',[[6,11],[6,14]],'大人2名','どちらの時間でも大丈夫です。'),
+ L(5,'今朝 8:03','SUUMO','藤原 様','090-0000-1005','c',[],'','価格のご相談はできますか。資金計画についても話を聞きたいです。',{man:'価格と資金計画のご相談のため、担当の方からのご連絡が必要です'})];
+const NEXT=[
+ L(6,'たった今','SUUMO','西村 様','090-0000-1006','a',[[4,11],[5,13]],'大人2名・お子様2名','学校までの道のりも知りたいです。'),
+ L(7,'たった今','自社ホームページ','中村 様','090-0000-1002','a',[[2,16]],'大人3名','昨日SUUMOからも申し込みました。人数が1名増えます。',{dup:2}),
+ L(8,'たった今','SUUMO','岡本 様','090-0000-1007','b',[[6,13]],'大人2名','ほかの日でも調整できます。')];
+const body=q=>`${PROP[q.p].n}${q.want.length?'の内覧を希望します。':'について、教えてください。'}\n`+(q.want.length?`内覧の希望：${q.want.map(w=>dl(w[0])+' '+hm(w[1])).join('、または ')}\n`:'')+(q.people?`人数：${q.people}\n`:'')+(q.rest||'');
+// ── 空き時間の計算 ──
+let Q,left,cur,view='box',fil='all',sf=0,run=0;
+const bookings=x=>Q.filter(q=>q!==x&&q.slot&&(q.st==='hold'||q.st==='ok')).map(q=>[q.slot.s,q.slot.o,q.slot.h,q.slot.h+LEN,q.name+' 内覧',q]);
+const events=x=>BUSY.concat(bookings(x));
+const free=(s,o,h,x)=>o>=1&&o<=DAYS&&h>=OPEN&&h+LEN<=CLOSE&&!events(x).some(b=>b[0]===s&&b[1]===o&&h<b[3]+MOVE&&h+LEN+MOVE>b[2]);
+// 近い順に、担当の空き時間を n 個
+function near(q,s,n,skip){const w=q.want[0]||[1,OPEN],r=[];for(let o=1;o<=DAYS;o++)for(let h=OPEN;h+LEN<=CLOSE;h++)if(free(s,o,h,q)&&!(skip&&skip.s===s&&skip.o===o&&skip.h===h))r.push({s,o,h,d:Math.abs(o-w[0])*24+Math.abs(h-w[1])});
+ r.sort((a,b)=>a.d-b.d||a.o-b.o);const out=[],by={};for(const c of r){by[c.o]=(by[c.o]||0)+1;if(by[c.o]<=2)out.push({s,o:c.o,h:c.h});if(out.length===n)break}return out}
+function plan(q){
+ if(q.man){q.st='man';q.s=PROP[q.p].s;q.why=q.man;return}
+ const s=PROP[q.p].s;
+ if(q.dup){const z=Q.find(k=>k.id===q.dup);if(z&&z.slot&&z.st!=='ok'){z.people=q.people;z.merged=q.at;z.edited=0;q.gone=1;q.to=z.id;z.reply=reply(z);return}
+  q.st='man';q.s=s;q.why=`${q.name}は先に申し込みがあり、内覧の日時が決まっています。人数の変更をご確認ください`;return}
+ for(const w of q.want)if(free(s,w[0],w[1],q)){q.slot={s,o:w[0],h:w[1]};q.st='hold';q.why=`ご希望の日時に、物件担当の${STAFF[s]}さんが空いていました。`;return}
+ for(const w of q.want)for(let k=0;k<STAFF.length;k++)if(free(k,w[0],w[1],q)){q.slot={s:k,o:w[0],h:w[1]};q.st='hold';q.why=`物件担当の${STAFF[s]}さんは予定があるため、同じ日時に空いている${STAFF[k]}さんを選びました。`;return}
+ q.st='ask';q.s=s;q.cand=near(q,s,3).sort((a,b)=>a.o-b.o||a.h-b.h);q.why=`ご希望の日時は、担当者3名とも予定があります。物件担当の${STAFF[s]}さんの、近い空き時間を3つ選びました。`}
+function reply(q){const P=PROP[q.p].n,hd=`${q.name}\n\nこのたびは、${P}へお問い合わせいただき、ありがとうございます。\n`,ft=s=>`\n\nどうぞよろしくお願いいたします。\n営業担当 ${STAFF[s]}`;
+ if(q.st==='man')return hd+`\nいただいたご相談について、担当の${STAFF[q.s]}よりお電話いたします。\nご都合のよい時間帯がございましたら、お知らせください。`+ft(q.s);
+ if(q.st==='ask')return hd+`\nご希望の日時は、あいにく担当者の予定が埋まっております。\n次の日時でしたら、ご案内できます。\n\n${q.cand.map(c=>`・${dl(c.o)} ${hm(c.h)}`).join('\n')}\n\nご都合のよい日時をお知らせください。`+ft(q.s);
+ return hd+`\n内覧の日時は、次のとおりでご用意しております。\n\n日時：${dl(q.slot.o)} ${hm(q.slot.h)}から（1時間ほど）\n場所：${P}${q.people?`\n人数：${q.people}`:''}\n担当：${STAFF[q.slot.s]}\n\n当日は、現地でお待ちしております。\nご都合が変わりましたら、このメールへご返信ください。`+ft(q.slot.s)}
+const add=q=>{Q.unshift(q);plan(q);if(q.gone){Q.shift();return Q.find(z=>z.id===q.to)}if(q.done)q.st='ok';q.reply=reply(q);return q};
+function reset(){run++;Q=[];left=structuredClone(NEXT);for(const q of structuredClone(SEED))add(q);cur=null;fil='all';view='box';$('#recv').disabled=false;$('#recv').textContent='反響を受け取る';if(innerWidth>860)cur=Q.find(q=>q.st==='hold').id;draw()}
+// ── 表示 ──
+const ST={hold:'仮予約・確認待ち',ask:'日程のご相談',man:'担当が対応',ok:'確定'};
+const FL=[['all','すべて'],['hold','確認待ち'],['ask','日程のご相談'],['man','担当が対応'],['ok','確定']];
+const get=()=>Q.find(q=>q.id===cur);
+function evs(s,o,px,x){return BUSY.filter(b=>b[0]===s&&b[1]===o).map(b=>`<div class="ev" style="top:${(b[2]-OPEN)*px+1}px;height:${(b[3]-b[2])*px-2}px">${b[4]}</div>`).join('')
+ +bookings().filter(b=>b[0]===s&&b[1]===o).map(b=>`<button class="ev ${b[5].st}" data-go="${b[5].id}" style="top:${(b[2]-OPEN)*px+1}px;height:${LEN*px-2}px">${esc(b[5].name)}<br>${b[5].st==='ok'?'内覧':'仮予約'}</button>`).join('')}
+const lines=px=>Array.from({length:CLOSE-OPEN},(_,i)=>`<i style="top:${i*px}px">${OPEN+i}</i>`).join('');
+function list(){const n=k=>k==='all'?Q.length:Q.filter(q=>q.st===k).length,r=Q.filter(q=>fil==='all'||q.st===fil);
+ return `<div class="fil">${FL.map(f=>`<button data-f="${f[0]}" aria-pressed="${fil===f[0]}">${f[1]} ${n(f[0])}</button>`).join('')}</div>`+(r.map(q=>`<button class="li" data-q="${q.id}" aria-current="${q.id===cur}"><span class="a"><span>${q.src}</span><span>${q.at}</span></span><b>${esc(q.name)}</b><span class="p" style="display:block">${PROP[q.p].n}</span><span class="st ${q.st}">${ST[q.st]}</span></button>`).join('')||'<p class="none">この条件の反響はありません。</p>')}
+function detail(q){
+ if(!q)return '<p class="cap">左の一覧から、反響を選んでください。</p>';
+ const P=PROP[q.p],lock=q.st==='ok',sl=q.slot;let mid='';
+ if(q.st==='hold'){const w=q.want.filter(k=>free(sl.s,k[0],k[1],q)).map(k=>({s:sl.s,o:k[0],h:k[1],w:1})),o=[{...sl,w:q.want.some(k=>k[0]===sl.o&&k[1]===sl.h)},...w,...near(q,sl.s,6)],seen={};
+  mid=`<div class="sl">${o.filter(c=>{const k=c.s+'-'+c.o+'-'+c.h;return seen[k]?0:seen[k]=1}).slice(0,4).map(c=>`<button data-s="${c.s},${c.o},${c.h}" aria-pressed="${c.o===sl.o&&c.h===sl.h}">${slotL(c)}<small>${c.w?'ご希望の日時':STAFF[c.s]+'さんの空き'}</small></button>`).join('')}</div>`}
+ else if(q.st==='ask')mid=`<div class="sl">${q.cand.map(c=>`<button data-s="${c.s},${c.o},${c.h}" aria-pressed="false">${slotL(c)}<small>${STAFF[c.s]}さんの空き</small></button>`).join('')}</div><p class="cap" style="margin-top:8px">お客様からお返事があったら、日時を押すと仮予約になります。</p>`;
+ const o=sl?sl.o:q.st==='ask'&&q.cand[0]?q.cand[0].o:1,s=sl?sl.s:q.s,px=innerWidth>1180?57:47;
+ const hl=esc(body(q)).replace(/(内覧の希望：)([^\n]*)/,'$1<mark>$2</mark>').replace(/(人数：)([^\n]*)/,'$1<mark>$2</mark>');
+ return `<button class="lk back" data-back>一覧へ戻る</button><div class="ti"><h2>${esc(q.name)}</h2><span class="st ${q.st}">${ST[q.st]}</span></div><p class="mt">${q.src}　${q.at}　${q.tel}</p>
+ <div class="two"><div>
+ <section class="blk"><h3>届いた内容</h3><div class="mail">${hl}</div></section>
+ <section class="blk"><h3>${lock?'内覧の予定':q.st==='man'?'担当の方へ':'日時と担当'}</h3><dl class="in"><dt>物件</dt><dd>${P.n}<br>${P.i}</dd>${sl?`<dt>日時</dt><dd><b>${dl(sl.o)} ${hm(sl.h)}〜${hm(sl.h+LEN)}</b></dd>`:''}<dt>担当</dt><dd>${STAFF[s]}</dd>${q.people?`<dt>人数</dt><dd>${esc(q.people)}${q.merged?'（自社ホームページからの連絡で変更）':''}</dd>`:''}</dl>
+ ${lock?'':`<p class="why" style="margin-top:14px">${q.why}</p>${mid}`}</section>
+ <section><h3>${lock?'返信した内容':'返信の案'}</h3><textarea id="rp" aria-label="返信の案" ${lock?'readonly':''}>${esc(q.reply)}</textarea>${q.warn?`<p class="note">${q.warn}</p>`:''}
+ <div class="act">${lock?`<button class="btn g" data-undo>確定を取り消す</button>`:`<button class="btn" data-ok>${q.st==='hold'?'確定して返信':q.st==='ask'?'候補の日時を返信':'返信する'}</button>`}</div></section>
+ </div><aside><h3>${STAFF[s]}さんの予定</h3><p class="cap">${dl(o)}</p><div class="day" style="height:${px*(CLOSE-OPEN)+2}px">${lines(px)}${evs(s,o,px)}</div></aside></div>`}
+function going(k){const S=['届いた内容を読み取る','担当者の空き時間を探す','仮予約を入れる','返信の案を作る'];return `<h2 style="font-size:22px">反響が1件届きました</h2><ol class="go">${S.map((x,i)=>`<li class="${i<k?'fin':i===k?'on':''}">${x}</li>`).join('')}</ol>`}
+function cal(){const px=70;return `<div class="cal"><div class="top"><h2>予定表</h2><div class="nav" style="height:40px">${STAFF.map((n,i)=>`<button data-sf="${i}" aria-current="${i===sf?'page':'false'}">${n}</button>`).join('')}</div><div class="key"><span>予定</span><span class="h">仮予約</span><span class="o">内覧（確定）</span></div></div>
+ <div class="scr" tabindex="0" aria-label="${STAFF[sf]}さんの7日間の予定"><div class="wk"><div class="h"></div>${Array.from({length:DAYS},(_,i)=>`<div class="h">${ds(i+1)}</div>`).join('')}<div class="c t">${Array.from({length:CLOSE-OPEN-1},(_,i)=>`<i style="top:${(i+1)*px}px">${OPEN+i+1}時</i>`).join('')}</div>${Array.from({length:DAYS},(_,i)=>`<div class="c">${Array.from({length:CLOSE-OPEN},(_,k)=>`<i style="top:${k*px}px"></i>`).join('')}${evs(sf,i+1,px)}</div>`).join('')}</div></div>
+ <div class="act"><button class="lk" data-reset>見本を最初の状態に戻す</button></div></div>`}
+let step=-1;
+function draw(){document.querySelectorAll('.hd .nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view?'page':'false'));
+ $('#m').innerHTML=view==='cal'?cal():`<div class="box ${cur||step>=0?'open':''}"><div class="left">${list()}</div><div class="right">${step>=0?going(step):detail(get())}</div></div>`;fit()}
+function fit(){const x=$('#rp');if(x){x.style.height='auto';x.style.height=x.scrollHeight+2+'px'}}
+let tm;function toast(s){clearTimeout(tm);$('#t').innerHTML=`<div class="toast">${s}</div>`;tm=setTimeout(()=>$('#t').innerHTML='',4200)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function receive(){if(!left.length||step>=0)return;const me=run,b=$('#recv');b.disabled=true;view='box';fil='all';cur=null;
+ for(step=0;step<4;step++){draw();scrollTo(0,0);await wait(650);if(me!==run){step=-1;return}}
+ step=-1;const src=left.shift(),q=add(src);cur=q.id;draw();b.disabled=!left.length;if(!left.length)b.textContent='反響はすべて届きました';
+ toast(src.gone?'同じお客様からの反響のため、先の仮予約にまとめました':q.st==='hold'?'仮予約を入れました':'日時の候補を選びました')}
+// ── 操作 ──
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,q=get();
+ if(b.id==='recv')return receive();if(b.id==='help')return $('#dlg').showModal();if(b.id==='dc')return $('#dlg').close();
+ if(step>=0)return;
+ if(d.v){view=d.v;draw();scrollTo(0,0)}
+ else if(d.f){fil=d.f;draw()}
+ else if(d.q||d.go){cur=+(d.q||d.go);view='box';draw();scrollTo(0,0)}
+ else if(d.sf){sf=+d.sf;draw()}
+ else if('back'in d){cur=null;draw()}
+ else if('reset'in d){reset();toast('最初の状態に戻しました')}
+ else if(d.s){const[s,o,h]=d.s.split(',').map(Number);if(!free(s,o,h,q))return;const was=q.st;q.slot={s,o,h};q.st='hold';if(was==='ask')q.why=`お客様のお返事に合わせて、${STAFF[s]}さんの空き時間に入れました。`;else if(!q.want.some(w=>w[0]===o&&w[1]===h))q.why=`${STAFF[s]}さんの空き時間から選びました。お客様のご希望とは違う日時です。`;else q.why=`ご希望の日時に、${STAFF[s]}さんが空いていました。`;
+  if(q.edited){q.warn='返信の案は手で直されているため、そのままにしています。日時の記載をご確認ください。'}else{q.reply=reply(q);q.warn=''}draw()}
+ else if('ok'in d){if(q.st==='hold'){q.st='ok';q.warn='';draw();toast('確定しました。見本のため、メールは送られません')}else toast('見本のため、メールは送られません')}
+ else if('undo'in d){q.st='hold';q.why='確定を取り消しました。日時を確かめてください。';draw()}});
+document.addEventListener('input',e=>{if(e.target.id==='rp'){const q=get();q.reply=e.target.value;q.edited=1;fit()}});
+let wd=innerWidth;addEventListener('resize',()=>{const f=document.activeElement;if(innerWidth!==wd&&!(f&&f.id==='rp')){wd=innerWidth;if(step<0)draw()}});
+reset();
+if(document.fonts)document.fonts.ready.then(fit);
+</script>
+</body>
+</html>
