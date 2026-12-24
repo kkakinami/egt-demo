@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>採寸の記録（見本）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--c:#0c656b;--cl:#e6f1f1;--f:#b4380b;--ink:#1b2430;--sub:#53606c;--line:#dde3e8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.7 "Noto Sans JP","Hiragino Sans",sans-serif;word-break:auto-phrase;text-wrap:pretty;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border-radius:8px;background:none;border:0;transition:background .15s,transform .1s}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #4d9aa0;outline-offset:2px}
+.pri,.sec{min-height:48px;padding:0 18px;font-weight:700;border:1px solid var(--c)}
+.pri{background:var(--c);color:#fff}.pri:hover{background:#094f54}.sec{background:#fff;color:var(--c)}.sec:hover{background:var(--cl)}
+.pri[aria-disabled=true]{background:#eef1f3;color:var(--sub);border-color:var(--line);cursor:default}
+header{display:flex;align-items:center;gap:20px;min-height:64px;padding:0 40px;border-bottom:1px solid var(--line)}
+header b{font-size:18px;white-space:nowrap}header .s{color:var(--sub);font-size:14px;white-space:nowrap}
+nav{margin-left:auto;display:flex;gap:8px}nav button{height:64px;padding:0 14px;border-radius:0;border-bottom:3px solid transparent;border-top:3px solid transparent;color:var(--sub);font-size:15px}
+nav button:hover{color:var(--c)}nav button[aria-current]{color:var(--c);font-weight:700;border-bottom-color:var(--c)}
+.about{font-size:14px;color:var(--c);text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 4px;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:28px;align-items:start;max-width:1360px;margin:auto;padding:20px 40px 40px}
+.fig{position:sticky;top:12px}svg{width:100%;height:auto;max-height:calc(100vh - 110px);min-height:420px;display:block}.mo{display:none}
+svg [data-id]{cursor:pointer}svg [data-id]:focus-visible{outline:none}svg [data-id]:focus-visible .hit{stroke:#4d9aa0;stroke-width:3}
+h1{font-size:24px;line-height:1.4}h1 small{font-size:14px;font-weight:400;color:var(--sub);margin-left:12px}h2{font-size:22px;line-height:1.4}h3{font-size:16px}
+/* 話した言葉 */
+.ctl{display:flex;gap:10px;margin:14px 0 10px}.ctl button{flex:1}
+.talk li{display:grid;grid-template-columns:44px 1fr;gap:8px;padding:3px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.55}
+.talk time,.tm{color:var(--sub);font-size:14px}.talk u,.src u{text-decoration-color:#7fb7bb;text-decoration-thickness:2px;text-underline-offset:4px;font-weight:700}
+.talk .new{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.empty{border:1px dashed #b9c4cc;border-radius:12px;padding:28px 20px;color:var(--sub);text-align:center}
+.go{width:100%;margin-top:16px}
+/* 寸法の確認 */
+.p{border:1px solid var(--line);border-radius:12px;padding:20px 22px}.big{font-size:42px;font-weight:700;line-height:1.3}.big small{font-size:18px;margin-left:4px}.need .big{color:var(--f)}
+.why{margin:2px 0 12px}.src{background:#f3f7f7;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:15px;line-height:1.6}.src p+p{margin-top:6px}.src .heard{border-top:1px solid #d3dfe0;padding-top:6px}
+.src button{min-height:44px;margin-top:8px;padding:0 16px}
+.b{display:grid;grid-template-columns:1fr 1fr;gap:10px}.b button{padding:0 8px}
+.free{margin-top:14px}.free label{display:block;font-size:14px;color:var(--sub)}.free div{display:flex;gap:8px}.free input{width:120px;min-height:44px;border:1px solid #9aa7b1;border-radius:8px;padding:0 12px}.free button{min-height:44px;flex:1}.err{color:var(--f);font-size:14px;font-weight:700}
+.li{margin-top:18px}.li ul{margin-top:4px}.li li{border-top:1px solid var(--line)}.row{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;text-align:left;padding:8px;min-height:44px;border-radius:0;align-items:center}
+.row:hover{background:#f3f7f7}.row b{text-align:right}.row span{grid-column:1/3;font-size:14px;color:var(--sub);line-height:1.5}.row.need b{color:var(--f)}.row[aria-current]{background:var(--cl)}
+details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--c)}summary::before{content:"＋";margin-right:8px}details[open] summary::before{content:"－"}
+/* 渡す内容 */
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.memo{border-top:1px solid var(--line);padding:12px 0}.memo header,.mh{display:flex;align-items:center;justify-content:space-between}.mh h2{font-size:18px}.mh button{min-height:44px;padding:0 14px;font-size:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;font-size:15px}dt{color:var(--sub)}dd{font-weight:500}
+.rest{background:#fdf3ee;border-radius:12px;padding:14px 18px;margin:8px 0 10px}.cols .memo:first-child{border-top:0}.rest h2{font-size:18px}.rest li{padding-left:1em;text-indent:-1em;font-size:15px}.rest li::before{content:"・"}
+dialog{border:0;border-radius:14px;padding:28px;max-width:600px;width:calc(100% - 32px);max-height:86vh;overflow:auto;color:inherit}dialog::backdrop{background:rgba(20,32,40,.45)}dialog p{margin-top:10px}dialog .pri{margin-top:20px;width:100%}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b2430;color:#fff;border-radius:8px;padding:12px 20px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100% - 32px);width:max-content;font-size:15px}#toast.on{opacity:1}
+@media(max-width:1080px) and (min-width:761px){header{padding:0 20px;gap:12px}main{grid-template-columns:minmax(0,1fr) 360px;padding:16px 20px;gap:16px}nav button{padding:0 8px}.free input{width:96px}}
+@media(max-width:760px){
+ header{flex-wrap:wrap;gap:0 10px;padding:0 16px;min-height:0}header b{font-size:16px;line-height:48px}header .s{font-size:13px}.about{margin-left:auto;order:0;font-size:13px}nav{order:3;width:100%;margin:0;gap:0}nav button{flex:1;height:46px;padding:0;font-size:14px}
+ main{display:block;padding:10px 16px 32px}.fig{position:static;margin-bottom:10px}svg{max-height:none;min-height:0}.pc{display:none}.mo{display:block}.p{padding:16px}h1{font-size:22px}#toast{bottom:16px}}
+@media(max-width:374px){header{gap:0 6px}header .s{letter-spacing:-.02em}.about{padding:0;font-size:12px}.b button{font-size:15px;padding:0 4px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{@page{size:A4;margin:12mm}header nav,.about,.noprint,#toast{display:none!important}header{padding:0;min-height:40px}main{display:block;padding:8px 0 0;max-width:none}.fig{position:static}.pc{display:block;max-height:88mm;min-height:0}.mo{display:none!important}
+ .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 10mm}.memo{padding:6px 0;break-inside:avoid}dl{font-size:12px}.cols .memo:first-child{border-top:1px solid var(--line)}.mh h2,.rest h2{font-size:14px}.rest{background:#fff;border:1px solid #999;padding:8px 12px}.rest li{font-size:12px}body{font-size:12px}h1{font-size:16px}}
+</style>
+</head>
+<body>
+<header><b>採寸の記録</b><span class="s">見本邸（架空）</span><button class="about" id="ab">このサンプルについて</button><nav id="nav" aria-label="画面"></nav></header>
+<main id="main"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">このサンプルについて</h2>
+<p>家も寸法も会話も、すべて架空です。入れた内容は保存されず、どこにも送られません。</p>
+<p>話した言葉から寸法を拾う部分は、実際にはAIが読み取ります。この見本には、読み取った結果を先に入れてあります。「録音を聞く」は、お使いの機械の読み上げの声です。</p>
+<p>単位をそろえる計算、合計、差は、決まった式で出しています。合わない寸法をどうするかは、人が決めます。</p>
+<p>図は、この見本邸の1つだけです。寸法を直しても、部屋の形は変わりません。実際には、間取りに合わせて図を用意します。</p>
+<p>選んだ商品が入るかどうかは判定しません。必要な寸法は、商品の説明書で確かめます。</p>
+<button class="pri" id="dc">閉じる</button></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), F=n=>Number(n).toLocaleString('ja-JP');
+
+// ── 見本のデータ（すべて架空） ──
+const NAME={w:'間口',d:'奥行',h:'床から天井',a:'天井から窓の上',wh:'窓の高さ',ww:'窓の幅',u:'窓の下から浴槽のふち',t:'浴槽のふちから床',l:'浴槽の長さ',ew:'入口の幅',eh:'入口の高さ',st:'脱衣所との段差',ha:'廊下の幅',ge:'玄関の幅'};
+const FIRST={w:1630,d:null,h:2150,a:310,wh:700,ww:1200,u:630,t:450,l:1100,ew:650,eh:1800,st:120,ha:780,ge:850};
+// 時刻・話した言葉（<u>は寸法）・その行で分かる寸法・読み上げの言葉
+const TALK=[
+ ['0:04','始めます。見本邸、いまはタイル貼りのお風呂です',[]],
+ ['0:09','まず間口。1,650。あ、違う、<u>1,630</u>',['w'],'まず間口。せんろっぴゃくごじゅう。あ、違う、せんろっぴゃくさんじゅう'],
+ ['0:17','奥行は、<u>2,080</u>',['d'],'奥行は、にせんはちじゅう'],
+ ['0:23','床から天井まで、<u>2メートル15</u>',['h'],'床から天井まで、にメートル、じゅうご'],
+ ['0:29','天井から窓の上まで、<u>310</u>',['a'],'天井から窓の上まで、さん、しち、まる'],
+ ['0:36','窓の高さ<u>700</u>、幅は<u>1,200</u>',['wh','ww'],'窓の高さ、ななひゃく、幅は、せんにひゃく'],
+ ['0:43','窓の下から浴槽のふちまで<u>630</u>。ふちから洗い場の床まで<u>450</u>',['u','t'],'窓の下から浴槽のふちまで、ろっぴゃくさんじゅう。ふちから洗い場の床まで、よんひゃくごじゅう'],
+ ['0:52','浴槽は、長さ<u>1,100</u>',['l'],'浴槽は、長さ、せんひゃく'],
+ ['0:57','入口。幅<u>650</u>、高さ<u>1,800</u>。脱衣所との段差が<u>120</u>',['ew','eh','st'],'入口。幅、ろっぴゃくごじゅう、高さ、せんはっぴゃく。脱衣所との段差が、ひゃくにじゅう'],
+ ['1:08','換気扇は天井にあり。追いだきあり。排水口は、入って左の奥',[]],
+ ['1:17','入口の右の柱、下のほうが少しやわらかい',[]],
+ ['1:24','廊下の幅は<u>780</u>。玄関は<u>850</u>',['ha','ge'],'廊下の幅は、ななひゃくはちじゅう。玄関は、はっぴゃくごじゅう'],
+ ['1:32','分電盤、空きは1つ',[]],
+ ['1:38','奥行、もう一回測ります。<u>2,050</u>',['d'],'奥行、もう一回測ります。にせんごじゅう'],
+];
+const ORDER=['a','h','w','d'], PART=['a','wh','u','t'];
+
+// ── 状態 ──
+let S;
+const start=()=>({pg:0,shown:0,v:{...FIRST},ok:{},sel:'a',heard:{},err:'',open:false});
+let timer=0,lock=0; // lock：二度押しで次の場所まで決めてしまうのを防ぐ
+const sum=()=>PART.reduce((x,k)=>x+S.v[k],0), diff=()=>S.v.h-sum();
+const need=id=>id==='a'?diff()!==0&&!S.ok.a:ORDER.includes(id)&&!S.ok[id];
+const left=()=>ORDER.filter(need);
+const val=id=>id==='d'&&S.v.d===null?'2,080／2,050':F(S.v[id]);
+
+// ── お風呂の図 ──
+function room(m){ // m：スマホ用（字を大きくし、載せる寸法をしぼる）
+ const s=.22,k=.055,ox=m?172:190,oy=64,fs=m?27:18,W=1630,H=2150,DP=2080,o=[],id=m?'m':'p';
+ const P=(x,y,d=0)=>[ox+x*s+d*k,oy+y*s+d*k], n1=n=>n.toFixed(1);
+ const poly=(f,st,...a)=>o.push(`<polygon points="${a.map(p=>P(...p).map(n1).join(',')).join(' ')}" fill="${f}" stroke="${st}"/>`);
+ const ln=(a,b,c,w=1,x='')=>o.push(`<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" stroke="${c}" stroke-width="${w}" ${x}/>`);
+ const g=n=>`url(#${id}${n})`;
+ poly(g('fl'),'#9fb3b5',[0,H],[W,H],[W,H,DP],[0,H,DP]);
+ for(let x=200;x<W;x+=200)ln(P(x,H),P(x,H,DP),'#b9c8c9'); for(let d=200;d<DP;d+=200)ln(P(0,H,d),P(W,H,d),'#b9c8c9');
+ poly(g('bw'),'#9fb3b5',[0,0],[W,0],[W,H],[0,H]);
+ for(let x=200;x<W;x+=200)ln(P(x,0),P(x,H),'#d7e2e3'); for(let y=200;y<H;y+=200)ln(P(0,y),P(W,y),'#d7e2e3');
+ poly(g('rw'),'#9fb3b5',[W,0],[W,0,DP],[W,H,DP],[W,H]);
+ for(let d=200;d<DP;d+=200)ln(P(W,0,d),P(W,H,d),'#b6c9cb'); for(let y=200;y<H;y+=200)ln(P(W,y),P(W,y,DP),'#b6c9cb');
+ poly('#fff','#8aa0a3',[185,340],[1445,340],[1445,1100],[185,1100]); poly(g('gl'),'#8aa0a3',[215,370],[1415,370],[1415,1070],[215,1070]); ln(P(815,370),P(815,1070),'#fff',5);
+ poly('#fbfcfc','#8aa0a3',[W,230,1250],[W,230,1900],[W,2030,1900],[W,2030,1250]); poly('#cfe3ea','#a9bfc4',[W,380,1340],[W,380,1810],[W,1880,1810],[W,1880,1340]);
+ poly('#c9d6d7','none',[470,H],[W,H],[W,H,840],[470,H,840]);
+ poly('#e9eff0','#93a7aa',[530,1700],[530,1700,750],[530,H,750],[530,H]); poly(g('tb'),'#93a7aa',[530,1700,750],[W,1700,750],[W,H,750],[530,H,750]);
+ poly('#fff','#93a7aa',[530,1700],[W,1700],[W,1700,750],[530,1700,750]); poly(g('wt'),'#8fb0b5',[640,1700,130],[1520,1700,130],[1520,1700,620],[640,1700,620]);
+ const c=P(190,H,1780); o.push(`<ellipse cx="${n1(c[0])}" cy="${n1(c[1])}" rx="13" ry="6" fill="#fff" stroke="#6f8588"/>`);
+ // 寸法：話した分だけ出す
+ const seen=new Set(TALK.slice(0,S.pg?99:S.shown).flatMap(t=>t[2])), T='#46565b', R='#b4380b', chk=S.pg===1;
+ const lab=i=>i==='d'&&!S.pg&&S.shown<TALK.length?'2,080':val(i);
+ const num=(x,y,i,anc='middle')=>{const v=lab(i),w=v.length*fs*.6+18,x0=anc==='end'?x-w:x-w/2,nd=chk&&need(i),se=chk&&S.sel===i,h=fs*1.64;
+  const box=se?`fill="${nd?R:'#0c656b'}"`:nd?`fill="#fff" stroke="${R}" stroke-width="2"`:'fill="#fff" opacity=".93"';
+  const hh=m?90:44; o.push(`<g ${chk?`data-id="${i}" data-k="g${id}${i}" role="button" tabindex="0" aria-label="${NAME[i]} ${v}${nd?' 要確認':''}"`:''}><rect class="hit" x="${n1(x0-4)}" y="${n1(y-hh/2)}" width="${n1(w+8)}" height="${hh}" rx="6" fill="transparent"/><rect x="${n1(x0)}" y="${n1(y-h/2)}" width="${n1(w)}" height="${n1(h)}" rx="6" ${box}/><text x="${n1(x0+w/2)}" y="${n1(y+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${se?'#fff':nd?R:'#1b2430'}">${v}</text></g>`)};
+ const dim=(p,q,cc=T,w=1.5)=>{ln(p,q,cc,w);for(const r of[p,q])o.push(`<circle cx="${n1(r[0])}" cy="${n1(r[1])}" r="3" fill="${cc}"/>`)};
+ const Y=y=>oy+y*s,c1=ox-26,c2=ox-(m?104:112),ds='stroke-dasharray="3 3"',bad=S.pg&&diff()!==0;
+ const at={a:[0,370,215],wh:[370,1070,720],u:[1070,1700,1385],t:[1700,2150,1925]};
+ for(const i of PART)if(seen.has(i))for(const y of at[i].slice(0,2))ln([c1-6,Y(y)],[ox+({370:215,1070:215,1700:530}[y]||0)*s,Y(y)],'#8b9b9f',1,ds);
+ if(seen.has('h')){for(const y of[0,H])ln([c2-6,Y(y)],[ox,Y(y)],'#8b9b9f',1,ds);dim([c2,Y(0)],[c2,Y(H)])}
+ // 合わない分は、天井の下に赤い印で出す（大きさは差に合わせ、見える範囲におさめる）
+ const gap=bad?Math.min(40,Math.max(10,Math.abs(diff())*s)):0;
+ for(const i of['t','u','wh'])if(seen.has(i))dim([c1,Y(at[i][1])],[c1,Y(at[i][0])]);
+ if(seen.has('a'))dim([c1,Y(370)],[c1,Y(0)+gap],bad?R:T,bad?3:1.5);
+ if(bad){o.push(`<rect x="${c1-8}" y="${Y(0)}" width="16" height="${n1(gap)}" fill="${R}"/>`);ln([c1,Y(0)],[c1,oy-22],R,1.5);o.push(`<text x="${c1+4}" y="${oy-30}" text-anchor="end" font-size="${fs}" font-weight="700" fill="${R}">${F(Math.abs(diff()))}合わない</text>`)}
+ for(const i of PART)if(seen.has(i))num(c1-6,Y(at[i][2]),i,'end');
+ if(seen.has('h'))num(m?c2+14:c2,Y(1070),'h');
+ if(seen.has('w')){dim([ox+(m?18:0),oy-22],[ox+W*s,oy-22]);num(ox+W*s/2+20,oy-22,'w')}
+ if(seen.has('d')){const p=P(0,H),q=P(0,H,DP);dim([p[0]-20,p[1]+20],[q[0]-20,q[1]+20]);num((p[0]+q[0])/2-34,(p[1]+q[1])/2+34,'d')}
+ if(!m){if(seen.has('ww'))num(...P(815,560),'ww');if(seen.has('l'))num(...P(1080,1930,750),'l');
+  if(seen.has('ew')){const e=P(W,1000,1575),x=P(W,0,DP)[0]+26;ln(e,[x,e[1]],T,1.5);o.push(`<circle cx="${n1(e[0])}" cy="${n1(e[1])}" r="3" fill="${T}"/>`);
+   ['入口',`幅${F(S.v.ew)}`,`高さ${F(S.v.eh)}`,`段差${F(S.v.st)}`].forEach((t,i)=>o.push(`<text x="${n1(x+8)}" y="${n1(e[1]+6+i*25)}" font-size="16" fill="#1b2430" font-weight="${i?500:700}">${t}</text>`))}}
+ const gr=(n,a,b,v='x2="1" y2="1"')=>`<linearGradient id="${id}${n}" ${v}><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+ return `<svg class="${m?'mo':'pc'}" viewBox="0 0 ${m?'650 690':'770 680'}" role="group" aria-label="お風呂の図と測った寸法"><defs>${gr('fl','#dbe5e5','#eef3f3')+gr('bw','#f7fafa','#e6eeee')+gr('rw','#d3e0e1','#e4ecec')+gr('gl','#e9f6fb','#bcdbe8')+gr('tb','#fff','#dbe4e5','x2="0" y2="1"')+gr('wt','#d6eaed','#a8cdd3')}</defs>${o.join('')}</svg>`;
+}
+
+// ── 画面1：話した言葉 ──
+function talk(){
+ const n=S.shown,done=n>=TALK.length,run=!!timer;
+ return `<h1>話した言葉</h1><p>測りながら話した言葉から、寸法を拾って図に載せます。</p>
+ <div class="ctl">${done?'<button class="sec" data-k="re" data-do="play">もう一度流す</button>':run?'<button class="sec" data-k="all" data-do="all">すべて表示する</button>':'<button class="pri" data-k="play" data-do="play">録音を流す</button><button class="sec" data-k="all" data-do="all">すべて表示する</button>'}</div>
+ ${n?`<ol class="talk">${TALK.slice(0,n).map((t,i)=>`<li class="${run&&i===n-1?'new':''}"><time>${t[0]}</time><span>${t[1]}</span></li>`).join('')}</ol>`:'<p class="empty">録音を流すと、ここに言葉が並びます</p>'}
+ ${done?`<button class="pri go" data-k="go1" data-do="to1">${left().length?`寸法を確認する（要確認 ${left().length}か所）`:'寸法を確認する'}</button>`:''}`;
+}
+const stop=()=>{clearInterval(timer);timer=0};
+function play(){stop();S.shown=0;if(matchMedia('(prefers-reduced-motion:reduce)').matches){S.shown=TALK.length;return render()}
+ timer=setInterval(()=>{S.shown++;if(S.shown>=TALK.length)stop();render();const l=$('.talk li:last-child');if(l&&innerWidth>760)l.scrollIntoView({block:'nearest'})},900);S.shown=1;render()}
+
+// ── 画面2：寸法の確認 ──
+function why(i){const g=diff();
+ if(PART.includes(i)&&(i==='a'||g))return g?`縦の4つを足すと${F(sum())}で、床から天井の${F(S.v.h)}と${F(Math.abs(g))}合いません。`:`縦の4つを足すと${F(sum())}で、床から天井と合っています。`;
+ if(i==='w')return '1,650と言ったあと、1,630と言い直しています。';
+ if(i==='d')return '2回測って、30違います。使う寸法を選んでください。';
+ if(i==='h')return `「2メートル15」を2,150と読み取りました。2,015の可能性もあります。${g?'':'縦の4つの合計とは合っています。'}`;
+ return ''}
+function picks(i){ // [表示, 寸法, 主のボタンか, そのままにするか]
+ if(i==='w')return[['1,630でよい',1630,1],['1,650に直す',1650]];
+ if(i==='d')return[['2,080を使う',2080],['2,050を使う',2050]];
+ if(i==='h')return[['2,150でよい',2150,1],['2,015に直す',2015]];
+ if(i==='a'&&diff()){const c=S.v.a+diff();return[...(c>=10?[[`${F(c)}に直す`,c,1]]:[]),[`${F(S.v.a)}のままにする`,S.v.a,0,1]]}
+ return[]}
+const REASON={w:'1,650から言い直し',d:'2回測って30違う',h:'「2メートル15」と発言'};
+function check(){
+ const i=S.sel,nd=need(i),rs=left(),src=TALK.filter(t=>t[2].includes(i)),done=ORDER.includes(i)&&!nd&&(i!=='a'||S.ok.a||S.v.a!==FIRST.a);
+ const ps=nd?picks(i):[];
+ return `<div class="p ${nd?'need':''}" id="panel"><h2 tabindex="-1" id="ph">${NAME[i]}</h2><p class="big">${val(i)}<small>mm</small></p>
+ ${why(i)&&(nd||PART.includes(i))?`<p class="why">${why(i)}</p>`:done?'<p class="why">確認済みです。</p>':''}
+ <div class="src">${src.map(t=>`<p><span class="tm">${t[0]}</span>「${t[1]}」</p>`).join('')}${S.heard[i]?`<p class="heard">録音：「${src.map(t=>t[3]).join('」「')}」</p>`:''}<button class="sec" data-k="hear" data-do="hear">録音を聞く</button></div>
+ ${ps.length?`<div class="b">${ps.map((p,n)=>`<button class="${p[2]?'pri':'sec'}" data-k="pick${n}" data-do="pick" data-v="${p[1]}" data-keep="${p[3]||''}">${p[0]}</button>`).join('')}</div>`:done?`<div class="b" ${rs.length?'style="grid-template-columns:1fr"':''}><button class="sec" data-k="redo" data-do="redo">確認をやり直す</button>${rs.length?'':'<button class="pri" data-k="go3" data-do="to2">渡す内容へ進む</button>'}</div>`:''}
+ <form class="free" id="free" novalidate><label for="inp">別の寸法を入れる（mm）</label><div><input id="inp" data-k="inp" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="er" ${S.err?'aria-invalid="true"':''}><button class="sec" data-k="set">この寸法にする</button></div><p class="err" id="er" role="alert">${S.err}</p></form></div>
+ <div class="li"><h3>${rs.length?`要確認 残り${rs.length}か所`:'要確認はすべて終わりました'}</h3><ul>${ORDER.map(k=>row(k,need(k)?(k==='a'?`縦の合計が${F(Math.abs(diff()))}合わない`:REASON[k]):k==='a'&&diff()?`${F(Math.abs(diff()))}合わないまま確認済み`:'確認済み')).join('')}</ul></div>
+ <button class="pri go" data-k="go2" data-do="to2" ${rs.length?'aria-disabled="true"':''}>${rs.length?`残り${rs.length}か所の確認後に進めます`:'渡す内容へ進む'}</button>
+ <details id="all" ${S.open?'open':''}><summary data-k="sum">すべての寸法（${Object.keys(NAME).length}か所）</summary><ul>${Object.keys(NAME).map(k=>`<li>${rowb(k,'x')}</li>`).join('')}</ul></details>`;
+}
+const rowb=(k,p,t='')=>`<button class="row ${need(k)?'need':''}" data-k="${p}${k}" data-id="${k}" ${S.sel===k?'aria-current="true"':''}>${NAME[k]}<b>${val(k)}</b>${t?`<span>${t}</span>`:''}</button>`;
+const row=(k,t)=>`<li>${rowb(k,'r',t)}</li>`;
+const say=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>t.classList.remove('on'),2600)};
+function set(i,n,keep){
+ const ch=S.v[i]!==n,first=S.v[i]===null;S.v[i]=n;S.err='';S.ok[i]=true;
+ if(i==='a')S.ok.a=!!keep||!diff();else if(ch&&(PART.includes(i)||i==='h'))S.ok.a=false; // 縦の寸法が変わったら、合計を見直す
+ const g=diff(),mis=(PART.includes(i)||i==='h')&&need('a');
+ say(`${NAME[i]}を${F(n)}に${keep||!ch||first?'しました':'直しました'}${mis&&i!=='h'?`。まだ${F(Math.abs(g))}合いません`:''}`);
+ if(!need(i)){const nx=left()[0];if(nx)S.sel=nx}
+ render('ph')}
+function hear(){S.heard[S.sel]=true;const w=TALK.filter(t=>t[2].includes(S.sel)).map(t=>t[3]).join('。');
+ try{if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='ja-JP';u.rate=.95;speechSynthesis.speak(u)}}catch(e){/* 声が出せない機械では、文字だけを見せる */}
+ render()}
+
+// ── 画面3：渡す内容 ──
+function memos(){const f=i=>F(S.v[i]);return[
+ ['商品の手配',[['希望の商品','1620、浴室乾燥暖房機、手すり'],['間口',f('w')],['奥行',f('d')],['床から天井',f('h')],['窓',`幅${f('ww')}×高さ${f('wh')}`],['天井から窓の上',f('a')],['窓の下から浴槽のふち',f('u')],['入口',`幅${f('ew')}×高さ${f('eh')}`],['脱衣所との段差',f('st')]]],
+ ['大工',[['入口の右の柱','下のほうが少しやわらかい'],['窓',`幅${f('ww')}×高さ${f('wh')}`],['脱衣所との段差',f('st')],['廊下の幅',f('ha')],['玄関の幅',f('ge')]]],
+ ['水道工事',[['排水口','入って左の奥'],['追いだき','あり'],['浴槽の長さ',f('l')],['浴槽のふちから床',f('t')]]],
+ ['電気工事',[['換気扇','天井にあり'],['分電盤の空き','1つ'],['浴室乾燥暖房機','取り付け予定']]]]}
+const rest=()=>[...(diff()?[`縦の寸法が${F(Math.abs(diff()))}合わない（もう一度測る）`]:[]),'1620が入るか（商品の説明書で確かめる）','入口の右の柱と土台の傷み','手すりの高さ（使う方と一緒に決める）'];
+function hand(){return `<div class="tools"><h1>渡す内容<small>単位はmm</small></h1><button class="pri noprint" data-k="pr" data-do="print">印刷する</button></div>
+ <section class="rest"><h2>残っている確認</h2><ul>${rest().map(t=>`<li>${t}</li>`).join('')}</ul></section>
+ <div class="cols">${memos().map((m,n)=>`<section class="memo"><div class="mh"><h2>${m[0]}</h2><button class="sec noprint" data-k="cp${n}" data-do="copy" data-n="${n}">文面をコピー</button></div><dl>${m[1].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></section>`).join('')}</div>`}
+async function copy(n){const m=memos()[n],t=`見本邸 浴室の採寸（${m[0]}）\n単位はmm\n`+m[1].map(r=>`・${r[0]}：${r[1]}`).join('\n');let ok=false;
+ try{await navigator.clipboard.writeText(t);ok=true}catch(e){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{ok=document.execCommand('copy')}catch(e2){}x.remove()}
+ say(ok?`${m[0]}の文面をコピーしました`:'コピーできませんでした。文字を選んでコピーしてください')}
+
+// ── 表示と操作 ──
+function render(fo){
+ const a=document.activeElement,k=a&&a.dataset?a.dataset.k:'',iv=$('#inp')?$('#inp').value:'';
+ $('#nav').innerHTML=['話した言葉','寸法の確認','渡す内容'].map((t,i)=>`<button data-k="n${i}" data-do="to${i}" ${S.pg===i?'aria-current="page"':''}>${t}</button>`).join('');
+ $('#main').innerHTML=`<div class="fig">${room(false)+room(true)}</div><section>${[talk,check,hand][S.pg]()}</section>`;
+ if(S.err&&$('#inp'))$('#inp').value=iv;
+ if(fo){const e=$('#'+fo);if(e){e.focus({preventScroll:true});e.closest('.p').scrollIntoView({block:'nearest'})}}
+ else if(k){const e=[...document.querySelectorAll('[data-k]')].find(x=>x.dataset.k===k);if(e)e.focus({preventScroll:true})}}
+function to(p){$('#toast').classList.remove('on');if(p===2&&left().length){say(`要確認が${left().length}か所残っています`);if(S.pg!==1){S.pg=1;S.shown=TALK.length;stop();render();scrollTo(0,0)}return}
+ stop();if(p)S.shown=TALK.length;S.pg=p;if(p===1&&left().length&&!need(S.sel))S.sel=left()[0];S.err='';render();scrollTo(0,0)}
+function choose(i){S.sel=i;S.err='';render('ph')}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g)return choose(g.dataset.id);
+ const b=e.target.closest('[data-do]');if(!b)return;const d=b.dataset.do;
+ if(d==='play')play();else if(d==='all'){stop();S.shown=TALK.length;render()}else if(/^to\d$/.test(d))to(+d[2]);else if(d==='hear')hear();
+ else if(d==='pick'){if(Date.now()-lock<500)return;lock=Date.now();set(S.sel,+b.dataset.v,b.dataset.keep)}
+ else if(d==='redo'){const i=S.sel;S.ok[i]=false;S.v[i]=FIRST[i];if(i==='h')S.ok.a=false;render('ph')}
+ else if(d==='copy')copy(+b.dataset.n);else if(d==='print')print()});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('g[data-id]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose(g.dataset.id)}});
+document.addEventListener('submit',e=>{e.preventDefault();const t=$('#inp').value.normalize('NFKC').replace(/[,、\s]|mm$/gi,'');
+ if(!/^\d{2,4}$/.test(t)||+t<10){S.err='10〜9,999の数字で入れてください';render();$('#inp').focus();return}set(S.sel,+t)});
+document.addEventListener('toggle',e=>{if(e.target.id==='all')S.open=e.target.open},true);
+$('#ab').onclick=()=>$('#dlg').showModal();$('#dc').onclick=()=>$('#dlg').close();
+S=start();render();
+</script>
+</body>
+</html>
